@@ -1,23 +1,14 @@
 name: Release
 
-# Two ways in:
-#   1. Automatically, after the CI workflow on master finishes successfully —
-#      so a broken master can never publish and we don't re-run the validate
-#      gate CI already covered.
-#   2. Manually, via "Run workflow" on the master branch (workflow_dispatch).
-#      Merging the changesets "Version Packages" PR is a commit authored by
-#      github-actions[bot]; GitHub does not always spawn a downstream `push`
-#      CI run for it, which would leave the auto path (1) un-triggered. The
-#      manual button is the reliable fallback: it runs `changeset publish`
-#      against the current master tip. Publishing is idempotent — only
-#      packages whose version is ahead of npm are published — so a manual run
-#      with nothing to release is a safe no-op.
+# Fires only after the CI workflow on master has finished with a successful
+# conclusion — not on every push. This means a broken master can never
+# accidentally publish, and we don't redundantly re-run the validate gate
+# that CI already covered.
 on:
   workflow_run:
     workflows: ["CI"]
     types: [completed]
     branches: [master]
-  workflow_dispatch:
 
 concurrency:
   group: release-${{ github.ref }}
@@ -48,16 +39,12 @@ jobs:
     # past the job timeout. Hooks have no business gating an automated commit.
     env:
       HUSKY: 0
-    # Run on a manual dispatch from master, or when the triggering CI workflow
-    # succeeded **and** it was the push-to-master variant. PR-triggered CI runs
-    # never publish.
+    # Only run when the triggering CI workflow succeeded **and** it was the
+    # push-to-master variant. PR-triggered CI runs do not publish.
     if: >-
-      ( github.event_name == 'workflow_dispatch' &&
-        github.ref == 'refs/heads/master' ) ||
-      ( github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'master' )
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'master'
     permissions:
       contents: write       # bump versions, push tags, create releases
       pull-requests: write  # open the Version Packages PR
@@ -66,13 +53,12 @@ jobs:
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
     steps:
-      # On the auto path, check out the exact SHA CI just validated (not the
-      # latest tip), so we publish what was actually tested. On a manual
-      # dispatch there is no triggering run, so fall back to the master tip.
+      # Check out the exact SHA that CI just validated, not the latest tip of
+      # master, so we publish what was actually tested.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: ./.github/actions/setup
 
       - name: Configure npm auth

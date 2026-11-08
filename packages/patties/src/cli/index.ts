@@ -6,9 +6,7 @@ import { runMigrate } from "./commands/migrate.ts";
 import { runSecret } from "./commands/secret.ts";
 import { runUpgrade } from "./commands/upgrade.ts";
 import { runDev } from "./dev.ts";
-import { runDoctor } from "./doctor.ts";
 import { EXIT, log, setVerbose } from "./log.ts";
-import { runRun } from "./run.ts";
 import { notifyUpdate } from "./update-check.ts";
 
 const FRAMEWORK_VERSION = (pkg as { version: string }).version;
@@ -54,14 +52,10 @@ export async function main(argv: string[]): Promise<number> {
 			return runDev(rest, ctx);
 		case "build":
 			return runBuild(rest, ctx);
-		case "run":
-			return runRun(rest, ctx);
 		case "deploy":
 			return runDeploy(rest, ctx);
 		case "secret":
 			return runSecret(rest, ctx);
-		case "doctor":
-			return runDoctor(rest, ctx);
 		// The catalog commands pull in `patties-ui` (an optional dev-time dep).
 		// Import them lazily so `dev`/`build`/`deploy`/`secret` run without it.
 		case "add": {
@@ -135,10 +129,8 @@ Usage:
 Commands:
   dev      Start the dev server (bun --hot by default).
   build    Produce a production bundle for the configured target.
-  run      Run a workspace task with output caching + affected detection.
   deploy   Build then dispatch to an installed deploy plugin.
   secret   Manage dev-time secrets in the OS keychain.
-  doctor   Run project hygiene checks (deps, config, monorepo).
   add      Stamp UI components from patties-ui into your project.
   ui       UI catalog setup (patties ui init).
   view     Print a component's source before stamping.
