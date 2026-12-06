@@ -1,8 +1,13 @@
 {
 	"name": "sordo",
 	"version": "0.3.0",
-	"type": "module",
 	"description": "Bun-native full-stack meta-framework with React rendering",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bihaviour/sordo.git",
+		"directory": "packages/sordo"
+	},
+	"type": "module",
 	"license": "MIT",
 	"exports": {
 		".": "./src/index.ts",
