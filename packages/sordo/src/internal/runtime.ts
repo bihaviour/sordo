@@ -13,9 +13,14 @@ function processGlobal(): { env?: Env; cwd?: () => string } | undefined {
 		.process;
 }
 
-// Bun.env on Bun, process.env on Node / nodejs_compat, else an empty object.
+// Bun.env on Bun, process.env on Node / nodejs_compat, else undefined (workerd
+// without nodejs_compat has no ambient env at all).
+export function findRuntimeEnv(): Env | undefined {
+	return (bunGlobal()?.env as Env | undefined) ?? processGlobal()?.env;
+}
+
 export function runtimeEnv(): Env {
-	return (bunGlobal()?.env as Env | undefined) ?? processGlobal()?.env ?? {};
+	return findRuntimeEnv() ?? {};
 }
 
 // process.cwd() where it exists; "/" on runtimes without a filesystem.

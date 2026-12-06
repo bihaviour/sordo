@@ -40,3 +40,25 @@ test("delete expires the cookie and drops it from reads", () => {
 		"sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0",
 	]);
 });
+
+test("rejects names and attributes that would inject Set-Cookie attributes", () => {
+	const jar = new CookieJar();
+	expect(() => jar.set("a;b", "1")).toThrow(TypeError);
+	expect(() => jar.set("a b", "1")).toThrow(TypeError);
+	expect(() => jar.set("s", "1", { path: "/; Domain=evil.com" })).toThrow(
+		TypeError,
+	);
+	expect(() => jar.set("s", "1", { domain: "x.com\r\nX-Evil: 1" })).toThrow(
+		TypeError,
+	);
+	expect(() => jar.delete({ name: "s", path: "/;Secure" })).toThrow(TypeError);
+	expect(jar.toSetCookieHeaders()).toEqual([]);
+});
+
+test("values are percent-encoded, so they cannot carry attributes", () => {
+	const jar = new CookieJar();
+	jar.set("s", "x; Domain=evil.com");
+	expect(jar.toSetCookieHeaders()).toEqual([
+		"s=x%3B%20Domain%3Devil.com; Path=/",
+	]);
+});

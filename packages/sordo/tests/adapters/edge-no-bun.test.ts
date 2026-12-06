@@ -82,6 +82,14 @@ test("edge worker serves SSR, API and 404 without a Bun or process global", asyn
 	expect((await get("/does-not-exist")).status).toBe(404);
 });
 
+test("edge worker with no ambient env omits dev-only Server-Timing", async () => {
+	const res = await get("/api/ping");
+	expect(res.headers.has("server-timing")).toBe(false);
+	expect(res.headers.get("x-request-id") ?? "").toMatch(
+		/^[A-Za-z0-9._-]{8,128}$/,
+	);
+});
+
 test("edge worker reads the Cookie header and flushes Set-Cookie", async () => {
 	const res = await get("/api/cookie", { cookie: "a=1; seen=yes" });
 	expect(res.status).toBe(200);

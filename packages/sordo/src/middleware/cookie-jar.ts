@@ -26,6 +26,22 @@ function decode(v: string): string {
 	}
 }
 
+// RFC 6265 cookie-name token; attribute values must not smuggle `;` or CTLs.
+const TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const UNSAFE_ATTR = /[;\u0000-\u001f\u007f]/;
+
+function assertSafe(c: CookieInit): void {
+	if (!TOKEN.test(c.name)) {
+		throw new TypeError(`Invalid cookie name: ${JSON.stringify(c.name)}`);
+	}
+	for (const key of ["domain", "path"] as const) {
+		const v = c[key];
+		if (v !== undefined && UNSAFE_ATTR.test(v)) {
+			throw new TypeError(`Invalid cookie ${key}: ${JSON.stringify(v)}`);
+		}
+	}
+}
+
 function serialize(c: CookieInit): string {
 	const parts = [`${c.name}=${encodeURIComponent(c.value)}`];
 	if (c.domain) parts.push(`Domain=${c.domain}`);
@@ -80,6 +96,7 @@ export class CookieJar {
 			typeof nameOrInit === "string"
 				? { ...options, name: nameOrInit, value: value ?? "" }
 				: nameOrInit;
+		assertSafe(init);
 		this.#values.set(init.name, init.value);
 		this.#changes.set(init.name, init);
 	}
@@ -93,6 +110,7 @@ export class CookieJar {
 			typeof nameOrOptions === "string"
 				? { name: nameOrOptions }
 				: nameOrOptions;
+		assertSafe({ ...opts, value: "" });
 		this.#values.delete(opts.name);
 		this.#changes.set(opts.name, { ...opts, value: "", expires: 0, maxAge: 0 });
 	}

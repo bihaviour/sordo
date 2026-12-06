@@ -1,4 +1,4 @@
-import { bunGlobal, runtimeEnv } from "../internal/runtime.ts";
+import { bunGlobal, findRuntimeEnv } from "../internal/runtime.ts";
 import type { SordoContext } from "./index.ts";
 
 // Collect Set-Cookie header values from a mutated Bun.CookieMap.
@@ -23,8 +23,11 @@ export function now(): number {
 	return performance.now();
 }
 
+// A runtime with no ambient env (edge) can't say it's dev, so it fails closed
+// and gets no dev-only headers.
 function isProduction(): boolean {
-	return runtimeEnv().NODE_ENV === "production";
+	const env = findRuntimeEnv();
+	return env === undefined || env.NODE_ENV === "production";
 }
 
 // The response finalizer: flushes Set-Cookie headers, echoes the request id as
