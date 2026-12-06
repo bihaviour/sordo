@@ -1,16 +1,20 @@
 import { afterAll, expect, test } from "bun:test";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { run } from "../src/index.ts";
 import { hasGit, probeTools } from "../src/probes.ts";
 import { applyTemplate, renderTemplatesInTree } from "../src/readme.ts";
 
 const created: string[] = [];
-afterAll(async () => {
-	for (const d of created) await Bun.$`rm -rf ${d}`.quiet();
+// In-process fs, not `Bun.$`: a spawned `rm` in this hook intermittently
+// outlived bun's 5s hook timeout on CI.
+afterAll(() => {
+	for (const d of created) rmSync(d, { recursive: true, force: true });
 });
 
 async function mktemp(): Promise<string> {
-	const d = (await Bun.$`mktemp -d -t sordo-create.XXXXXX`.text()).trim();
+	const d = mkdtempSync(join(tmpdir(), "sordo-create-"));
 	created.push(d);
 	return d;
 }
