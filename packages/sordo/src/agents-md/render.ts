@@ -16,11 +16,13 @@ export function render(data: CollectedData): string {
 	} else {
 		out.push("| File | URL | Methods |", "|---|---|---|");
 		const rows = data.routes
-			.filter((r) => r.kind !== "notFound")
 			.map((r) => ({
 				file: relPath(r.filePath),
-				pattern: r.bunPattern,
-				methods: r.kind === "page" ? "GET" : "(see source)",
+				pattern: r.kind === "notFound" ? "(not found)" : r.bunPattern,
+				methods:
+					r.kind === "api"
+						? data.routeMethods[r.filePath]?.join(", ") || "(see source)"
+						: "GET",
 			}))
 			.sort((a, b) => a.file.localeCompare(b.file));
 		for (const r of rows)
@@ -102,8 +104,9 @@ export function render(data: CollectedData): string {
 	}
 
 	out.push("## Middleware", "");
-	if (data.middlewareDocComment) {
-		out.push(data.middlewareDocComment, "");
+	if (data.middleware) {
+		out.push(`Global middleware: \`${relPath(data.middleware.filePath)}\``, "");
+		if (data.middleware.docComment) out.push(data.middleware.docComment, "");
 	} else {
 		out.push("_No global middleware._", "");
 	}

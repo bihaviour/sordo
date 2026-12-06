@@ -136,6 +136,9 @@ test("edge target emits a `export default { fetch }` worker module", async () =>
 		/export\s*\{[^}]*\s+as\s+default\s*\}|export\s+default\s*\{/,
 	);
 	expect(source).toContain("fetch");
+	// NODE_ENV is defined at build time: React's production server renderer.
+	expect(source).not.toContain("react-dom-server.browser.development");
+	expect(source).toContain("react-dom-server.browser.production");
 });
 
 test("edge worker never contains build-time secrets", async () => {
@@ -304,6 +307,8 @@ test("edge + external assets writes worker-assets and keeps bytes out of worker.
 	const urls = Object.keys(manifest);
 	expect(urls.some((u) => u.startsWith("/_sordo/client/"))).toBeTrue();
 	expect(urls).toContain("/_sordo/assets/robots.txt");
+	expect(urls).toContain("/robots.txt");
+	expect(urls).toContain("/.well-known/security.txt");
 	for (const u of urls)
 		expect(await Bun.file(join(dir, u)).exists()).toBeTrue();
 	expect(await Bun.file(join(dir, "_headers")).text()).toContain("immutable");

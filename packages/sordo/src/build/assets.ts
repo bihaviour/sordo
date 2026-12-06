@@ -25,7 +25,13 @@ export async function copyAssets(
 	const out: BuiltAsset[] = [];
 
 	try {
-		for await (const rel of glob.scan({ cwd: publicDir, onlyFiles: true })) {
+		// dot: /.well-known/* has to be served; OS litter does not.
+		for await (const rel of glob.scan({
+			cwd: publicDir,
+			onlyFiles: true,
+			dot: true,
+		})) {
+			if (/(^|\/)\.DS_Store$/.test(rel)) continue;
 			const src = `${publicDir}/${rel}`;
 			const bytes = await Bun.file(src).bytes();
 			const hash = xxh64(bytes);

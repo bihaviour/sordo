@@ -99,7 +99,8 @@ export const SordoConfigSchema = z.object({
 			edge: z
 				.object({
 					// "inline" bakes client chunks + CSS into worker.js; "external" writes
-					// them to <outDir>/worker-assets for Workers static assets.
+					// them to <outDir>/worker-assets for Workers static assets, with
+					// public/ at the root (and under /_sordo/assets/).
 					assets: z.enum(["inline", "external"]).default("inline"),
 					// gzipped worker.js size that triggers a warning (default 2.4 MB =
 					// 80% of the 3 MB free-plan limit).

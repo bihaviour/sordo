@@ -64,7 +64,10 @@ markers is preserved.
 
 | File | URL | Methods |
 |---|---|---|
+| tests/fixtures/ai-app/app/routes/_404.tsx | (not found) | GET |
+| tests/fixtures/ai-app/app/routes/api/rooms.ts | /api/rooms | GET, POST |
 | tests/fixtures/ai-app/app/routes/index.tsx | / | GET |
+| tests/fixtures/ai-app/app/routes/sitemap.xml.ts | /sitemap.xml | GET |
 
 ## Islands
 
@@ -115,6 +118,8 @@ Input schema:
 | refresh-inventory | */15 * * * * | Asia/Makassar |
 
 ## Middleware
+
+Global middleware: `tests/fixtures/ai-app/app/middleware.ts`
 
 Tracks request counts and attaches a marker for downstream handlers.
 

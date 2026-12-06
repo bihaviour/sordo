@@ -238,7 +238,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			path: c.src,
 		}));
 		// Edge has no filesystem at runtime, so public/ is inlined too, served
-		// at /_sordo/assets/<name> like the external layout. Requests arrive
+		// at /_sordo/assets/<name> like the bun target. Requests arrive
 		// percent-encoded, so the key must be too.
 		if (target === "edge") {
 			for (const a of assets) {
@@ -329,6 +329,9 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			target: adapter.buildTarget,
 			outdir: serverOutDir,
 			minify: false,
+			// Selects React's production server renderer and lets app code gate
+			// on NODE_ENV; workerd has no process.env at runtime to read it from.
+			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
 			throw: false,
 		});
 

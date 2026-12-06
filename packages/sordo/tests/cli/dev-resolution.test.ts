@@ -1,5 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
-import { assertSingleReact, resolveReexecEntry } from "../../src/cli/dev.ts";
+import {
+	assertSingleReact,
+	preserveSymlinksFlag,
+	resolveReexecEntry,
+} from "../../src/cli/dev.ts";
 
 // Spec 26 — workspace-aware single-React resolution. These are synthetic-tree
 // unit tests (mktemp + Bun.write, no `bun install`): they exercise the bin
@@ -105,4 +109,24 @@ test("resolveReexecEntry: legacy `sordo` shim install still resolves", async () 
 	expect(resolveReexecEntry(root)).toBe(
 		`${root}/node_modules/sordo/bin/sordo.ts`,
 	);
+});
+
+test("preserveSymlinksFlag: dropped under Bun's isolated store", () => {
+	const store =
+		"/repo/node_modules/.bun/@sordo+core@1.0.0/node_modules/@sordo/core/bin/sordo.ts";
+	expect(preserveSymlinksFlag("/repo/apps/web/x", () => store)).toEqual([]);
+});
+
+test("preserveSymlinksFlag: kept for hoisted and linked installs", () => {
+	expect(
+		preserveSymlinksFlag(
+			"/a/node_modules/@sordo/core/bin/sordo.ts",
+			() => "/src/sordo/packages/sordo/bin/sordo.ts",
+		),
+	).toEqual(["--preserve-symlinks"]);
+	expect(
+		preserveSymlinksFlag("/missing", () => {
+			throw new Error("ENOENT");
+		}),
+	).toEqual(["--preserve-symlinks"]);
 });

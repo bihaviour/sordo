@@ -1,7 +1,7 @@
 import { scanAgents, scanJobs, scanTools } from "../ai/scan.ts";
 import { scanIslands } from "../build/scan-islands.ts";
 import { scanRoutes } from "../router/filesystem.ts";
-import type { RouteEntry } from "../types.ts";
+import { HTTP_METHODS, type RouteEntry } from "../types.ts";
 import { type ModuleResult, runSubprocessBatch } from "./subprocess-runner.ts";
 
 export interface CollectedData {
@@ -28,7 +28,10 @@ export interface CollectedData {
 		data?: unknown;
 		error?: string;
 	}>;
-	middlewareDocComment: string | null;
+	// Exported HTTP methods of each handler route, keyed by file path.
+	routeMethods: Record<string, string[]>;
+	// app/middleware.ts when present; its leading /** */ comment, if any.
+	middleware: { filePath: string; docComment: string | null } | null;
 	envVars: Array<{ name: string; required: boolean; description?: string }>;
 }
 
@@ -36,15 +39,21 @@ export async function collect(
 	appDir: string,
 	env: Array<{ name: string; required: boolean; description?: string }>,
 ): Promise<CollectedData> {
-	const [routes, islands, agentMods, toolMods, jobMods, middlewareDocComment] =
+	const [routes, islands, agentMods, toolMods, jobMods, middleware] =
 		await Promise.all([
 			scanRoutes(appDir).catch(() => [] as RouteEntry[]),
 			scanIslands(appDir).catch(() => []),
 			scanAgents(appDir),
 			scanTools(appDir),
 			scanJobs(appDir),
-			extractMiddlewareDocComment(appDir),
+			readMiddleware(appDir),
 		]);
+
+	const routeMethods: Record<string, string[]> = {};
+	for (const r of routes) {
+		if (r.kind !== "api") continue;
+		routeMethods[r.filePath] = await exportedMethods(r.filePath);
+	}
 
 	const queries = [
 		...agentMods.map((a) => ({ kind: "agent" as const, file: a.filePath })),
@@ -69,7 +78,8 @@ export async function collect(
 		agents,
 		tools,
 		jobs,
-		middlewareDocComment,
+		routeMethods,
+		middleware,
 		envVars: env,
 	};
 }
@@ -88,23 +98,35 @@ function mapResult(
 	return { ...mod, ok: r.ok, data: r.data, error: r.error };
 }
 
-async function extractMiddlewareDocComment(
+// Static scan: the manifest must not execute route modules.
+async function exportedMethods(filePath: string): Promise<string[]> {
+	try {
+		const { exports } = new Bun.Transpiler({ loader: "ts" }).scan(
+			await Bun.file(filePath).text(),
+		);
+		return HTTP_METHODS.filter((m) => exports.includes(m));
+	} catch {
+		return [];
+	}
+}
+
+async function readMiddleware(
 	appDir: string,
-): Promise<string | null> {
-	const path = `${appDir.replace(/\/+$/, "")}/middleware.ts`;
-	const f = Bun.file(path);
+): Promise<{ filePath: string; docComment: string | null } | null> {
+	const filePath = `${appDir.replace(/\/+$/, "")}/middleware.ts`;
+	const f = Bun.file(filePath);
 	if (!(await f.exists())) return null;
 	const text = await f.text();
 	// Look for a leading /** ... */ block comment at the top of the file.
 	const m = text.match(/^\s*\/\*\*([\s\S]*?)\*\//);
-	if (!m) return null;
-	return (
-		m[1]
-			?.split("\n")
-			.map((l) => l.replace(/^\s*\*\s?/, "").trim())
-			.filter((l) => l.length > 0)
-			.join(" ") ?? null
-	);
+	const docComment = m
+		? (m[1]
+				?.split("\n")
+				.map((l) => l.replace(/^\s*\*\s?/, "").trim())
+				.filter((l) => l.length > 0)
+				.join(" ") ?? null)
+		: null;
+	return { filePath, docComment };
 }
 
 function resolveSubprocessEntry(): string {
