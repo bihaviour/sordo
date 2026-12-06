@@ -86,9 +86,7 @@ export function promptType(io: PromptIO = {}): ProjectType {
 // Asked only for frontend/fullstack — backend has no UI surface.
 export function promptUi(io: PromptIO = {}): boolean {
 	const ask = io.prompt ?? prompt;
-	const answer = (
-		ask("Do you want a styled UI template (Patties UI)? [Y/n] (Y) ") ?? ""
-	)
+	const answer = (ask("Do you want a styled UI template? [Y/n] (Y) ") ?? "")
 		.trim()
 		.toLowerCase();
 	return !(answer === "n" || answer === "no");

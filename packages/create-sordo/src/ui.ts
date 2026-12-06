@@ -1,4 +1,4 @@
-// Patties UI starter integration (spec 18 §Patties UI).
+// UI starter integration (spec 18 §UI starter).
 //
 // create-sordo stays zero-dependency and offline, so instead of shelling out
 // to `sordo ui init` + `sordo add` (which need the project's installed

@@ -16,7 +16,7 @@ Run these four steps:
 1. **Discover** — read the project to fit the plan to what was scaffolded:
    - project type (frontend / backend / fullstack) and deploy target, from
      `sordo.config.ts` and `package.json`,
-   - whether Patties UI is initialized (does `app/components/ui/_internal/`
+   - whether the UI starter is initialized (does `app/components/ui/_internal/`
      exist?),
    - flat vs. monorepo layout (is there an `apps/` workspace?).
 2. **Ask** — which feature pattern(s) from the `sordo` skill catalog the user

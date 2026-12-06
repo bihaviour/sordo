@@ -8,7 +8,7 @@
 
 ## When to use
 
-Use this when the user wants to **add a Patties UI component** or **scaffold a
+Use this when the user wants to **add a UI component** or **scaffold a
 feature pattern** (auth + RBAC, a CRM, a task board, a pivot table, a
 dashboard). It covers scaffolding only — for running, building, deploying, or
 managing secrets, use the `sordo-cli` skill instead.
@@ -81,7 +81,7 @@ exist in the shipped registry with `status: "completed"`.
 Every pattern is scaffolded at **"UI + mock data"** depth:
 
 - **In scope:** SSR routes / pages, islands where interactivity is needed,
-  stamped Patties UI components, and a typed in-memory seed in
+  stamped UI components, and a typed in-memory seed in
   `app/lib/mock-<entity>.ts` that the pages read from.
 - **Out of scope:** `bun:sqlite`, migrations, a real persistence or auth
   backend, network calls. The pattern *shows the shape*; the developer swaps the
@@ -117,4 +117,4 @@ from this skill — that is deferred to a future spec.
 ## See also
 
 - The `sordo-cli` skill — running, building, deploying the app.
-- cli specs 11–15 (Patties UI: `ui init`, `add`, `view`, `update`, registries).
+- cli specs 11–15 (UI: `ui init`, `add`, `view`, `update`, registries).

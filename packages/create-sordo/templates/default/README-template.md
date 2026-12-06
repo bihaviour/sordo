@@ -41,7 +41,7 @@ bun install      # if you used --no-install
 ```
 
 <!-- if:ui=yes -->
-## Patties UI
+## UI starter
 
 Styled components are stamped into `app/components/ui/` (`button`, `card`,
 `input`, `label`) with shared helpers in `app/components/ui/_internal/` and

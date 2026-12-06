@@ -4,7 +4,7 @@ The official scaffolder (cli specs 18 + 19). `bunx create-sordo@latest my-app`
 resolves options (flags → prompts → defaults), copies the base template, shapes
 it for the chosen **project type**, patches `package.json`/`sordo.config.ts`,
 applies the chosen agent overlay (Claude / Codex / none), optionally stamps the
-**Patties UI** starter set and restructures into a **monorepo**, then optionally
+**UI** starter set and restructures into a **monorepo**, then optionally
 initializes git and runs `bun install`.
 
 Project-wide rules live in `../../CLAUDE.md`. Read those first.
@@ -20,7 +20,7 @@ Project-wide rules live in `../../CLAUDE.md`. Read those first.
   next-steps
 - `src/prompts.ts` — gated interactive prompts (agent → type → ui → monorepo →
   target → deploy)
-- `src/ui.ts` — stamps the vendored Patties UI starter set; `UI_DEPS` mirror the
+- `src/ui.ts` — stamps the vendored UI starter set; `UI_DEPS` mirror the
   registry peer deps
 - `src/probes.ts` — environment checks (git available, bun version, etc.)
 - `src/readme.ts` — `applyTemplate` (`{{name}}` etc. + `<!-- if:KEY=VALUE -->`)

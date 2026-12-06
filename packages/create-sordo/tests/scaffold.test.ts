@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { run } from "../src/index.ts";
 import { SORDO_VERSION } from "../src/versions.ts";
 
-// Matrix tests for the spec-18 redesign (project type, Patties UI, monorepo,
+// Matrix tests for the spec-18 redesign (project type, UI starter, monorepo,
 // container) and spec-19 agent overlays. Runs offline with --no-install.
 
 const created: string[] = [];
