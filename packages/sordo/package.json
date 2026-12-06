@@ -1,6 +1,6 @@
 {
 	"name": "sordo",
-	"version": "0.3.0",
+	"version": "1.0.0",
 	"description": "Bun-native full-stack meta-framework with React rendering",
 	"repository": {
 		"type": "git",
