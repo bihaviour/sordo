@@ -25,13 +25,14 @@ export async function copyAssets(
 	const out: BuiltAsset[] = [];
 
 	try {
-		// dot: /.well-known/* has to be served; OS litter does not.
+		// dot: /.well-known/* has to be served; other dotfiles (.gitkeep,
+		// .env, editor state) are never published.
 		for await (const rel of glob.scan({
 			cwd: publicDir,
 			onlyFiles: true,
 			dot: true,
 		})) {
-			if (/(^|\/)\.DS_Store$/.test(rel)) continue;
+			if (isHiddenPath(rel)) continue;
 			const src = `${publicDir}/${rel}`;
 			const bytes = await Bun.file(src).bytes();
 			const hash = xxh64(bytes);
@@ -51,4 +52,10 @@ export async function copyAssets(
 	}
 
 	return out;
+}
+
+function isHiddenPath(rel: string): boolean {
+	const parts = rel.split("/");
+	const start = parts[0] === ".well-known" ? 1 : 0;
+	return parts.slice(start).some((p) => p.startsWith("."));
 }

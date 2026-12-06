@@ -72,27 +72,42 @@ async function writeExternalAssets(
 	for (const { url, src } of files) {
 		const bytes = await Bun.file(src).bytes();
 		await Bun.write(`${dir}${url}`, bytes);
-		manifest[url] = { hash: xxh64(bytes), bytes: bytes.byteLength };
+		record(manifest, url, bytes);
 	}
 	// Workers static assets reads `_headers`; client URLs carry a content hash.
 	// A public/_headers is kept, with the framework's rule appended.
 	const userHeaders = rootFiles.find((f) => f.url === "/_headers");
 	const ownHeaders =
 		"/_sordo/client/*\n  Cache-Control: public, max-age=31536000, immutable\n";
-	await Bun.write(
-		`${dir}/_headers`,
-		userHeaders
-			? `${(await Bun.file(userHeaders.src).text()).replace(/\n*$/, "\n\n")}${ownHeaders}`
-			: ownHeaders,
-	);
+	const headers = userHeaders
+		? `${(await Bun.file(userHeaders.src).text()).replace(/\n*$/, "\n\n")}${ownHeaders}`
+		: ownHeaders;
+	await Bun.write(`${dir}/_headers`, headers);
+	if (userHeaders)
+		record(manifest, "/_headers", new TextEncoder().encode(headers));
+	const userManifest = rootFiles.find((f) => f.url === "/manifest.json");
+	if (userManifest) {
+		record(
+			manifest,
+			"/manifest.json",
+			await Bun.file(userManifest.src).bytes(),
+		);
+	}
 	const manifestJson = JSON.stringify(manifest, null, 2);
 	await Bun.write(`${dir}/_sordo/manifest.json`, manifestJson);
 	// The root copy is what deploy plugins probe for; a public/manifest.json
 	// (a web app manifest) takes the root path instead.
-	const userManifest = rootFiles.find((f) => f.url === "/manifest.json");
 	await Bun.write(
 		`${dir}/manifest.json`,
 		userManifest ? Bun.file(userManifest.src) : manifestJson,
 	);
 	return dir;
+}
+
+function record(
+	manifest: Record<string, { hash: string; bytes: number }>,
+	url: string,
+	bytes: Uint8Array,
+): void {
+	manifest[url] = { hash: xxh64(bytes), bytes: bytes.byteLength };
 }

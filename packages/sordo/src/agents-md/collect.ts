@@ -28,10 +28,11 @@ export interface CollectedData {
 		data?: unknown;
 		error?: string;
 	}>;
-	// Exported HTTP methods of each handler route, keyed by file path.
-	routeMethods: Record<string, string[]>;
-	// app/middleware.ts when present; its leading /** */ comment, if any.
-	middleware: { filePath: string; docComment: string | null } | null;
+	// Optional so data shaped by 1.0.x callers still renders.
+	routeMethods?: Record<string, string[]>;
+	middleware?: { filePath: string; docComment: string | null } | null;
+	/** @deprecated Read `middleware.docComment`. */
+	middlewareDocComment?: string | null;
 	envVars: Array<{ name: string; required: boolean; description?: string }>;
 }
 
@@ -80,6 +81,7 @@ export async function collect(
 		jobs,
 		routeMethods,
 		middleware,
+		middlewareDocComment: middleware?.docComment ?? null,
 		envVars: env,
 	};
 }

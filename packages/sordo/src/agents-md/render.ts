@@ -21,8 +21,10 @@ export function render(data: CollectedData): string {
 				pattern: r.kind === "notFound" ? "(not found)" : r.bunPattern,
 				methods:
 					r.kind === "api"
-						? data.routeMethods[r.filePath]?.join(", ") || "(see source)"
-						: "GET",
+						? data.routeMethods?.[r.filePath]?.join(", ") || "(see source)"
+						: r.kind === "notFound"
+							? "*"
+							: "GET",
 			}))
 			.sort((a, b) => a.file.localeCompare(b.file));
 		for (const r of rows)
@@ -107,6 +109,8 @@ export function render(data: CollectedData): string {
 	if (data.middleware) {
 		out.push(`Global middleware: \`${relPath(data.middleware.filePath)}\``, "");
 		if (data.middleware.docComment) out.push(data.middleware.docComment, "");
+	} else if (data.middlewareDocComment) {
+		out.push(data.middlewareDocComment, "");
 	} else {
 		out.push("_No global middleware._", "");
 	}

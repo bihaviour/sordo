@@ -329,9 +329,12 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			target: adapter.buildTarget,
 			outdir: serverOutDir,
 			minify: false,
-			// Selects React's production server renderer and lets app code gate
-			// on NODE_ENV; workerd has no process.env at runtime to read it from.
-			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
+			// workerd has no process.env at runtime: without this the Worker runs
+			// React's development renderer and app code never sees production.
+			// The bun target keeps reading NODE_ENV at runtime.
+			...(target === "edge"
+				? { define: { "process.env.NODE_ENV": JSON.stringify(mode) } }
+				: {}),
 			throw: false,
 		});
 
@@ -349,6 +352,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			? serverOutput.path
 			: `${serverOutDir}/server-entry.js`;
 	}
+
+	if (externalAssets) assertNoRouteShadowing(assets, entries);
 
 	const emitted = await adapter.emit(
 		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets, clientOutDir },
@@ -381,6 +386,37 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	}
 
 	return result;
+}
+
+// Workers static assets answer before the Worker runs, so a root-mounted
+// public/ file would silently replace a route at the same path. `.html` files
+// also claim their extensionless path (html_handling: auto-trailing-slash).
+export function assertNoRouteShadowing(
+	assets: BuiltAsset[],
+	entries: Array<{ bunPattern: string; kind: string; filePath: string }>,
+): void {
+	const routes = new Map<string, string>();
+	for (const e of entries) {
+		if (e.kind === "notFound" || /[:*]/.test(e.bunPattern)) continue;
+		routes.set(e.bunPattern, e.filePath);
+	}
+	const clashes: string[] = [];
+	for (const a of assets) {
+		const path = a.publicPath.replace(/^\/_sordo\/assets\//, "/");
+		const claimed = new Set([path]);
+		if (path.endsWith(".html")) {
+			claimed.add(path.slice(0, -".html".length).replace(/\/index$/, "/"));
+		}
+		for (const url of claimed) {
+			const route = routes.get(url.length > 1 ? url.replace(/\/$/, "") : url);
+			if (route) clashes.push(`  public${path} shadows ${url} (${route})`);
+		}
+	}
+	if (clashes.length > 0) {
+		throw new Error(
+			`sordo build: with adapter.edge.assets "external", public/ is served at the site root before the Worker runs, so these files would replace routes:\n${clashes.join("\n")}\nRemove or rename the public/ file, or the route.`,
+		);
+	}
 }
 
 function wrapHookError(name: string, hook: string, err: unknown): Error {

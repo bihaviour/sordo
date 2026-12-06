@@ -111,22 +111,22 @@ test("resolveReexecEntry: legacy `sordo` shim install still resolves", async () 
 	);
 });
 
-test("preserveSymlinksFlag: dropped under Bun's isolated store", () => {
+test("preserveSymlinksFlag: dropped when the app's react-dom is in Bun's isolated store", () => {
 	const store =
-		"/repo/node_modules/.bun/@sordo+core@1.0.0/node_modules/@sordo/core/bin/sordo.ts";
-	expect(preserveSymlinksFlag("/repo/apps/web/x", () => store)).toEqual([]);
+		"/repo/node_modules/.bun/react-dom@19.2.0+abc/node_modules/react-dom/package.json";
+	expect(preserveSymlinksFlag("/repo/apps/web", () => store)).toEqual([]);
 });
 
-test("preserveSymlinksFlag: kept for hoisted and linked installs", () => {
+test("preserveSymlinksFlag: kept for hoisted installs and when react-dom is missing", () => {
 	expect(
 		preserveSymlinksFlag(
-			"/a/node_modules/@sordo/core/bin/sordo.ts",
-			() => "/src/sordo/packages/sordo/bin/sordo.ts",
+			"/repo/apps/web",
+			() => "/repo/node_modules/react-dom/package.json",
 		),
 	).toEqual(["--preserve-symlinks"]);
 	expect(
-		preserveSymlinksFlag("/missing", () => {
-			throw new Error("ENOENT");
+		preserveSymlinksFlag("/repo/apps/web", () => {
+			throw new Error("Cannot find package");
 		}),
 	).toEqual(["--preserve-symlinks"]);
 });

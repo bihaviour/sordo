@@ -12,7 +12,7 @@ below are specific to working inside this package.
 - `src/router/` — filesystem route scan + compile to Bun route patterns
 - `src/render/` — React SSR (`renderToReadableStream`) + dev error overlay + island marker emission
 - `src/client/` — browser hydration runtime: scans `[data-island]` markers; `page.ts` boots whole-tree hydrated pages (`export const hydrate = true`) and drives client-side navigation (`Link` / `navigate`) from the `__sordo_bootstrap` payload (framework specs 28/29)
-- `src/build/` — route + island scan, client/server entry generation, `Bun.build` pipeline. Hydrated pages get a generated per-route entry (`page-entry.ts`) bundled in the same split build as islands; `loader`/`serialize` are stripped from client bundles via `Bun.Transpiler` export elimination. `adapter.bun.compile` (production) runs `bun build --compile` against the generated server-entry SOURCE and embeds app/public + client chunks via `with { type: "file" }` / `Bun.embeddedFiles`; `--compile` with `--target edge` is a config-time error. An optional `css` config entry is built by `css.ts` into a hashed sheet under `client/`, recorded as `manifest.css` (the renderer links it), and inlined into the bun/edge server bundle via `inline-assets.macro.ts`; Tailwind entries load `bun-plugin-tailwind` (optional peer) by dynamic import
+- `src/build/` — route + island scan, client/server entry generation, `Bun.build` pipeline. Hydrated pages get a generated per-route entry (`page-entry.ts`) bundled in the same split build as islands; `loader`/`serialize` are stripped from client bundles via `Bun.Transpiler` export elimination. `adapter.bun.compile` (production) runs `bun build --compile` against the generated server-entry SOURCE and embeds app/public + client chunks via `with { type: "file" }` / `Bun.embeddedFiles`; `--compile` with `--target edge` is a config-time error. An optional `css` config entry is built by `css.ts` into a hashed sheet under `client/`, recorded as `manifest.css` (the renderer links it), and inlined into the bun/edge server bundle via `inline-assets.macro.ts`. Bun inlines CSS `url()` assets as data URIs, so `extractDataUrls` writes fonts (and data URIs over 4 KB) back out as hashed files next to the sheet; Tailwind entries load `bun-plugin-tailwind` (optional peer) by dynamic import
 - `src/middleware/` — composition, `SordoContext`. `request-id.ts` mints `ctx.requestId` (echoed as `X-Request-Id`, inbound junk ignored); the router finalizer folds in the cookie flush and dev-only `Server-Timing`
 - `src/dev/` — `bun --hot` / `bun --watch` integration, HMR WebSocket, `setupDevClient` (bundles islands in dev and serves `/_sordo/client/*`)
 - `src/server/` — `startServer` / `createServer` around `Bun.serve`
@@ -39,6 +39,9 @@ re-exec entry through the user-project copy of the bin
 (`<cwd>/node_modules/@sordo/core/bin/sordo.ts` when present). This keeps module
 resolution rooted in the app even when `sordo` is linked from a workspace —
 without it, two copies of React load and SSR hooks blow up.
+Under Bun's isolated linker (the app's `react-dom` resolves into
+`node_modules/.bun/`) the flag is dropped: there each package finds its
+dependencies as store siblings, which preserved symlinks would hide.
 
 Templates wire dev mode via `setupDevClient({ appDir })` from `@sordo/core/dev`:
 it bundles islands in development, mutates a `ClientManifest` the renderer
@@ -64,7 +67,7 @@ markers is preserved.
 
 | File | URL | Methods |
 |---|---|---|
-| tests/fixtures/ai-app/app/routes/_404.tsx | (not found) | GET |
+| tests/fixtures/ai-app/app/routes/_404.tsx | (not found) | * |
 | tests/fixtures/ai-app/app/routes/api/rooms.ts | /api/rooms | GET, POST |
 | tests/fixtures/ai-app/app/routes/index.tsx | / | GET |
 | tests/fixtures/ai-app/app/routes/sitemap.xml.ts | /sitemap.xml | GET |
