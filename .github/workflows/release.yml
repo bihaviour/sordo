@@ -61,7 +61,7 @@ jobs:
     permissions:
       contents: write       # bump versions, push tags, create releases
       pull-requests: write  # open the Version Packages PR
-      id-token: write       # npm provenance attestations
+      id-token: write       # npm trusted publishing (OIDC) + provenance
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
@@ -75,11 +75,15 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: ./.github/actions/setup
 
-      - name: Configure npm auth
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Publishing uses npm trusted publishing (OIDC via `id-token: write`),
+      # configured on npmjs.com for sordo and create-sordo against this
+      # workflow file. No NPM_TOKEN: npm restricts 2FA-bypass tokens, and one
+      # can't publish a new package at all (E_STAGE_REQUIRED). Trusted
+      # publishing needs npm >= 11.5.1, so don't rely on the runner's npm.
+      - name: Install npm with trusted publishing support
         run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
+          npm install -g npm@11
+          npm --version
 
       - name: Create Version PR or publish to npm
         id: changesets
@@ -100,7 +104,6 @@ jobs:
           createGithubReleases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Summarise published packages
         if: success() && steps.changesets.outputs.published == 'true'
@@ -132,7 +135,7 @@ jobs:
             echo ""
             echo "### Common causes"
             echo ""
-            echo "- \`NPM_TOKEN\` repo secret missing, expired, or not an automation token (2FA blocks publish-type tokens)."
+            echo "- npm trusted publisher for the package doesn't match bihaviour/sordo + release.yml, or lacks \"Allow npm publish\" (E403 / ENEEDAUTH)."
             echo "- Package name unavailable or maintainer rights missing on npm."
             echo "- \`createGithubReleases: true\` requires \`contents: write\` permission — already set, but verify in repo Settings → Actions → General."
             echo "- A version already published at that semver — \`npm view <pkg> versions\` to confirm."
