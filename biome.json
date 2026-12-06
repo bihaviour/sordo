@@ -9,6 +9,7 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**",
+			"!!.claude/worktrees",
 			"!.changeset/pre.json",
 			"!pages",
 			"!packages/create-sordo/templates/ui-shadcn/components"
