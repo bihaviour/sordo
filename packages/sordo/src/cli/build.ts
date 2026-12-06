@@ -2,14 +2,12 @@ import { resolve } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { generateAgentsMd } from "../agents-md/generate.ts";
 import { writeManifestToFile } from "../agents-md/write.ts";
+import { analyzeEdgeSize } from "../build/edge-size.ts";
 import { build } from "../build/index.ts";
 import { loadConfig } from "../config/load.ts";
 import { assertPluginCompat, type Plugin } from "../plugin/index.ts";
 import type { CliContext } from "./index.ts";
 import { EXIT, formatError, log } from "./log.ts";
-
-// 80% of the 3 MB gzipped free-plan Worker script limit.
-const WORKER_WARN_BYTES = 0.8 * 3 * 1024 * 1024;
 
 const FRAMEWORK_VERSION = (pkg as { version: string }).version;
 
@@ -81,7 +79,18 @@ export async function runBuild(
 		return EXIT.ERROR;
 	}
 
-	await printSummary(result, { target, outDir, elapsedMs });
+	const edgeSize = await printSummary(result, {
+		target,
+		outDir,
+		elapsedMs,
+		edge: config.adapter.edge,
+	});
+	if (edgeSize === "error") {
+		log.error(
+			`worker.js exceeds adapter.edge.maxBytes (${formatBytes(config.adapter.edge.maxBytes)} gz). Build output was written but will not deploy.`,
+		);
+		return EXIT.ERROR;
+	}
 
 	try {
 		const md = await generateAgentsMd(appDir, {
@@ -99,6 +108,8 @@ export async function runBuild(
 			`agent manifest generation failed: ${(err as Error)?.message ?? String(err)}`,
 		);
 	}
+	// Last line on purpose, so scripts can read the artifact path (wrangler `main`).
+	if (target === "edge") log.dim(`  worker: ${result.serverEntry}`);
 	return EXIT.OK;
 }
 
@@ -117,12 +128,13 @@ interface SummaryCtx {
 	target: "bun" | "edge";
 	outDir: string;
 	elapsedMs: number;
+	edge: { assets: "inline" | "external"; warnBytes: number; maxBytes: number };
 }
 
 async function printSummary(
 	result: Awaited<ReturnType<typeof build>>,
 	ctx: SummaryCtx,
-): Promise<void> {
+): Promise<"ok" | "warn" | "error"> {
 	log.success(
 		`built ${ctx.target} target  (${(ctx.elapsedMs / 1000).toFixed(2)}s)`,
 	);
@@ -131,11 +143,33 @@ async function printSummary(
 	log.dim(
 		`  serverEntry: ${result.serverEntry} (${formatBytes(serverSize)} gz)`,
 	);
+	let level: "ok" | "warn" | "error" = "ok";
 	if (ctx.target === "edge") {
-		if (serverSize >= WORKER_WARN_BYTES) {
-			log.warn(
-				`worker.js is ${formatBytes(serverSize)} gz — Cloudflare caps a Worker at 3 MB gz (free) / 10 MB gz (paid). Set adapter.edge.assets: "external" to move client assets out of the script.`,
+		const report = await analyzeEdgeSize({
+			workerPath: result.serverEntry,
+			assets: result.assets,
+			inline: ctx.edge.assets === "inline",
+			warnBytes: ctx.edge.warnBytes,
+			maxBytes: ctx.edge.maxBytes,
+		});
+		level = report.level;
+		if (report.files.length > 0) {
+			log.dim(
+				`  inlined public/: ${report.files.length} file(s), ${formatBytes(report.publicBytes)} gz of worker.js`,
 			);
+			for (const f of report.files.slice(0, 3)) {
+				log.dim(`    ${f.publicPath}  ${formatBytes(f.bytes)} gz`);
+			}
+		}
+		if (level !== "ok") {
+			const biggest = report.files
+				.slice(0, 3)
+				.map((f) => f.publicPath)
+				.join(", ");
+			const hint = `Set adapter.edge.assets: "external" to serve client assets and public/ files${biggest ? ` (largest: ${biggest})` : ""} from Workers static assets instead of the script.`;
+			const msg = `worker.js is ${formatBytes(report.workerBytes)} gz — Cloudflare caps a Worker at 3 MB gz (free) / 10 MB gz (paid). ${hint}`;
+			if (level === "warn") log.warn(msg);
+			else log.error(msg);
 		}
 	}
 	if (result.assets.length > 0) {
@@ -159,6 +193,7 @@ async function printSummary(
 	if (result.artifacts.length > 0) {
 		log.dim(`  artifacts: ${result.artifacts.join(", ")}`);
 	}
+	return level;
 }
 
 async function gzippedSize(path: string): Promise<number> {
