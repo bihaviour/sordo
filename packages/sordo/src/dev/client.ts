@@ -71,14 +71,9 @@ export async function setupDevClient(
 		if (!(await file.exists())) {
 			return new Response("not found", { status: 404 });
 		}
-		const ctype =
-			rel.endsWith(".js") || rel.endsWith(".mjs")
-				? "application/javascript; charset=utf-8"
-				: rel.endsWith(".css")
-					? "text/css; charset=utf-8"
-					: rel.endsWith(".map")
-						? "application/json; charset=utf-8"
-						: "application/octet-stream";
+		// Bun.file infers from the extension, which covers the CSS sheet's
+		// extracted font files as well as the JS chunks.
+		const ctype = file.type || "application/octet-stream";
 		return new Response(file, { headers: { "Content-Type": ctype } });
 	};
 

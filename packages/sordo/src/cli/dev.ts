@@ -118,8 +118,9 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 	// hooks during SSR ("Invalid hook call"). Paired with `resolveReexecEntry`'s
 	// upward search, this also anchors resolution to the hoisted workspace-root
 	// copy in a Bun-workspace monorepo, where `react`/`sordo` live at the root.
+	const flags = preserveSymlinksFlag(ctx.cwd);
 	const spawn = () =>
-		Bun.spawn(["bun", "--preserve-symlinks", mode, entry, ...passthrough], {
+		Bun.spawn(["bun", ...flags, mode, entry, ...passthrough], {
 			stdio: ["inherit", "inherit", "inherit"],
 			env: { ...process.env, [REEXEC_FLAG]: "1" },
 		});
@@ -164,6 +165,24 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 		process.off("SIGTERM", onTerm);
 		process.off("SIGHUP", onHup);
 	}
+}
+
+// Under Bun's isolated linker every package lives once in `node_modules/.bun/`
+// and finds its own dependencies as siblings there, so real paths already give
+// one React. Preserving symlinks would resolve from the app's symlink instead
+// and miss those siblings (`Could not resolve: "scheduler"`, framework deps).
+// Decided from the app's react-dom, not the framework's location: a framework
+// linked from the workspace breaks the same way under the isolated linker.
+export function preserveSymlinksFlag(
+	cwd: string,
+	resolveReal: (id: string, from: string) => string = (id, from) =>
+		realpathSync(Bun.resolveSync(id, from)),
+): string[] {
+	try {
+		const real = resolveReal("react-dom/package.json", cwd);
+		if (/\/node_modules\/\.bun\//.test(real)) return [];
+	} catch {}
+	return ["--preserve-symlinks"];
 }
 
 // Prefer the user-project copy of the bin (under their `node_modules/@sordo/core`)

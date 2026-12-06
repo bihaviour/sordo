@@ -1,5 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
-import { assertSingleReact, resolveReexecEntry } from "../../src/cli/dev.ts";
+import {
+	assertSingleReact,
+	preserveSymlinksFlag,
+	resolveReexecEntry,
+} from "../../src/cli/dev.ts";
 
 // Spec 26 — workspace-aware single-React resolution. These are synthetic-tree
 // unit tests (mktemp + Bun.write, no `bun install`): they exercise the bin
@@ -105,4 +109,24 @@ test("resolveReexecEntry: legacy `sordo` shim install still resolves", async () 
 	expect(resolveReexecEntry(root)).toBe(
 		`${root}/node_modules/sordo/bin/sordo.ts`,
 	);
+});
+
+test("preserveSymlinksFlag: dropped when the app's react-dom is in Bun's isolated store", () => {
+	const store =
+		"/repo/node_modules/.bun/react-dom@19.2.0+abc/node_modules/react-dom/package.json";
+	expect(preserveSymlinksFlag("/repo/apps/web", () => store)).toEqual([]);
+});
+
+test("preserveSymlinksFlag: kept for hoisted installs and when react-dom is missing", () => {
+	expect(
+		preserveSymlinksFlag(
+			"/repo/apps/web",
+			() => "/repo/node_modules/react-dom/package.json",
+		),
+	).toEqual(["--preserve-symlinks"]);
+	expect(
+		preserveSymlinksFlag("/repo/apps/web", () => {
+			throw new Error("Cannot find package");
+		}),
+	).toEqual(["--preserve-symlinks"]);
 });

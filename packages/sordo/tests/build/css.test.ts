@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { BunPlugin } from "bun";
 import {
 	buildCss,
+	extractDataUrls,
 	loadTailwindPlugin,
 	missingPackageHint,
 	usesTailwind,
@@ -328,4 +329,41 @@ test("binary inline assets decode to their original bytes", async () => {
 	expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([
 		0, 1, 254, 255,
 	]);
+});
+
+test("url() fonts are emitted as hashed files, not inlined", async () => {
+	const out = await makeOut();
+	const font = crypto.getRandomValues(new Uint8Array(20_000));
+	await Bun.write(`${out}/src/fonts/plex-latin.woff2`, font);
+	await Bun.write(
+		`${out}/src/app.css`,
+		'@font-face{font-family:P;src:url("./fonts/plex-latin.woff2") format("woff2")}\n',
+	);
+	const built = await buildCss({
+		css: { entry: `${out}/src/app.css`, tailwind: false },
+		appDir: out,
+		clientOutDir: `${out}/client`,
+		publicPrefix: "/_sordo/client/",
+		mode: "production",
+	});
+	const sheet = built.files.find((f) => f.url === built.href);
+	const text = await Bun.file(sheet?.path ?? "").text();
+	expect(text).not.toContain("data:font");
+	const fontFile = built.files.find((f) => f.url.endsWith(".woff2"));
+	expect(fontFile?.url).toMatch(
+		/^\/_sordo\/client\/plex-latin-[a-z0-9]{8}\.woff2$/,
+	);
+	expect(text).toContain(`./${fontFile?.url.split("/").pop()}`);
+	expect(await Bun.file(fontFile?.path ?? "").bytes()).toEqual(font);
+});
+
+test("extractDataUrls keeps small non-font data URIs inline", () => {
+	const small = Buffer.from("<svg/>").toString("base64");
+	const big = Buffer.alloc(5000, 1).toString("base64");
+	const css = `.a{background:url(data:image/svg+xml;base64,${small})}.b{background:url("data:image/png;base64,${big}")}`;
+	const { css: out, assets } = extractDataUrls(css);
+	expect(out).toContain(`data:image/svg+xml;base64,${small}`);
+	expect(assets).toHaveLength(1);
+	expect(assets[0]?.file).toMatch(/^asset-[a-z0-9]{8}\.png$/);
+	expect(out).toContain(`url("./${assets[0]?.file}")`);
 });

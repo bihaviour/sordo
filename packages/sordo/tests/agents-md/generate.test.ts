@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { generateAgentsMd } from "../../src/agents-md/generate.ts";
+import { render } from "../../src/agents-md/render.ts";
 
 const FIXTURE = `${import.meta.dir}/../fixtures/ai-app/app`;
 
@@ -15,9 +16,41 @@ describe("generateAgentsMd", () => {
 		expect(md).toContain("| refresh-inventory |");
 	}, 30_000);
 
+	test("lists handler methods, the not-found page and the middleware", async () => {
+		const md = await generateAgentsMd(FIXTURE);
+		expect(md).toMatch(
+			/routes\/api\/rooms\.ts \| \/api\/rooms \| GET, POST \|/,
+		);
+		expect(md).toMatch(/routes\/sitemap\.xml\.ts \| \/sitemap\.xml \| GET \|/);
+		expect(md).toMatch(/routes\/_404\.tsx \| \(not found\) \| \* \|/);
+		expect(md).not.toContain("(see source)");
+		expect(md).toMatch(/Global middleware: `[^`]*middleware\.ts`/);
+	}, 30_000);
+
 	test("two consecutive runs are byte-identical", async () => {
 		const a = await generateAgentsMd(FIXTURE);
 		const b = await generateAgentsMd(FIXTURE);
 		expect(a).toBe(b);
 	}, 60_000);
+
+	test("render accepts 1.0.x-shaped data", () => {
+		const md = render({
+			routes: [
+				{
+					filePath: "/app/routes/api/x.ts",
+					bunPattern: "/api/x",
+					kind: "api",
+					segments: [],
+				},
+			],
+			islands: [],
+			agents: [],
+			tools: [],
+			jobs: [],
+			middlewareDocComment: "Legacy doc.",
+			envVars: [],
+		} as Parameters<typeof render>[0]);
+		expect(md).toContain("| /api/x | (see source) |");
+		expect(md).toContain("Legacy doc.");
+	});
 });

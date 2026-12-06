@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 import { join } from "node:path";
-import { build } from "../../src/build/index.ts";
+import { edgeAdapter } from "../../src/adapters/edge.ts";
+import { assertNoRouteShadowing, build } from "../../src/build/index.ts";
 
 const FIXTURES = join(import.meta.dir, "..", "fixtures");
 
@@ -136,6 +137,9 @@ test("edge target emits a `export default { fetch }` worker module", async () =>
 		/export\s*\{[^}]*\s+as\s+default\s*\}|export\s+default\s*\{/,
 	);
 	expect(source).toContain("fetch");
+	// NODE_ENV is defined at build time: React's production server renderer.
+	expect(source).not.toContain("react-dom-server.browser.development");
+	expect(source).toContain("react-dom-server.browser.production");
 });
 
 test("edge worker never contains build-time secrets", async () => {
@@ -304,6 +308,8 @@ test("edge + external assets writes worker-assets and keeps bytes out of worker.
 	const urls = Object.keys(manifest);
 	expect(urls.some((u) => u.startsWith("/_sordo/client/"))).toBeTrue();
 	expect(urls).toContain("/_sordo/assets/robots.txt");
+	expect(urls).toContain("/robots.txt");
+	expect(urls).toContain("/.well-known/security.txt");
 	for (const u of urls)
 		expect(await Bun.file(join(dir, u)).exists()).toBeTrue();
 	expect(await Bun.file(join(dir, "_headers")).text()).toContain("immutable");
@@ -317,5 +323,82 @@ test("edge + external assets writes worker-assets and keeps bytes out of worker.
 	expect(inline.artifacts).not.toContain(dir);
 	expect(worker.length).toBeLessThan(
 		(await Bun.file(inline.serverEntry).text()).length,
+	);
+});
+
+test("external assets refuse public/ files that would shadow a route", () => {
+	const asset = (rel: string) => ({
+		src: `/app/public/${rel}`,
+		dest: "",
+		publicPath: `/_sordo/assets/${rel}`,
+		hash: "",
+	});
+	const entries = [
+		{ bunPattern: "/", kind: "page", filePath: "/app/routes/index.tsx" },
+		{
+			bunPattern: "/robots.txt",
+			kind: "api",
+			filePath: "/app/routes/robots.txt.ts",
+		},
+		{
+			bunPattern: "/docs",
+			kind: "page",
+			filePath: "/app/routes/docs/index.tsx",
+		},
+		{
+			bunPattern: "/blog/:slug",
+			kind: "page",
+			filePath: "/app/routes/blog/[slug].tsx",
+		},
+	];
+	for (const rel of [
+		"index.html",
+		"robots.txt",
+		"docs.html",
+		"docs/index.html",
+	]) {
+		expect(() => assertNoRouteShadowing([asset(rel)], entries)).toThrow(
+			/would replace routes/,
+		);
+	}
+	expect(() =>
+		assertNoRouteShadowing(
+			[asset("favicon.ico"), asset("blog/hello.html")],
+			entries,
+		),
+	).not.toThrow();
+});
+
+test("external assets keep a public manifest.json and _headers and record them", async () => {
+	const out = await makeOut();
+	created.push(out);
+	await Bun.write(`${out}/public/manifest.json`, '{"name":"pwa"}');
+	await Bun.write(`${out}/public/_headers`, "/*\n  X-Frame-Options: DENY\n");
+	await Bun.write(`${out}/server.js`, "export default {}");
+	const asset = (rel: string) => ({
+		src: `${out}/public/${rel}`,
+		dest: "",
+		publicPath: `/_sordo/assets/${rel}`,
+		hash: "",
+	});
+	await edgeAdapter.emit(
+		{
+			serverEntryOut: `${out}/server.js`,
+			serverEntrySrc: "",
+			assets: [asset("manifest.json"), asset("_headers")],
+			clientOutDir: `${out}/no-client`,
+		},
+		{ appDir: out, outDir: out, mode: "production", edgeAssets: "external" },
+	);
+	const dir = join(out, "worker-assets");
+	expect(await Bun.file(join(dir, "manifest.json")).text()).toBe(
+		'{"name":"pwa"}',
+	);
+	const headers = await Bun.file(join(dir, "_headers")).text();
+	expect(headers).toContain("X-Frame-Options: DENY");
+	expect(headers).toContain("immutable");
+	const manifest = await Bun.file(join(dir, "_sordo/manifest.json")).json();
+	expect(Object.keys(manifest)).toEqual(
+		expect.arrayContaining(["/manifest.json", "/_headers"]),
 	);
 });

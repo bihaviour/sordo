@@ -53,7 +53,7 @@ Publishing uses npm trusted publishing (OIDC) bound to `release.yml` — keep th
 - **Do expensive thinking at build time.** Route + island discovery happens during `build`; the production server bundle must not re-scan the filesystem at runtime. Tests assert this — don't regress it.
 - **Adapters, not vendor lock-in.** Deployment targets (`bun`, `edge`) live in `src/adapters/`. Keep platform specifics out of the framework core.
 - **AI features are optional.** `@anthropic-ai/sdk` is an optional peer dep — code under `src/ai/` must not be required to import or instantiate it at module load for non-AI users.
-- **Single React copy.** `sordo dev` re-execs with `--preserve-symlinks` and prefers the user-project bin path, because linked installs can otherwise resolve a second React from the framework's `node_modules` and crash SSR hooks.
+- **Single React copy.** `sordo dev` re-execs with `--preserve-symlinks` and prefers the user-project bin path, because linked installs can otherwise resolve a second React from the framework's `node_modules` and crash SSR hooks. The flag is skipped when the app's `react-dom` resolves into Bun's isolated store (`node_modules/.bun/`): real paths already give one copy there, and preserving symlinks would hide each package's store-sibling dependencies.
 
 ## Agent manifest (`CLAUDE.md` / `AGENTS.md`)
 
