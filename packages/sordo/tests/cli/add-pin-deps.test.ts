@@ -34,3 +34,13 @@ test("keeps the range when nothing says to pin", async () => {
 	expect(plan.added.clsx).toBe("^2.1.0");
 	await Bun.$`rm -rf ${dir}`.quiet();
 });
+
+test("an installed version outside the required range is not pinned", async () => {
+	const dir = await project({
+		"package.json": "{}",
+		"node_modules/clsx/package.json": '{"version":"1.2.1"}',
+	});
+	const plan = await planDeps({ clsx: "^2.1.0" }, dir);
+	expect(plan.added.clsx).toBe("^2.1.0");
+	await Bun.$`rm -rf ${dir}`.quiet();
+});

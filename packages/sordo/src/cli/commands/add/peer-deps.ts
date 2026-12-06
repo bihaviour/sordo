@@ -32,7 +32,7 @@ export async function planDeps(
 }
 
 // Never write a floating range when an exact version is knowable: the
-// installed copy wins, else the registry range's floor if bunfig sets
+// installed copy wins when it satisfies the component's range, else the registry range's floor if bunfig sets
 // `install.exact`.
 export async function pinRange(
 	name: string,
@@ -44,7 +44,13 @@ export async function pinRange(
 	if (await installed.exists()) {
 		try {
 			const { version } = (await installed.json()) as { version?: unknown };
-			if (typeof version === "string" && EXACT.test(version)) return version;
+			if (
+				typeof version === "string" &&
+				EXACT.test(version) &&
+				(range === "latest" || Bun.semver.satisfies(version, range))
+			) {
+				return version;
+			}
 		} catch {}
 	}
 	if (exact) {

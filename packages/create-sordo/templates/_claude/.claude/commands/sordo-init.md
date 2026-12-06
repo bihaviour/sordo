@@ -22,7 +22,7 @@ Run these four steps:
 2. **Ask** — which feature pattern(s) from the `sordo` skill catalog the user
    wants (auth-rbac, crm, task, pivot, dashboard), plus the domain specifics the
    recipes adapt to: entity names, fields, and roles.
-3. **Plan** — present the file list, the `sordo add` components to stamp, and
+3. **Plan** — present the file list, the `sordo add @shadcn/<name>` components to stamp, and
    the mock-data shape, honoring the skill's **UI + mock data** depth contract
    (no `bun:sqlite`, migrations, or real backend). Write nothing yet.
 4. **Scaffold** — once the user approves and exits plan mode:
@@ -32,8 +32,8 @@ Run these four steps:
      feature so the first page isn't a throwaway todo list. (Replace `index.tsx`
      with the chosen pattern's landing page, or a minimal welcome if the pattern
      has its own routes.)
-   - Generate the files per the `sordo` skill recipes. If the catalog isn't
-     initialized, run `sordo ui init` first.
+   - Generate the files per the `sordo` skill recipes. If UI setup isn't
+     initialized, run `sordo ui init --shadcn` first.
 
 ## Framework constraints (don't re-derive these)
 
