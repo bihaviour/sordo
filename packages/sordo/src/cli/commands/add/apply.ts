@@ -1,4 +1,4 @@
-import type { ComponentEntry } from "patties-ui/types";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { stampInternals } from "./internal.ts";
 import { applyDeps, planDeps } from "./peer-deps.ts";
 import { applyStamp, planStamp } from "./stamper.ts";

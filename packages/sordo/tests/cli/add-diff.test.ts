@@ -2,19 +2,10 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { components } from "patties-ui/registry";
 import { setCatalogForTest } from "../../src/cli/commands/add/load-catalog.ts";
 import { runAdd } from "../../src/cli/commands/add.ts";
 import { runUpdate } from "../../src/cli/commands/update.ts";
-
-const TEMPLATES = join(
-	import.meta.dir,
-	"..",
-	"..",
-	"..",
-	"patties-ui",
-	"templates",
-);
+import { components, TEMPLATES } from "../helpers/catalog.ts";
 
 const captured = { stdout: "", stderr: "" };
 

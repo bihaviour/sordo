@@ -1,7 +1,7 @@
 import { basename } from "node:path";
-import { SafeRelPath } from "patties-ui/schema";
-import type { ComponentEntry, ComponentFile } from "patties-ui/types";
 import { z } from "zod";
+import { SafeRelPath } from "../../../ui/schema.ts";
+import type { ComponentEntry, ComponentFile } from "../../../ui/types.ts";
 import { type ComponentPayload, RegistryError } from "./registry-fetch.ts";
 import { assertAppFileAllowed } from "./ui-paths.ts";
 
@@ -214,7 +214,7 @@ export function mapShadcnItem(item: ShadcnItem, source: string): MappedItem {
 		inferred.push(...inferRegistryDeps(f.content));
 		importedPackages.push(...inferPackageDeps(f.content));
 		// Omit `root` for component files so the entry validates against older
-		// patties-ui schemas too.
+		// schemas too.
 		files.push(dest.root ? { from, ...dest } : { from, to: dest.to });
 	}
 

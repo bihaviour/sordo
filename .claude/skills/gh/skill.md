@@ -211,8 +211,7 @@ cat >> ".changeset/pr-<n>-<short-slug>.md" <<'EOF'
 EOF
 ```
 
-List only the public packages actually affected (`sordo`, `create-sordo`,
-`patties-ui`), each at its chosen bump level. If a changeset already exists,
+List only the public packages actually affected (`sordo`, `create-sordo`), each at its chosen bump level. If a changeset already exists,
 reuse it — do not author a second one.
 
 **3b — commit** the changeset to the PR branch:
@@ -385,7 +384,7 @@ Derive from the message. Common scopes for this repo:
 | Label | Applies to |
 |---|---|
 | `scope: framework` | `packages/sordo` core |
-| `scope: ui` | `packages/patties-ui` component catalog |
+| `scope: ui` | `sordo add` / `sordo ui` CLI and `packages/sordo/templates` |
 | `scope: cli` | `sordo` CLI, `create-sordo` |
 | `scope: build` | build system, bundler, adapters |
 | `scope: dev-server` | HMR, dev mode, file watching |

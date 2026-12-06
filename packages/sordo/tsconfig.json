@@ -4,5 +4,6 @@
 		"jsx": "react-jsx",
 		"jsxImportSource": "react"
 	},
-	"include": ["src/**/*", "tests/**/*", "bin/**/*", "scripts/**/*"]
+	"include": ["src/**/*", "tests/**/*", "bin/**/*", "scripts/**/*"],
+	"exclude": ["tests/fixtures/ui-catalog"]
 }

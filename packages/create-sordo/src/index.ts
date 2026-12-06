@@ -60,7 +60,7 @@ interface Args {
 	typeExplicit: boolean;
 	ui: boolean;
 	uiExplicit: boolean;
-	// "sordo" stamps the patties-ui starter; "shadcn" vendors upstream
+	// "sordo" stamps the vendored starter; "shadcn" vendors upstream
 	// shadcn/ui on a whole-tree hydrated demo page.
 	uiKind: UiKind;
 	monorepo: boolean;
@@ -225,7 +225,7 @@ export async function run(argv: string[]): Promise<number> {
 			args.theme,
 			resolve(TEMPLATES_ROOT, "ui-starter"),
 		);
-		step(`stamped Patties UI starter ${c.dim(`(theme: ${args.theme})`)}`);
+		step(`stamped UI starter ${c.dim(`(theme: ${args.theme})`)}`);
 	}
 
 	if (args.target === "container") {
@@ -617,7 +617,7 @@ function printNextSteps(args: Args, appName: string): void {
 			"\nshadcn/ui is set up on a hydrated page — add more with `bunx sordo add @shadcn/<name>`.\n",
 		);
 	} else if (args.ui) {
-		out("\nPatties UI is set up — components live in app/components/ui/.\n");
+		out("\nUI starter is set up — components live in app/components/ui/.\n");
 	}
 	if (args.template === "claude") {
 		out(

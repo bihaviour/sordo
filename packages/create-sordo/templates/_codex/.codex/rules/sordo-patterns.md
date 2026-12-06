@@ -8,7 +8,7 @@
 
 ## When to use
 
-Use this when the user wants to **add a Patties UI component** or **scaffold a
+Use this when the user wants to **add a UI component** or **scaffold a
 feature pattern** (auth + RBAC, a CRM, a task board, a pivot table, a
 dashboard). It covers scaffolding only — for running, building, deploying, or
 managing secrets, use the `sordo-cli` skill instead.
@@ -21,15 +21,17 @@ Two capabilities:
 
 ## Add a component
 
-The component catalog is deterministic — never hand-author component source; the
-registry is the source of truth.
+Components are upstream shadcn/ui, stamped verbatim — never hand-author
+component source; the shadcn registry is the source of truth.
 
-1. If `app/components/ui/_internal/` does not exist, the catalog isn't
-   initialized — run `sordo ui init` first (pass `--theme <neutral|slate|stone|zinc>`
-   to match the project).
-2. Run `sordo add <name>` (preview first with `sordo view <name>` or
-   `sordo add --view <name>` if the user wants to see the source).
+1. If `app/components/ui/_internal/` does not exist, the UI setup isn't
+   initialized — run `sordo ui init --shadcn` first (it wires the `@/*` alias
+   and `app/lib/utils.ts`).
+2. Run `sordo add @shadcn/<name>` (preview first with
+   `sordo add --view @shadcn/<name>` if the user wants to see the source).
 3. Import the stamped component from `app/components/ui/<name>.tsx` and use it.
+   Pages that render shadcn components must `export const hydrate = true`
+   (whole-tree hydration).
 
 `sordo add` edits `package.json` (it never runs an install) and stamps source
 into `app/components/ui/`. After adding, remind the user to run `bun install` if
@@ -37,14 +39,14 @@ new peer deps were added.
 
 ## Scaffold a pattern
 
-Pick the pattern from the catalog, `sordo add` its components first, then
+Pick a pattern below, `sordo add @shadcn/<name>` its components first, then
 generate the listed files — adapting entity names, fields, columns, and copy to
 the user's stated domain (e.g. "a CRM for veterinary clinics").
 
-| Pattern | Goal | `sordo add` components | Generated files (under `app/`) |
+| Pattern | Goal | `@shadcn/<name>` components | Generated files (under `app/`) |
 |---|---|---|---|
 | **auth-rbac** | Login / logout + role-gated route | `input`, `label`, `button`, `card` | `routes/login.tsx` (native POST form), `routes/api/login.ts`, `routes/api/logout.ts`, `routes/admin.tsx` (gated by middleware), `app/middleware.ts` (gates `/admin`), `lib/auth.ts` (cookie session over mock users), `lib/rbac.ts` (role guard), `lib/mock-users.ts` |
-| **crm** | Contacts list + detail / edit | `data-table`, `dialog`, `form`, `input`, `button`, `badge` | `routes/contacts/index.tsx` (table), `routes/contacts/[id].tsx` (detail), `islands/ContactForm.tsx`, `lib/mock-contacts.ts` |
+| **crm** | Contacts list + detail / edit | `table`, `dialog`, `form`, `input`, `button`, `badge` | `routes/contacts/index.tsx` (table), `routes/contacts/[id].tsx` (detail), `islands/ContactForm.tsx`, `lib/mock-contacts.ts` |
 | **task** | Task board / list | `card`, `checkbox`, `badge`, `dialog`, `button` | `routes/tasks.tsx`, `islands/TaskBoard.tsx` (columns + toggle), `lib/mock-tasks.ts` |
 | **pivot** | Group-by / pivot over rows | `table`, `select`, `card` | `routes/pivot.tsx`, `islands/PivotTable.tsx` (pick row/col/measure), `lib/mock-rows.ts` |
 | **dashboard** | Metrics overview | `card`, `chart`, `separator`, `sidebar` | `routes/dashboard.tsx` (cards + chart + sidebar shell), `lib/mock-metrics.ts` |
@@ -59,7 +61,7 @@ Per-pattern recipes:
   which sets the cookie and redirects; `routes/api/logout.ts` clears it. Make the
   mock-only nature loud: a banner on the login page and a TODO at the top of the
   auth module. Real auth needs persistence (a future DB spec).
-- **crm** — the list uses `data-table` over `mock-contacts`; create / edit
+- **crm** — the list uses `table` over `mock-contacts`; create / edit
   happens in a `dialog` driven by a `form` island. The detail route reads the
   same mock store by id.
 - **task** — the board is an island holding `useState` columns; toggling a
@@ -72,16 +74,16 @@ Per-pattern recipes:
   with metric `card`s fed by `mock-metrics`; the chart is the one interactive
   island.
 
-Always `sordo add` the listed components (initializing the catalog first if
-needed) before generating files that import them. Only reference components that
-exist in the shipped registry with `status: "completed"`.
+Always `sordo add @shadcn/<name>` the listed components (running
+`sordo ui init --shadcn` first if needed) before generating files that import
+them. Only reference components that exist in the upstream shadcn registry.
 
 ## Depth contract: UI + mock data
 
 Every pattern is scaffolded at **"UI + mock data"** depth:
 
 - **In scope:** SSR routes / pages, islands where interactivity is needed,
-  stamped Patties UI components, and a typed in-memory seed in
+  stamped UI components, and a typed in-memory seed in
   `app/lib/mock-<entity>.ts` that the pages read from.
 - **Out of scope:** `bun:sqlite`, migrations, a real persistence or auth
   backend, network calls. The pattern *shows the shape*; the developer swaps the
@@ -117,4 +119,4 @@ from this skill — that is deferred to a future spec.
 ## See also
 
 - The `sordo-cli` skill — running, building, deploying the app.
-- cli specs 11–15 (Patties UI: `ui init`, `add`, `view`, `update`, registries).
+- cli specs 11–15 (UI: `ui init`, `add`, `view`, `update`, registries).

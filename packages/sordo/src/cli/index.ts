@@ -67,8 +67,8 @@ export async function main(argv: string[]): Promise<number | null> {
 			return runSecret(rest, ctx);
 		case "doctor":
 			return runDoctor(rest, ctx);
-		// The catalog commands pull in `patties-ui` (an optional dev-time dep).
-		// Import them lazily so `dev`/`build`/`deploy`/`secret` run without it.
+		// Import the UI commands lazily so `dev`/`build`/`deploy`/`secret`
+		// don't load them.
 		case "add": {
 			const { runAdd } = await import("./commands/add.ts");
 			return runAdd(rest, ctx);
@@ -144,7 +144,7 @@ Commands:
   deploy   Build then dispatch to an installed deploy plugin.
   secret   Manage dev-time secrets in the OS keychain.
   doctor   Run project hygiene checks (deps, config, monorepo).
-  add      Stamp UI components from patties-ui into your project.
+  add      Stamp UI components (shadcn/ui, local, or registry) into your project.
   ui       UI catalog setup (sordo ui init).
   view     Print a component's source before stamping.
   update   Re-stamp components from the catalog after showing the diff.

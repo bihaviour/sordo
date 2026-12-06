@@ -2,20 +2,11 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { components } from "patties-ui/registry";
 import { setCatalogForTest } from "../../src/cli/commands/add/load-catalog.ts";
 import { runAdd } from "../../src/cli/commands/add.ts";
 import { renderComponentSource } from "../../src/cli/commands/ui/view.ts";
 import { runView } from "../../src/cli/commands/view.ts";
-
-const TEMPLATES = join(
-	import.meta.dir,
-	"..",
-	"..",
-	"..",
-	"patties-ui",
-	"templates",
-);
+import { components, TEMPLATES } from "../helpers/catalog.ts";
 
 const captured = { stdout: "", stderr: "" };
 
@@ -101,8 +92,6 @@ test("plain render (color:false) emits no ANSI and includes real source", async 
 	const r = await renderComponentSource(hello, TEMPLATES, { color: false });
 	// biome-ignore lint/suspicious/noControlCharactersInRegex: asserting no ANSI escapes in piped source
 	expect(r.source).not.toMatch(/\x1b\[/);
-	const realSource = await Bun.file(
-		join(TEMPLATES, "__fixtures__/hello.tsx"),
-	).text();
+	const realSource = await Bun.file(join(TEMPLATES, "hello.tsx")).text();
 	expect(r.source).toContain(realSource.trim().split("\n")[0] ?? "");
 });

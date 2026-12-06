@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { isTTY } from "../../log.ts";
 
 export interface RenderedView {

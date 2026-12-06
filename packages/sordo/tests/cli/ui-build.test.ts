@@ -7,7 +7,7 @@ import { runUi } from "../../src/cli/commands/ui.ts";
 let workdir: string;
 
 beforeEach(async () => {
-	workdir = await mkdtemp(join(tmpdir(), "patties-ui-build-"));
+	workdir = await mkdtemp(join(tmpdir(), "sordo-ui-build-"));
 });
 
 afterEach(async () => {

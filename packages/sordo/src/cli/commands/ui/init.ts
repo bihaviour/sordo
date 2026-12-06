@@ -48,12 +48,6 @@ export async function runUiInit(
 	}
 
 	const catalog = await loadCatalog(ctx.cwd);
-	if (!catalog) {
-		log.error(
-			"patties-ui is not installed. Run `bun add -D patties-ui` to enable UI setup.",
-		);
-		return EXIT.USAGE;
-	}
 
 	const loaded = await loadConfigOrUsage({
 		cwd: ctx.cwd,

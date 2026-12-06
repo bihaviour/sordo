@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path";
-import { ComponentEntrySchema } from "patties-ui/schema";
-import type { ComponentEntry } from "patties-ui/types";
+import { ComponentEntrySchema } from "../../../ui/schema.ts";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import type { CliContext } from "../../index.ts";
 import { EXIT, log } from "../../log.ts";
 import {

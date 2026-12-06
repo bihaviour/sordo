@@ -7,8 +7,8 @@
 > production bundle, so the server never re-scans the disk at runtime. Handlers
 > receive a standard Request and return a standard Response; the only added
 > affordance is a thin SordoContext. Deploy targets (bun, edge) live behind
-> adapters. Ships as three npm packages: sordo (framework), create-sordo
-> (scaffolder), patties-ui (60 copy-in shadcn-compatible components).
+> adapters. Ships as two npm packages: sordo (framework), create-sordo
+> (scaffolder).
 
 ## Documentation
 

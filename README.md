@@ -38,7 +38,6 @@ doing the expensive work at build time.
 | --- | --- | --- |
 | [`sordo`](packages/sordo) | Bun-native full-stack meta-framework — React 19 SSR + filesystem routing on `Bun.serve`. | [npm](https://www.npmjs.com/package/sordo) |
 | [`create-sordo`](packages/create-sordo) | The official scaffolder — `bunx create-sordo my-app`. | [npm](https://www.npmjs.com/package/create-sordo) |
-| [`patties-ui`](packages/patties-ui) | Optional shadcn-compatible, **copy-in** component catalog (60 components). Stamped into your project by `sordo add`. | [npm](https://www.npmjs.com/package/patties-ui) |
 
 ## Quick start
 
@@ -51,10 +50,8 @@ bunx sordo dev
 Add UI components (copy-in source you own and edit):
 
 ```sh
-bun add -D patties-ui
 bunx sordo ui init                # scaffold tokens + helpers (once)
-bunx sordo add button card        # stamp into app/components/ui/
-bunx sordo add --list             # browse the catalog
+bunx sordo add @shadcn/button     # stamp upstream shadcn/ui into app/components/ui/
 bunx sordo view button            # print source before stamping
 bunx sordo update button          # re-stamp from the catalog (shows diff)
 bunx sordo migrate                # codemod radix imports / RTL logical props
@@ -93,7 +90,7 @@ Per-package contributor rules:
 
 - [`packages/sordo/CLAUDE.md`](packages/sordo/CLAUDE.md)
 - [`packages/create-sordo/CLAUDE.md`](packages/create-sordo/CLAUDE.md)
-- [`.claude/rules/ui-catalog.md`](.claude/rules/ui-catalog.md) — how the `patties-ui` catalog and `sordo add` work
+- [`.claude/rules/ui-catalog.md`](.claude/rules/ui-catalog.md) — how `sordo add` and the UI helpers work
 
 ## Contributing
 

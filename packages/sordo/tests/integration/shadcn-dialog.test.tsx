@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { join } from "node:path";
-import { components } from "patties-ui/registry";
 import { act } from "react";
 import { build } from "../../src/build/index.ts";
 import { applyComponent } from "../../src/cli/commands/add/apply.ts";
@@ -13,6 +12,7 @@ import { resolveUiPaths } from "../../src/cli/commands/add/ui-paths.ts";
 import { runUiInit } from "../../src/cli/commands/ui/init.ts";
 import { createRenderer } from "../../src/render/index.tsx";
 import { createRouter } from "../../src/router/index.ts";
+import { components, TEMPLATES } from "../helpers/catalog.ts";
 
 // End to end for the RFC acceptance criterion: `sordo add @shadcn/dialog`
 // stamps upstream source, and the verbatim Dialog opens/closes — function
@@ -21,14 +21,6 @@ import { createRouter } from "../../src/router/index.ts";
 // The project lives under tests/fixtures so `react` / `radix-ui` resolve from
 // the workspace node_modules, the way they would after `bun install`.
 const SHADCN = join(import.meta.dir, "..", "cli", "__fixtures__", "shadcn");
-const TEMPLATES = join(
-	import.meta.dir,
-	"..",
-	"..",
-	"..",
-	"patties-ui",
-	"templates",
-);
 const PROJECT = join(
 	import.meta.dir,
 	"..",

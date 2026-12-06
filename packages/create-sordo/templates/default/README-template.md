@@ -41,14 +41,14 @@ bun install      # if you used --no-install
 ```
 
 <!-- if:ui=yes -->
-## Patties UI
+## UI starter
 
 Styled components are stamped into `app/components/ui/` (`button`, `card`,
 `input`, `label`) with shared helpers in `app/components/ui/_internal/` and
 design tokens in `app/styles/tokens.css`.
 
-Add more components with `sordo add <component>` (e.g. `sordo add dialog`),
-preview first with `sordo view <component>`, or ask your coding agent — see
+Add more components with `sordo add @shadcn/<component>` (e.g.
+`sordo add @shadcn/dialog`), preview first with `sordo add --view @shadcn/<component>`, or ask your coding agent — see
 the agent section below.
 
 ### Styling
@@ -169,7 +169,7 @@ scaffold feature patterns. Open Codex and ask it to scaffold a pattern.
 <!-- if:agent=none -->
 ## No agent
 
-Add UI components with `sordo add <component>`. Feature patterns
+Add UI components with `sordo add @shadcn/<component>`. Feature patterns
 (auth, CRM, dashboard, …) are agent-driven — scaffold a project with
 `--agent claude` or `--agent codex` to get the `/sordo` skill.
 <!-- /if -->

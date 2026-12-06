@@ -240,3 +240,24 @@ test("apps without agents/tools/jobs bundle none of the AI runtime", async () =>
 		expect(source).not.toContain("registerAgent");
 	}
 });
+
+test("build empties client/ and server/ so stale chunks do not accumulate", async () => {
+	const outDir = await makeOut();
+	created.push(outDir);
+	const opts = {
+		appDir: join(FIXTURES, "no-middleware-app/app"),
+		outDir,
+		target: "bun" as const,
+		mode: "production" as const,
+	};
+	await build(opts);
+	await Bun.write(join(outDir, "client", "stale.js"), "// stale");
+	await Bun.write(join(outDir, "server", "stale.js"), "// stale");
+	await build(opts);
+	expect(await Bun.file(join(outDir, "client", "stale.js")).exists()).toBe(
+		false,
+	);
+	expect(await Bun.file(join(outDir, "server", "stale.js")).exists()).toBe(
+		false,
+	);
+});

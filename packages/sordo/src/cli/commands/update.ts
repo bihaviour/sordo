@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
 import { loadConfigOrUsage } from "../../config/load.ts";
+import type { ComponentEntry } from "../../ui/types.ts";
 import type { CliContext } from "../index.ts";
 import { EXIT, isTTY, log } from "../log.ts";
 import { applyComponent } from "./add/apply.ts";
@@ -41,10 +41,6 @@ export async function runUpdate(
 	}
 
 	const catalog = await loadCatalog(ctx.cwd);
-	if (!catalog) {
-		log.error("patties-ui is not installed. Run `bun add -D patties-ui`.");
-		return EXIT.USAGE;
-	}
 
 	const loaded = await loadConfigOrUsage({
 		cwd: ctx.cwd,

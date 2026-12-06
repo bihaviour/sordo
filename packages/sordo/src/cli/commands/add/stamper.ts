@@ -1,5 +1,5 @@
 import { dirname, resolve, sep } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { log } from "../../log.ts";
 import {
 	assertAppFileAllowed,

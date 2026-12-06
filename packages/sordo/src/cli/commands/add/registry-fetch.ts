@@ -1,6 +1,6 @@
-import { ComponentEntrySchema, SafeRelPath } from "patties-ui/schema";
-import type { ComponentEntry } from "patties-ui/types";
 import { z } from "zod";
+import { ComponentEntrySchema, SafeRelPath } from "../../../ui/schema.ts";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { INTERNAL_FILES } from "./internal.ts";
 
 // A self-contained component payload as emitted by `sordo ui build`: the entry

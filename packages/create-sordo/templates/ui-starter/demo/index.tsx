@@ -24,9 +24,9 @@ export default function Index() {
 				<CardHeader>
 					<CardTitle>Welcome to Sordo</CardTitle>
 					<CardDescription>
-						This page is server-rendered with Patties UI components. The list
-						below is a client island — <code>app/islands/TodoApp.tsx</code> —
-						hydrated in the browser.
+						This page is server-rendered with UI components. The list below is a
+						client island — <code>app/islands/TodoApp.tsx</code> — hydrated in
+						the browser.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>

@@ -3,8 +3,7 @@
 ## Supported versions
 
 Sordo is pre-1.0 and under active development. Security fixes land on the
-latest published release of each package (`sordo`, `create-sordo`,
-`patties-ui`). Older versions are not patched — please upgrade to the latest
+latest published release of each package (`sordo`, `create-sordo`). Older versions are not patched — please upgrade to the latest
 before reporting.
 
 ## Reporting a vulnerability

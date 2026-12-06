@@ -1,6 +1,6 @@
 import { isAbsolute, resolve, sep } from "node:path";
-import type { ComponentFile } from "patties-ui/types";
 import type { UiConfig } from "../../../config/schema.ts";
+import type { ComponentFile } from "../../../ui/types.ts";
 
 // Resolved, absolute destinations for the add pipeline. Replaces the three
 // hard-coded paths that used to live in stamper/internal/tokens.

@@ -125,9 +125,6 @@ jobs:
       - name: Run create-sordo tests
         working-directory: packages/create-sordo
         run: bun test
-      - name: Run patties-ui tests
-        working-directory: packages/patties-ui
-        run: bun test
 
   test-integration:
     name: tests / integration

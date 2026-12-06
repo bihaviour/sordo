@@ -23,7 +23,7 @@ const CODEX_OUT = resolve(
 
 const CLAUDE_FRONT_MATTER = `---
 name: sordo
-description: Use when adding a Patties UI component or scaffolding a feature pattern (auth + RBAC, CRM, task board, pivot table, dashboard). Trigger phrases include "add a component", "scaffold a CRM / dashboard / auth", "sordo pattern", "/sordo".
+description: Use when adding a UI component or scaffolding a feature pattern (auth + RBAC, CRM, task board, pivot table, dashboard). Trigger phrases include "add a component", "scaffold a CRM / dashboard / auth", "sordo pattern", "/sordo".
 ---
 
 # /sordo — components & feature patterns

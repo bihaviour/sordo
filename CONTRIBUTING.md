@@ -17,7 +17,6 @@ This is a Bun workspace monorepo with three packages:
 
 - `packages/sordo` — the framework
 - `packages/create-sordo` — the official scaffolder
-- `packages/patties-ui` — the copy-in UI component catalog
 
 ```sh
 bun install                 # workspace install (single root lockfile)
