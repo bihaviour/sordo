@@ -1,6 +1,6 @@
 {
 	"name": "create-sordo",
-	"version": "0.0.13",
+	"version": "0.1.0",
 	"type": "module",
 	"description": "Scaffolder for new Sordo projects.",
 	"license": "MIT",
