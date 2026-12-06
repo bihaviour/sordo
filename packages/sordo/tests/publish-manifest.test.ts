@@ -5,7 +5,9 @@ import { join } from "node:path";
 // package with no CLI. Keep bin paths bare and pointing at real files.
 const PACKAGES = join(import.meta.dir, "..", "..");
 
-for (const name of ["sordo", "create-sordo"]) {
+const DIRS = ["sordo", "create-sordo", "sordo-compat", "create-sordo-compat"];
+
+for (const name of DIRS) {
 	test(`${name} bin paths survive npm publish`, async () => {
 		const dir = join(PACKAGES, name);
 		const pkg = (await Bun.file(join(dir, "package.json")).json()) as {
@@ -21,7 +23,7 @@ for (const name of ["sordo", "create-sordo"]) {
 
 // npm verifies provenance from CI's trusted publisher against repository.url;
 // an empty one fails the publish with E422.
-for (const name of ["sordo", "create-sordo"]) {
+for (const name of DIRS) {
 	test(`${name} declares the repository provenance is checked against`, async () => {
 		const pkg = (await Bun.file(
 			join(PACKAGES, name, "package.json"),

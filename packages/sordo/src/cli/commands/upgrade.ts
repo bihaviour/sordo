@@ -13,7 +13,7 @@ function channelTag(version: string): string {
 	return version.slice(dash + 1).split(".")[0] || "latest";
 }
 
-// `sordo upgrade [--dry-run]` — bump the project's `sordo` dependency to the
+// `sordo upgrade [--dry-run]` — bump the project's `@sordo/core` dependency to the
 // newest version on its channel via `bun add`. This is the one place the CLI is
 // allowed to invoke an install, because the user asked for it explicitly.
 export async function runUpgrade(
@@ -30,7 +30,7 @@ export async function runUpgrade(
 		return EXIT.USAGE;
 	}
 
-	const spec = `sordo@${channelTag(FRAMEWORK_VERSION)}`;
+	const spec = `@sordo/core@${channelTag(FRAMEWORK_VERSION)}`;
 
 	if (argv.includes("--dry-run")) {
 		log.dim(`(dry run) would run: bun add ${spec}`);
@@ -48,6 +48,6 @@ export async function runUpgrade(
 		log.error(`bun add ${spec} failed (exit ${code})`);
 		return EXIT.ERROR;
 	}
-	log.success(`sordo upgraded (${spec}).`);
+	log.success(`@sordo/core upgraded (${spec}).`);
 	return EXIT.OK;
 }

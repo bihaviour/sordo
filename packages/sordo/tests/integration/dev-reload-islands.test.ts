@@ -23,7 +23,7 @@ export default function Counter() {
 }
 `;
 
-const ISLAND_PAGE = `import { Island } from "sordo/render";
+const ISLAND_PAGE = `import { Island } from "@sordo/core/render";
 import Counter from "../islands/counter.tsx";
 
 export default function Page() {

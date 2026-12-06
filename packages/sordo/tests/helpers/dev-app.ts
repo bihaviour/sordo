@@ -18,10 +18,10 @@ const ROOT_NODE_MODULES = resolve(PKG_DIR, "../../node_modules");
 // a loaded CI runner or laptop, which can take tens of seconds.
 export const DEADLINE_MS = 60_000;
 
-export const SERVER_TS = `import { type DevServer, setupDevClient } from "sordo/dev";
-import { createRenderer } from "sordo/render";
-import { createRouter } from "sordo/router";
-import { startServer } from "sordo/server";
+export const SERVER_TS = `import { type DevServer, setupDevClient } from "@sordo/core/dev";
+import { createRenderer } from "@sordo/core/render";
+import { createRouter } from "@sordo/core/router";
+import { startServer } from "@sordo/core/server";
 
 export default async function start(opts: {
 	devServer: DevServer;

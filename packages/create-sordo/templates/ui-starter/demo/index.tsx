@@ -1,4 +1,4 @@
-import { Island } from "sordo/render";
+import { Island } from "@sordo/core/render";
 import {
 	Card,
 	CardContent,

@@ -126,7 +126,7 @@ flowchart LR
 <li><span class="req-tag stage">Framework change</span><span><code>src/build/scan-islands.ts</code> — strip <code>app/modules/&lt;mod&gt;/islands/</code> as root, emit <code>&lt;mod&gt;/&lt;ComponentName&gt;</code>. The <code>&lt;Island name="…"&gt;</code> API already accepts any string; only scanner + registry generation change.</span></li>
 </ul>
 <pre data-lang="tsx"><code>// modules/home/routes/index.tsx
-import { Island } from "sordo/render"
+import { Island } from "@sordo/core/render"
 
 export default function Home() {
   return (
@@ -203,7 +203,7 @@ flowchart TB
 <h2><code>modulesDirs</code> config key</h2>
 <p>One new optional field in <code>sordo.config.ts</code>. The flat layout remains the default; both layouts coexist during migration.</p>
 <pre data-lang="ts"><code>// sordo.config.ts
-import { defineConfig } from "sordo/config"
+import { defineConfig } from "@sordo/core/config"
 
 export default defineConfig({
   target: "bun",

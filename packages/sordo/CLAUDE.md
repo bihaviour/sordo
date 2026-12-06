@@ -1,4 +1,4 @@
-# `sordo` package conventions
+# `@sordo/core` package conventions
 
 This is the framework itself — the runtime, CLI, build pipeline, dev server,
 renderer, router, middleware, and adapters. Most things you'd add to a
@@ -26,21 +26,21 @@ below are specific to working inside this package.
 
 Declared in `package.json#exports`:
 
-`sordo`, `sordo/router`, `sordo/render`, `sordo/client`,
-`sordo/build`, `sordo/dev`, `sordo/config`, `sordo/middleware`,
-`sordo/server`, `sordo/ai`, `sordo/agents-md`, `sordo/plugin`.
+`@sordo/core`, `@sordo/core/router`, `@sordo/core/render`, `@sordo/core/client`,
+`@sordo/core/build`, `@sordo/core/dev`, `@sordo/core/config`, `@sordo/core/middleware`,
+`@sordo/core/server`, `@sordo/core/ai`, `@sordo/core/agents-md`, `@sordo/core/plugin`.
 
-CLI at `bin/sordo.ts` → `src/cli/index.ts` (`dev` / `build` / `start` / `run` / `deploy` / `secret` / `doctor` / `add` / `ui` / `view` / `update` / `upgrade` / `migrate`). `run` is the opt-in monorepo task orchestrator: `sordo run <task>` wraps each workspace `(package, task)` unit with a content-addressed output cache + affected detection (`src/cli/run.ts` + `src/cli/run/`, framework spec 27). Its cache is 100% Bun builtins (`Bun.CryptoHasher` sha256 key, `Bun.Glob`, `Bun.Archive` tarballs, `bun:sqlite` WAL index, `Bun.$` git, `Bun.spawn`); per-task `inputs`/`outputs`/`env`/`cache` come from a `tasks` block in `sordo.config.ts`. `sordo add <component>` stamps UI source (upstream shadcn/ui via `@shadcn/<name>`) into `app/components/ui/` (it also resolves local paths, https URLs, and `@ns/<name>` namespaced registries); `ui init` scaffolds tokens + helpers, `ui build` emits a fetchable registry, `view`/`update` preview-then-stamp, and `migrate` codemods radix imports / RTL logical props. See `src/cli/commands/` and `.claude/rules/ui-catalog.md`. `upgrade` bumps the project's `sordo` dependency to the newest release on its channel (stable→`latest`, prerelease→its pre tag); the CLI also prints a cached, channel-aware "update available" banner on startup (`src/cli/update-check.ts`, opt out with `--no-update-check` / `NO_UPDATE_NOTIFIER`). `doctor` aggregates read-only project-hygiene checks (toolchain probes, `bun audit` / `bun outdated`, lockfile sync, config + biome validity, and monorepo single-React / catalog invariants) into one aligned report with a remedy per finding and a CI exit code (`src/cli/doctor.ts` + `src/cli/doctor/`, cli spec 20); Phase 1 is report-only — no `--fix`. Width-aware output utilities live in `src/cli/ansi.ts` (`Bun.stringWidth` / `stripANSI` / `wrapAnsi`).
+CLI at `bin/sordo.ts` → `src/cli/index.ts` (`dev` / `build` / `start` / `run` / `deploy` / `secret` / `doctor` / `add` / `ui` / `view` / `update` / `upgrade` / `migrate`). `run` is the opt-in monorepo task orchestrator: `sordo run <task>` wraps each workspace `(package, task)` unit with a content-addressed output cache + affected detection (`src/cli/run.ts` + `src/cli/run/`, framework spec 27). Its cache is 100% Bun builtins (`Bun.CryptoHasher` sha256 key, `Bun.Glob`, `Bun.Archive` tarballs, `bun:sqlite` WAL index, `Bun.$` git, `Bun.spawn`); per-task `inputs`/`outputs`/`env`/`cache` come from a `tasks` block in `sordo.config.ts`. `sordo add <component>` stamps UI source (upstream shadcn/ui via `@shadcn/<name>`) into `app/components/ui/` (it also resolves local paths, https URLs, and `@ns/<name>` namespaced registries); `ui init` scaffolds tokens + helpers, `ui build` emits a fetchable registry, `view`/`update` preview-then-stamp, and `migrate` codemods radix imports / RTL logical props / the `sordo`→`@sordo/core` scope rename. See `src/cli/commands/` and `.claude/rules/ui-catalog.md`. `upgrade` bumps the project's `@sordo/core` dependency to the newest release on its channel (stable→`latest`, prerelease→its pre tag); the CLI also prints a cached, channel-aware "update available" banner on startup (`src/cli/update-check.ts`, opt out with `--no-update-check` / `NO_UPDATE_NOTIFIER`). `doctor` aggregates read-only project-hygiene checks (toolchain probes, `bun audit` / `bun outdated`, lockfile sync, config + biome validity, and monorepo single-React / catalog invariants) into one aligned report with a remedy per finding and a CI exit code (`src/cli/doctor.ts` + `src/cli/doctor/`, cli spec 20); Phase 1 is report-only — no `--fix`. Width-aware output utilities live in `src/cli/ansi.ts` (`Bun.stringWidth` / `stripANSI` / `wrapAnsi`).
 
 ## Dev mode wiring
 
 `sordo dev` re-execs under `bun --hot --preserve-symlinks` and resolves the
 re-exec entry through the user-project copy of the bin
-(`<cwd>/node_modules/sordo/bin/sordo.ts` when present). This keeps module
+(`<cwd>/node_modules/@sordo/core/bin/sordo.ts` when present). This keeps module
 resolution rooted in the app even when `sordo` is linked from a workspace —
 without it, two copies of React load and SSR hooks blow up.
 
-Templates wire dev mode via `setupDevClient({ appDir })` from `sordo/dev`:
+Templates wire dev mode via `setupDevClient({ appDir })` from `@sordo/core/dev`:
 it bundles islands in development, mutates a `ClientManifest` the renderer
 holds by reference, and returns a `BunRoutes` map for `/_sordo/client/*`.
 Pages emit hydration markers only when wrapped in `<Island name=…>` — direct

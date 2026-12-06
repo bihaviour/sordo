@@ -23,10 +23,10 @@
 		"lint": "biome check ."
 	},
 	"peerDependencies": {
-		"sordo": ">=0.3.0"
+		"@sordo/core": ">=0.3.0"
 	},
 	"devDependencies": {
-		"sordo": "workspace:*"
+		"@sordo/core": "workspace:*"
 	},
 	"engines": {
 		"bun": ">=1.3.0"

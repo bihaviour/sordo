@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import pkg from "../../../package.json" with { type: "json" };
 import { loadConfigOrUsage } from "../../config/load.ts";
 import type { CliContext } from "../index.ts";
 import { EXIT, log } from "../log.ts";
@@ -6,9 +7,13 @@ import { resolveUiPaths, UiPathError } from "./add/ui-paths.ts";
 import { gitTreeState } from "./ui/migrate/git-guard.ts";
 import { rewriteRadix } from "./ui/migrate/radix.ts";
 import { rewriteRtl } from "./ui/migrate/rtl.ts";
+import {
+	rewriteScopeImports,
+	rewriteScopePackageJson,
+} from "./ui/migrate/scope.ts";
 
 interface MigrateArgs {
-	kind?: "radix" | "rtl";
+	kind?: "radix" | "rtl" | "scope";
 	glob?: string;
 	dryRun: boolean;
 	force: boolean;
@@ -33,8 +38,8 @@ export async function runMigrate(
 		return EXIT.USAGE;
 	}
 
-	// Default glob: the resolved componentsDir.
-	let glob = args.glob;
+	// Default glob: the resolved componentsDir (`scope` walks the whole project).
+	let glob = args.glob ?? (args.kind === "scope" ? "." : undefined);
 	if (glob === undefined) {
 		const loaded = await loadConfigOrUsage({
 			cwd: ctx.cwd,
@@ -83,12 +88,19 @@ export async function runMigrate(
 	let changedCount = 0;
 	for (const file of files) {
 		const source = await Bun.file(file).text();
-		const result =
-			args.kind === "radix"
-				? rewriteRadix(source)
-				: rewriteRtl(source, file.endsWith(".css"));
+		const result: { output: string; changed: boolean; reports?: string[] } =
+			args.kind === "scope"
+				? file.endsWith("package.json")
+					? rewriteScopePackageJson(
+							source,
+							`^${(pkg as { version: string }).version}`,
+						)
+					: rewriteScopeImports(source)
+				: args.kind === "radix"
+					? rewriteRadix(source)
+					: rewriteRtl(source, file.endsWith(".css"));
 
-		for (const r of result.reports) log.warn(`  ${file}: ${r}`);
+		for (const r of result.reports ?? []) log.warn(`  ${file}: ${r}`);
 
 		if (!result.changed) continue;
 		changedCount++;
@@ -109,14 +121,27 @@ export async function runMigrate(
 async function collectFiles(
 	cwd: string,
 	glob: string,
-	kind: "radix" | "rtl",
+	kind: "radix" | "rtl" | "scope",
 ): Promise<string[]> {
-	// radix only touches TS/TSX; rtl also touches CSS.
-	const pattern = kind === "rtl" ? "**/*.{ts,tsx,css}" : "**/*.{ts,tsx}";
+	// radix only touches TS/TSX; rtl also touches CSS; scope touches any JS/TS
+	// source plus package.json.
+	const pattern =
+		kind === "rtl"
+			? "**/*.{ts,tsx,css}"
+			: kind === "scope"
+				? "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}"
+				: "**/*.{ts,tsx}";
 	const root = join(cwd, glob);
 	const out: string[] = [];
 	const scanner = new Bun.Glob(pattern);
 	for await (const rel of scanner.scan({ cwd: root, onlyFiles: true })) {
+		if (/(^|\/)(node_modules|\.git|\.sordo|dist)\//.test(rel)) continue;
+		if (
+			kind === "scope" &&
+			rel.endsWith(".json") &&
+			!rel.endsWith("package.json")
+		)
+			continue;
 		out.push(join(root, rel));
 	}
 	return out;
@@ -127,7 +152,7 @@ function parseArgs(argv: string[]): MigrateArgs {
 	for (const a of argv) {
 		if (a === "--dry-run") out.dryRun = true;
 		else if (a === "--force") out.force = true;
-		else if (a === "radix" || a === "rtl") out.kind = a;
+		else if (a === "radix" || a === "rtl" || a === "scope") out.kind = a;
 		else if (!a.startsWith("-")) out.glob = a;
 	}
 	return out;
@@ -139,9 +164,13 @@ function printHelp(): void {
 Usage:
   sordo migrate radix [<glob>] [--dry-run] [--force]
   sordo migrate rtl   [<glob>] [--dry-run] [--force]
+  sordo migrate scope [<glob>] [--dry-run] [--force]
 
   radix   Rewrite @radix-ui/react-* imports to the unified radix-ui import.
   rtl     Rewrite physical CSS/Tailwind props to logical (ml-* -> ms-*, etc.).
+  scope   Rewrite sordo / sordo/<subpath> imports to @sordo/core / @sordo/core/<subpath>
+          and rename the sordo dependency in package.json. Default glob: the
+          whole project.
 
 Refuses to run on a dirty git tree without --force. Default glob: the resolved
 components dir. Commit before applying.

@@ -1,0 +1,31 @@
+{
+	"name": "create-sordo",
+	"version": "0.5.0",
+	"description": "Deprecated alias of @sordo/create.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bihaviour/sordo.git",
+		"directory": "packages/create-sordo-compat"
+	},
+	"type": "module",
+	"license": "MIT",
+	"bin": {
+		"create-sordo": "bin/create-sordo.ts"
+	},
+	"files": [
+		"bin",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"scripts": {
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@sordo/create": "^0.5.0"
+	},
+	"engines": {
+		"bun": ">=1.3.0"
+	}
+}

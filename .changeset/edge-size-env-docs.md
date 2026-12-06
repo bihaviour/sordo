@@ -1,5 +1,5 @@
 ---
-"sordo": patch
+"@sordo/core": patch
 "@sordo/deploy-cloudflare": patch
 ---
 

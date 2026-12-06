@@ -166,14 +166,14 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 	}
 }
 
-// Prefer the user-project copy of the bin (under their `node_modules/sordo`)
+// Prefer the user-project copy of the bin (under their `node_modules/@sordo/core`)
 // over `process.argv[1]`, which may have already been realpath'd to the linked
 // framework checkout. Combined with `--preserve-symlinks`, this keeps module
 // resolution anchored in the user's project so `react` / `react-dom` resolve
 // to a single copy.
 //
-// In a Bun-workspace monorepo, `sordo` is hoisted to the workspace-root
-// `node_modules`, so `<cwd>/node_modules/sordo` does not exist when `cwd` is
+// In a Bun-workspace monorepo, `@sordo/core` is hoisted to the workspace-root
+// `node_modules`, so `<cwd>/node_modules/@sordo/core` does not exist when `cwd` is
 // an app dir (e.g. `apps/web`). Climb parent `node_modules` directories and
 // return the nearest existing bin — the hoisted root copy — restoring the
 // app-tree anchor. In a flat app the first iteration matches, so behavior is
@@ -181,8 +181,11 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 export function resolveReexecEntry(cwd: string): string {
 	let dir = cwd;
 	while (true) {
-		const candidate = `${dir}/node_modules/sordo/bin/sordo.ts`;
-		if (existsSync(candidate)) return candidate;
+		// `sordo` is the deprecated shim; its bin delegates to `@sordo/core`.
+		for (const pkgName of ["@sordo/core", "sordo"]) {
+			const candidate = `${dir}/node_modules/${pkgName}/bin/sordo.ts`;
+			if (existsSync(candidate)) return candidate;
+		}
 		const parent = dirname(dir);
 		if (parent === dir) break; // reached filesystem root
 		dir = parent;

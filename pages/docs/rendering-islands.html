@@ -59,7 +59,7 @@ export default function User({ id, data }) { /* … */ }</code></pre>
 <section>
 <h2>Client-side navigation</h2>
 <p>Between hydrated pages, use <code>Link</code> from <code>sordo/client</code>:</p>
-<pre><code>import { Link } from "sordo/client";
+<pre><code>import { Link } from "@sordo/core/client";
 
 &lt;Link href="/realms/acme/clients"&gt;Clients&lt;/Link&gt;</code></pre>
 <p>A click fetches the target's bootstrap payload (middleware and <code>loader()</code> run as usual, answered as JSON via the <code>x-sordo-nav</code> request header), loads its page chunk, pushes history, updates the title, and re-renders the existing React root. Back/forward work the same way. Hover or focus prefetches. When the target isn't a hydrated page — or anything goes wrong — it falls back to a normal page load, and on zero-JS or island pages <code>Link</code> is a plain <code>&lt;a&gt;</code>. <code>navigate(href)</code> and <code>prefetch(href)</code> are exported for programmatic use.</p>

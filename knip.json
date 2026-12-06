@@ -34,6 +34,12 @@
 		"packages/create-sordo": {
 			"ignore": ["templates/**"],
 			"entry": ["tests/*.test.ts"]
+		},
+		"packages/sordo-compat": {
+			"entry": ["src/*.ts"]
+		},
+		"packages/create-sordo-compat": {
+			"entry": []
 		}
 	}
 }

@@ -9,7 +9,8 @@ import { isTTY } from "./log.ts";
 //      dist-tag, a prerelease (e.g. `0.1.0-next.3`) against its own pre tag,
 //      so stable users are never nagged about release candidates.
 
-const DIST_TAGS_URL = "https://registry.npmjs.org/-/package/sordo/dist-tags";
+const DIST_TAGS_URL =
+	"https://registry.npmjs.org/-/package/@sordo%2Fcore/dist-tags";
 const TTL_MS = 24 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 2000;
 

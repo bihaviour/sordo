@@ -37,7 +37,7 @@
 <section>
 <h2>Runtime flow</h2>
 <p>Typical server bootstrap code looks like this:</p>
-<pre data-lang="ts"><code>import { createRenderer, createRouter, startServer } from "sordo";
+<pre data-lang="ts"><code>import { createRenderer, createRouter, startServer } from "@sordo/core";
 
 const renderer = createRenderer({ dev: true });
 const { routes, fallback } = await createRouter({

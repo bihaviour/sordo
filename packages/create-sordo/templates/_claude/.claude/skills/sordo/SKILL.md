@@ -106,7 +106,7 @@ from this skill — that is deferred to a future spec.
   forms use a native `<form method="post" action="/api/…">` posting to a `.ts`
   handler.
 - Islands (interactive client components) live under `app/islands/` and are
-  wrapped at the use site in `<Island name="…">…</Island>` from `sordo/render`.
+  wrapped at the use site in `<Island name="…">…</Island>` from `@sordo/core/render`.
   `chart` and `form` are islands (they pull `recharts` / `react-hook-form`).
 - **Styling is automatic.** `sordo.config.ts` sets `css: "app/styles/app.css"`;
   `dev`/`build` compile it and link the sheet on every page, so new routes need

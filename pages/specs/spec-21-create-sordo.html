@@ -89,7 +89,7 @@
 └── README-template.md</code></pre>
 <h3>Landing page</h3>
 <pre data-lang="tsx"><code>// app/modules/home/routes/index.tsx
-import { Island } from "sordo/render"
+import { Island } from "@sordo/core/render"
 
 export default function Home() {
   return (
@@ -102,13 +102,13 @@ export default function Home() {
 // When --ui yes: imports &lt;Button&gt; and &lt;Card&gt; from stamped Patties UI components.</code></pre>
 <h3>Health route</h3>
 <pre data-lang="ts"><code>// app/modules/api/routes/api/health.ts
-import type { Handler } from "sordo"
+import type { Handler } from "@sordo/core"
 
 export const GET: Handler = (_, ctx) =&gt; ctx.json({ ok: true })
 // Demonstrates the API module pattern — no UI needed to test.</code></pre>
 <h3>sordo.config.ts</h3>
 <pre data-lang="ts"><code>// sordo.config.ts (generated with modulesDirs pre-filled)
-import { defineConfig } from "sordo/config"
+import { defineConfig } from "@sordo/core/config"
 
 export default defineConfig({
   target: "{{target}}",              // bun | edge

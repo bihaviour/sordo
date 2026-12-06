@@ -36,13 +36,13 @@ doing the expensive work at build time.
 
 | Package | What it is | npm |
 | --- | --- | --- |
-| [`sordo`](packages/sordo) | Bun-native full-stack meta-framework — React 19 SSR + filesystem routing on `Bun.serve`. | [npm](https://www.npmjs.com/package/sordo) |
-| [`create-sordo`](packages/create-sordo) | The official scaffolder — `bunx create-sordo my-app`. | [npm](https://www.npmjs.com/package/create-sordo) |
+| [`@sordo/core`](packages/sordo) | Bun-native full-stack meta-framework — React 19 SSR + filesystem routing on `Bun.serve`. | [npm](https://www.npmjs.com/package/@sordo/core) |
+| [`@sordo/create`](packages/create-sordo) | The official scaffolder — `bunx @sordo/create my-app`. | [npm](https://www.npmjs.com/package/@sordo/create) |
 
 ## Quick start
 
 ```sh
-bunx create-sordo@latest my-app
+bunx @sordo/create@latest my-app
 cd my-app
 bunx sordo dev
 ```
