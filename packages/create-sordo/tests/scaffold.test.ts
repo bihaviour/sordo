@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { run } from "../src/index.ts";
 import { PATTIES_UI_VERSION, SORDO_VERSION } from "../src/versions.ts";
 
@@ -8,12 +9,14 @@ import { PATTIES_UI_VERSION, SORDO_VERSION } from "../src/versions.ts";
 // container) and spec-19 agent overlays. Runs offline with --no-install.
 
 const created: string[] = [];
-afterAll(async () => {
-	for (const d of created) await Bun.$`rm -rf ${d}`.quiet();
+// In-process fs, not `Bun.$`: a spawned `rm` in this hook intermittently
+// outlived bun's 5s hook timeout on CI.
+afterAll(() => {
+	for (const d of created) rmSync(d, { recursive: true, force: true });
 });
 
 async function mktemp(): Promise<string> {
-	const d = (await Bun.$`mktemp -d -t sordo-scaffold.XXXXXX`.text()).trim();
+	const d = mkdtempSync(join(tmpdir(), "sordo-scaffold-"));
 	created.push(d);
 	return d;
 }

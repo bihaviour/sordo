@@ -66,15 +66,18 @@ async function until(
 		}
 		await Bun.sleep(100);
 	}
-	throw new Error("timed out waiting for the dev server");
+	throw new Error(
+		`timed out waiting for the dev server\n--- dev output ---\n${output}`,
+	);
 }
+
+let output = "";
 
 describe("sordo dev picks up route edits and additions without a restart", () => {
 	let root: string;
 	let routes: string;
 	let base: string;
 	let proc: ReturnType<typeof Bun.spawn>;
-	let output = "";
 
 	const get = async (path: string) => {
 		const res = await fetch(`${base}${path}`);
