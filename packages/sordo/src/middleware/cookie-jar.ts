@@ -28,7 +28,13 @@ function decode(v: string): string {
 
 // RFC 6265 cookie-name token; attribute values must not smuggle `;` or CTLs.
 const TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
-const UNSAFE_ATTR = /[;\u0000-\u001f\u007f]/;
+function isUnsafeAttr(v: string): boolean {
+	for (let i = 0; i < v.length; i++) {
+		const c = v.charCodeAt(i);
+		if (c === 0x3b || c < 0x20 || c === 0x7f) return true;
+	}
+	return false;
+}
 
 function assertSafe(c: CookieInit): void {
 	if (!TOKEN.test(c.name)) {
@@ -36,7 +42,7 @@ function assertSafe(c: CookieInit): void {
 	}
 	for (const key of ["domain", "path"] as const) {
 		const v = c[key];
-		if (v !== undefined && UNSAFE_ATTR.test(v)) {
+		if (v !== undefined && isUnsafeAttr(v)) {
 			throw new TypeError(`Invalid cookie ${key}: ${JSON.stringify(v)}`);
 		}
 	}
