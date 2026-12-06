@@ -109,10 +109,9 @@ from this skill — that is deferred to a future spec.
 - Islands (interactive client components) live under `app/islands/` and are
   wrapped at the use site in `<Island name="…">…</Island>` from `sordo/render`.
   `chart` and `form` are islands (they pull `recharts` / `react-hook-form`).
-- **Styling is opt-in per page.** If `app/components/_head.tsx` exists, every new
-  page route must re-export it (`export { head } from "../components/_head.tsx";`)
-  or it renders unstyled. Run `bun run css` (or `bun run css:watch`) after adding
-  classNames; `dev`/`build` compile it for you.
+- **Styling is automatic.** `sordo.config.ts` sets `css: "app/styles/app.css"`;
+  `dev`/`build` compile it and link the sheet on every page, so new routes need
+  no extra setup.
 - Mock data lives in `app/lib/mock-<entity>.ts`, typed, with the TODO marker.
 - Never re-author component source — stamp from the catalog and import.
 

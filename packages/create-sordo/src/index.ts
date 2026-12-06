@@ -416,27 +416,12 @@ async function applyProjectType(
 	}
 }
 
-function pkgScripts(ui: boolean): Record<string, string> {
-	if (!ui) {
-		return {
-			dev: "sordo dev",
-			build: "sordo build",
-			start: "sordo start",
-			typecheck: "tsc --noEmit",
-		};
-	}
-	// UI projects compile Tailwind themselves (Sordo bundles no CSS). `css`
-	// emits the sheet the styles route serves; `dev`/`build` run it first so the
-	// app is styled on boot. `css:watch` rebuilds on className changes in dev.
-	const css =
-		"tailwindcss -i app/styles/app.css -o app/styles/app.generated.css";
+function pkgScripts(): Record<string, string> {
 	return {
-		dev: "bun run css && sordo dev",
-		build: "bun run css && sordo build",
+		dev: "sordo dev",
+		build: "sordo build",
 		start: "sordo start",
 		typecheck: "tsc --noEmit",
-		css,
-		"css:watch": `${css} --watch`,
 	};
 }
 
@@ -470,7 +455,7 @@ async function writeAppPackageJson(
 		version: "0.1.0",
 		private: true,
 		type: "module",
-		scripts: pkgScripts(args.ui),
+		scripts: pkgScripts(),
 		dependencies: sorted(dependencies),
 		devDependencies: sorted(devDependencies),
 		engines: { bun: ">=1.3.0" },
@@ -558,6 +543,13 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 		nextText = nextText.replace(
 			/target:\s*"(bun|edge)",?\n/,
 			(m) => `${m.replace(/,?\n$/, ",\n")}\tagentsMd: { path: "AGENTS.md" },\n`,
+		);
+	}
+	// UI starters ship app/styles/app.css; sordo compiles it via `css`.
+	if (args.ui && !/\bcss:/.test(nextText)) {
+		nextText = nextText.replace(
+			/target:\s*"(bun|edge)",?\n/,
+			(m) => `${m.replace(/,?\n$/, ",\n")}\tcss: "app/styles/app.css",\n`,
 		);
 	}
 	if (nextText !== current) await Bun.write(path, nextText);

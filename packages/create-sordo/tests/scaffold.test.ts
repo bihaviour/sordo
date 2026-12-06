@@ -114,33 +114,45 @@ test("--ui stamps the starter set + tokens, themed", async () => {
 	expect(tokens).toContain("264.695");
 });
 
-test("--ui wires the Tailwind compile + stylesheet serving", async () => {
+test("--ui wires the css build entry (no workaround files)", async () => {
 	const { dir, code } = await scaffold("uicss", [
 		"--type",
 		"fullstack",
 		"--ui",
 	]);
 	expect(code).toBe(0);
-	// The shared head() + the route that serves the compiled sheet.
-	expect(existsSync(`${dir}/app/components/_head.tsx`)).toBe(true);
-	expect(existsSync(`${dir}/app/routes/api/styles.ts`)).toBe(true);
-	// Placeholder so the route's `type: "text"` import resolves pre-compile.
-	expect(existsSync(`${dir}/app/styles/app.generated.css`)).toBe(true);
+	const config = await Bun.file(`${dir}/sordo.config.ts`).text();
+	expect(config).toContain('css: "app/styles/app.css"');
+	expect(existsSync(`${dir}/app/styles/app.css`)).toBe(true);
+	for (const gone of [
+		"app/components/_head.tsx",
+		"app/routes/api/styles.ts",
+		"app/styles/app.generated.css",
+		"app/styles/css.d.ts",
+	]) {
+		expect(existsSync(`${dir}/${gone}`)).toBe(false);
+	}
 	const pkg = (await Bun.file(`${dir}/package.json`).json()) as {
 		devDependencies: Record<string, string>;
 		scripts: Record<string, string>;
 	};
-	expect(pkg.devDependencies["@tailwindcss/cli"]).toBeDefined();
-	expect(pkg.scripts.css).toContain("tailwindcss");
-	// dev/build compile the sheet first so the app is styled on boot.
-	expect(pkg.scripts.dev).toContain("bun run css");
-	expect(pkg.scripts.build).toContain("bun run css");
-	// The demo page opts into styling by re-exporting head.
+	expect(pkg.devDependencies["bun-plugin-tailwind"]).toBeDefined();
+	expect(pkg.devDependencies["@tailwindcss/cli"]).toBeUndefined();
+	expect(pkg.scripts.css).toBeUndefined();
+	expect(pkg.scripts["css:watch"]).toBeUndefined();
+	expect(pkg.scripts.dev).toBe("sordo dev");
+	expect(pkg.scripts.build).toBe("sordo build");
 	const index = await Bun.file(`${dir}/app/routes/index.tsx`).text();
-	expect(index).toContain('export { head } from "../components/_head.tsx"');
-	// Generated output is gitignored, not committed.
+	expect(index).not.toContain("_head");
 	const gitignore = await Bun.file(`${dir}/.gitignore`).text();
-	expect(gitignore).toContain("app/styles/app.generated.css");
+	expect(gitignore).not.toContain("app.generated.css");
+});
+
+test("non-UI projects get no css config", async () => {
+	const { dir, code } = await scaffold("nocss", ["--yes", "--no-ui"]);
+	expect(code).toBe(0);
+	const config = await Bun.file(`${dir}/sordo.config.ts`).text();
+	expect(config).not.toContain("css:");
 });
 
 test("scaffold is shaped to typecheck cleanly (tsconfig + no global JSX)", async () => {
@@ -158,10 +170,9 @@ test("scaffold is shaped to typecheck cleanly (tsconfig + no global JSX)", async
 	expect(index).not.toContain("JSX.Element");
 	const todo = await Bun.file(`${dir}/app/islands/TodoApp.tsx`).text();
 	expect(todo).not.toContain("JSX.Element");
-	// Build-generated dirs are ignored; UI projects carry the css module type.
+	// Build-generated dirs are ignored.
 	const gitignore = await Bun.file(`${dir}/.gitignore`).text();
 	expect(gitignore).toContain("sordo-gen");
-	expect(existsSync(`${dir}/app/styles/css.d.ts`)).toBe(true);
 	const pkg = (await Bun.file(`${dir}/package.json`).json()) as {
 		scripts: Record<string, string>;
 	};
