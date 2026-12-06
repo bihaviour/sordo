@@ -39,6 +39,15 @@ export async function runSmokeSuite(base: string): Promise<void> {
 	// 6. 404
 	const missing = await get("/does-not-exist");
 	expect(missing.status).toBe(404);
+
+	// 7. Cookies: read the inbound header, flush a Set-Cookie (#51)
+	const cookie = await fetch(`${base}/api/cookie`, {
+		headers: { cookie: "seen=yes" },
+		redirect: "manual",
+	});
+	expect(cookie.status).toBe(200);
+	expect(await cookie.json()).toEqual({ seen: "yes" });
+	expect(cookie.headers.get("set-cookie") ?? "").toContain("visited=1");
 }
 
 export async function which(bin: string): Promise<string | null> {

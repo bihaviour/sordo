@@ -1,4 +1,6 @@
 import type { AiContext } from "../ai/types.ts";
+import { bunGlobal, runtimeEnv } from "../internal/runtime.ts";
+import { CookieJar } from "./cookie-jar.ts";
 import { finalizeResponse } from "./cookies.ts";
 import { resolveRequestId } from "./request-id.ts";
 import {
@@ -60,10 +62,7 @@ export function makeContext(
 ): SordoContext {
 	let urlCache: URL | null = null;
 	let cookiesCache: unknown;
-	const env = (typeof Bun !== "undefined" ? Bun.env : process.env) as Record<
-		string,
-		string | undefined
-	>;
+	const env = runtimeEnv();
 
 	const ctx: SordoContext = {
 		params,
@@ -74,15 +73,12 @@ export function makeContext(
 				if (anyReq.cookies != null) {
 					cookiesCache = anyReq.cookies;
 				} else {
-					// Bun's `fetch:` catch-all (404 fallback) doesn't populate req.cookies
-					// the way the routes table does. Synthesize one from the Cookie header
-					// so middleware can read/set cookies on every path.
-					const Ctor = (
-						Bun as unknown as { CookieMap?: new (init?: string) => unknown }
-					).CookieMap;
-					cookiesCache = Ctor
-						? new Ctor(req.headers.get("cookie") ?? "")
-						: null;
+					// Bun's `fetch:` catch-all (404 fallback) and non-Bun runtimes (edge)
+					// don't populate req.cookies. Synthesize one from the Cookie header so
+					// middleware can read/set cookies on every path.
+					const header = req.headers.get("cookie") ?? "";
+					const Ctor = bunGlobal()?.CookieMap;
+					cookiesCache = Ctor ? new Ctor(header) : new CookieJar(header);
 				}
 			}
 			return cookiesCache;

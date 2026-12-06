@@ -1,3 +1,4 @@
+import { runtimeCwd } from "../internal/runtime.ts";
 import { finalizeResponse, now } from "../middleware/cookies.ts";
 import { compose, type Middleware, makeContext } from "../middleware/index.ts";
 import {
@@ -102,7 +103,7 @@ export async function createCompiledRouter(
 		};
 		const ctx: PluginContext = options.pluginContext ?? {
 			config: {},
-			root: process.cwd(),
+			root: runtimeCwd(),
 			logger: console,
 		};
 		try {
