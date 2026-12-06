@@ -92,8 +92,15 @@ export const SordoConfigSchema = z.object({
 					compile: z.boolean().default(false),
 				})
 				.default({ compile: false }),
+			edge: z
+				.object({
+					// "inline" bakes client chunks + CSS into worker.js; "external" writes
+					// them to <outDir>/worker-assets for Workers static assets.
+					assets: z.enum(["inline", "external"]).default("inline"),
+				})
+				.default({ assets: "inline" }),
 		})
-		.default({ bun: { compile: false } }),
+		.default({ bun: { compile: false }, edge: { assets: "inline" } }),
 	// Generated agent-manifest target(s). Defaults to "CLAUDE.md" so the
 	// manifest lands in the same file Claude already reads. The CLI splices
 	// the manifest between fenced markers so any human-written content

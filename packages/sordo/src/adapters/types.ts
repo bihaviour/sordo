@@ -7,6 +7,8 @@ export interface AdapterContext {
 	mode: "development" | "production";
 	config?: SordoConfig;
 	compile?: boolean;
+	/** edge only: where client chunks + public assets are served from. */
+	edgeAssets?: "inline" | "external";
 }
 
 export interface AdapterBuildInput {
@@ -17,6 +19,8 @@ export interface AdapterBuildInput {
 	/** Absolute path to the generated server-entry.ts SOURCE (for --compile). */
 	serverEntrySrc: string;
 	assets: BuiltAsset[];
+	/** Absolute path to the built client output dir (chunks, CSS). */
+	clientOutDir?: string;
 }
 
 export interface EmittedArtifacts {

@@ -279,3 +279,43 @@ test("build empties client/ and server/ so stale chunks do not accumulate", asyn
 		false,
 	);
 });
+
+test("edge + external assets writes worker-assets and keeps bytes out of worker.js", async () => {
+	const inlineOut = await makeOut();
+	const externalOut = await makeOut();
+	created.push(inlineOut, externalOut);
+	const base = {
+		appDir: join(FIXTURES, "build-app/app"),
+		target: "edge",
+		mode: "production",
+	} as const;
+
+	const inline = await build({ ...base, outDir: inlineOut });
+	const external = await build({
+		...base,
+		outDir: externalOut,
+		edgeAssets: "external",
+	});
+
+	const dir = join(externalOut, "worker-assets");
+	const manifest = (await Bun.file(
+		join(dir, "manifest.json"),
+	).json()) as Record<string, { hash: string; bytes: number }>;
+	const urls = Object.keys(manifest);
+	expect(urls.some((u) => u.startsWith("/_sordo/client/"))).toBeTrue();
+	expect(urls).toContain("/_sordo/assets/robots.txt");
+	for (const u of urls)
+		expect(await Bun.file(join(dir, u)).exists()).toBeTrue();
+	expect(await Bun.file(join(dir, "_headers")).text()).toContain("immutable");
+	expect(external.artifacts).toContain(dir);
+
+	const worker = await Bun.file(external.serverEntry).text();
+	expect(worker).not.toContain("INLINE_ASSET_DATA");
+	expect(await Bun.file(inline.serverEntry).text()).toContain(
+		"INLINE_ASSET_DATA",
+	);
+	expect(inline.artifacts).not.toContain(dir);
+	expect(worker.length).toBeLessThan(
+		(await Bun.file(inline.serverEntry).text()).length,
+	);
+});

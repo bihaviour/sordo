@@ -72,6 +72,13 @@ sordo deploy            # build then dispatch to an installed deploy plugin
 sordo secret            # manage dev-time secrets in the OS keychain
 ```
 
+On `--target edge`, client chunks and CSS are inlined into `dist/worker.js` by
+default. Set `adapter: { edge: { assets: "external" } }` to write them (and
+`public/`) to `dist/worker-assets/` instead — URL paths mirror the directory,
+with a `_headers` file and `manifest.json` — and upload that directory as
+Workers static assets. `sordo build` warns when `worker.js` nears the 3 MB gz
+free-plan limit.
+
 UI components (upstream shadcn/ui, local paths, or registries):
 
 ```sh
