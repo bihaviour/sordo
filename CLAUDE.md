@@ -30,6 +30,16 @@ When you touch a file, leave it cleaner than you found it:
 - If `tsc --noEmit` surfaces a TypeScript error in a file you touched, fix it before claiming the task done.
 - Don't expand scope into untouched files just to clean them — boy-scout applies to files already in your diff.
 
+## Releasing
+
+npm publishing is **manual**. Merging to `main` never publishes.
+
+1. Merge PRs that include a changeset (`bunx changeset`).
+2. `version-pr.yml` opens/updates the "Version Packages" PR on every push to `main`; review and merge it.
+3. Actions → **Release** → Run workflow on `main`. Tick `dry-run` first to preview (`npm publish --dry-run`, nothing is published). The run fails while changesets are still pending; only versions ahead of npm are published, so a no-op run is safe.
+
+Publishing uses npm trusted publishing (OIDC) bound to `release.yml` — keep that filename. `scripts/check-release-tag.ts` still guards prereleases.
+
 ## Tooling
 
 - Runtime: Bun. Use `bun` / `bunx` rather than `node` / `npx`.

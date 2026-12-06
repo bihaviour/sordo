@@ -1,23 +1,18 @@
 name: Release
 
-# Two ways in:
-#   1. Automatically, after the CI workflow on main finishes successfully —
-#      so a broken main can never publish and we don't re-run the validate
-#      gate CI already covered.
-#   2. Manually, via "Run workflow" on the main branch (workflow_dispatch).
-#      Merging the changesets "Version Packages" PR is a commit authored by
-#      github-actions[bot]; GitHub does not always spawn a downstream `push`
-#      CI run for it, which would leave the auto path (1) un-triggered. The
-#      manual button is the reliable fallback: it runs `changeset publish`
-#      against the current main tip. Publishing is idempotent — only
-#      packages whose version is ahead of npm are published — so a manual run
-#      with nothing to release is a safe no-op.
+# Manual only. Publishing to npm is a deliberate step: run this workflow
+# from main ("Run workflow") once the "Version Packages" PR has been merged.
+# The PR itself is opened automatically by version-pr.yml, which never
+# publishes. Publishing is idempotent — only packages whose version is ahead
+# of npm are published — so a run with nothing to release is a safe no-op.
+# Tick `dry-run` to preview what would be published without touching npm.
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Preview only — run `npm publish --dry-run`, publish nothing
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -30,13 +25,11 @@ jobs:
   # ---------------------------------------------------------------------------
   # Changesets-driven release:
   #
-  # When there are pending `.changeset/*.md` files, this opens (or updates)
-  # a "Version Packages" PR that bumps versions and rewrites CHANGELOG.md.
-  #
-  # When that PR is merged into main, this job instead runs
-  # `changeset publish` — which publishes any package whose version is ahead
-  # of npm, creates git tags, and (because `createGithubReleases: true`) opens
-  # a GitHub Release per published package with notes from CHANGELOG.md.
+  # Runs `changeset publish` — which publishes any package whose version is
+  # ahead of npm, creates git tags, and (because `createGithubReleases: true`)
+  # opens a GitHub Release per published package with notes from CHANGELOG.md.
+  # Refuses to run while changesets are still pending (the version PR hasn't
+  # been merged), so it can never open a version PR itself.
   # ---------------------------------------------------------------------------
   release:
     name: changesets / release
@@ -48,16 +41,7 @@ jobs:
     # past the job timeout. Hooks have no business gating an automated commit.
     env:
       HUSKY: 0
-    # Run on a manual dispatch from main, or when the triggering CI workflow
-    # succeeded **and** it was the push-to-main variant. PR-triggered CI runs
-    # never publish.
-    if: >-
-      ( github.event_name == 'workflow_dispatch' &&
-        github.ref == 'refs/heads/main' ) ||
-      ( github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'main' )
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: write       # bump versions, push tags, create releases
       pull-requests: write  # open the Version Packages PR
@@ -66,14 +50,19 @@ jobs:
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
     steps:
-      # On the auto path, check out the exact SHA CI just validated (not the
-      # latest tip), so we publish what was actually tested. On a manual
-      # dispatch there is no triggering run, so fall back to the main tip.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: ./.github/actions/setup
+
+      - name: Require version PR merged
+        run: |
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md)
+          if [ -n "$pending" ]; then
+            echo "::error::Pending changesets found — merge the \"Version Packages\" PR first."
+            echo "$pending"
+            exit 1
+          fi
 
       # Publishing uses npm trusted publishing (OIDC via `id-token: write`),
       # configured on npmjs.com for sordo and create-sordo against this
@@ -86,7 +75,25 @@ jobs:
           sudo npm install -g npm@11
           npm --version
 
-      - name: Create Version PR or publish to npm
+      - name: Dry run
+        if: inputs.dry-run
+        run: |
+          bun run scripts/check-release-tag.ts
+          for dir in packages/*/; do
+            name=$(jq -r 'select(.private != true) | .name // empty' "$dir/package.json")
+            [ -z "$name" ] && continue
+            version=$(jq -r .version "$dir/package.json")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version already on npm — skipped"
+            else
+              echo "::group::$name@$version"
+              (cd "$dir" && npm publish --dry-run)
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Publish to npm
+        if: "!inputs.dry-run"
         id: changesets
         uses: changesets/action@63a615b9cd06ba9a3e6d13796c7fbcb080a60a0b # v1.8.0
         with:
@@ -107,7 +114,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Summarise published packages
-        if: success() && steps.changesets.outputs.published == 'true'
+        if: success() && !inputs.dry-run && steps.changesets.outputs.published == 'true'
         env:
           PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
         run: |
@@ -123,8 +130,7 @@ jobs:
         if: failure()
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          CI_RUN_URL: ${{ github.event.workflow_run.html_url }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
           {
             echo "## Release failed"
@@ -132,7 +138,6 @@ jobs:
             echo "**SHA:** \`$HEAD_SHA\`"
             echo ""
             echo "- Release run: $RUN_URL"
-            echo "- Triggering CI run: $CI_RUN_URL"
             echo ""
             echo "### Common causes"
             echo ""
