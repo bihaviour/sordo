@@ -4,6 +4,7 @@ import type { BunPlugin } from "bun";
 import {
 	buildCss,
 	loadTailwindPlugin,
+	missingPackageHint,
 	usesTailwind,
 } from "../../src/build/css.ts";
 import { build } from "../../src/build/index.ts";
@@ -265,6 +266,56 @@ describe("tailwind", () => {
 		});
 		expect(out.href).toMatch(/^\/_sordo\/client\/plain-[a-z0-9]+\.css$/);
 	});
+});
+
+test("public/ inline assets are revalidated, not immutable", () => {
+	const res = inlineAssetResponse({
+		type: "text/plain",
+		body: "hi",
+		base64: false,
+		mutable: true,
+	});
+	expect(res.headers.get("cache-control")).not.toContain("immutable");
+});
+
+test("css build failure surfaces the missing package", async () => {
+	const out = await makeOut();
+	const entry = `${out}/missing.css`;
+	await Bun.write(entry, '@import "definitely-not-installed-pkg";\n');
+	await expect(
+		buildCss({
+			css: { entry, tailwind: false },
+			appDir: out,
+			clientOutDir: `${out}/client`,
+			publicPrefix: "/_sordo/client/",
+			mode: "development",
+		}),
+	).rejects.toThrow(/definitely-not-installed-pkg/);
+});
+
+test("missingPackageHint names the package from bun-plugin-tailwind's log", () => {
+	const hint = missingPackageHint(
+		"Can't resolve 'tailwindcss' in '/app/styles'",
+	);
+	expect(hint).toContain("tailwindcss");
+	expect(hint).toContain("bun add -d tailwindcss");
+});
+
+test("missingPackageHint reduces subpaths to the package and skips relative imports", () => {
+	const hint = missingPackageHint(
+		'Could not resolve: "@scope/pkg/sub"\nCould not resolve: "./local.css"',
+	);
+	expect(hint).toContain("bun add -d @scope/pkg`");
+	expect(hint).not.toContain("local");
+	expect(missingPackageHint("syntax error")).toBe("");
+});
+
+test("missingPackageHint ignores missing assets, aliases and builtins", () => {
+	expect(missingPackageHint("Can't resolve 'images/bg.png' in '/app'")).toBe(
+		"",
+	);
+	expect(missingPackageHint('Could not resolve: "@/components/x"')).toBe("");
+	expect(missingPackageHint('Could not resolve: "node:fs"')).toBe("");
 });
 
 test("binary inline assets decode to their original bytes", async () => {

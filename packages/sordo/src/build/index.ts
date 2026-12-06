@@ -181,6 +181,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			// React picks its dev or prod build from NODE_ENV; without this the
 			// browser bundle ships React's development build in production.
 			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
+			throw: false,
 			plugins: [
 				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
 			],
@@ -218,16 +219,41 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		manifest.css = cssOut.href;
 	}
 
+	// Listed once here: the inline list below and adapter.emit both read it.
+	const assets = await copyAssets(appDir, outDir, { write: !compile });
+
 	// Non-compiled servers (bun + edge) serve every client output (island and
 	// page chunks, the CSS sheet and its assets) from bytes inlined at build
 	// time; compile mode embeds client/ into the binary instead.
 	let inlineAssetsPath: string | undefined;
 	const externalAssets = target === "edge" && options.edgeAssets === "external";
 	if (!compile && !externalAssets) {
-		const clientFiles = (await collectClientChunks(clientOutDir)).map((c) => ({
+		const clientFiles: Array<{
+			url: string;
+			path: string;
+			mutable?: boolean;
+			etag?: string;
+		}> = (await collectClientChunks(clientOutDir)).map((c) => ({
 			url: c.url,
 			path: c.src,
 		}));
+		// Edge has no filesystem at runtime, so public/ is inlined too, served
+		// at /_sordo/assets/<name> like the external layout. Requests arrive
+		// percent-encoded, so the key must be too.
+		if (target === "edge") {
+			for (const a of assets) {
+				clientFiles.push({
+					// Round-trip through URL so the key matches `new URL(req.url).pathname`.
+					url: new URL(
+						a.publicPath.split("/").map(encodeURIComponent).join("/"),
+						"http://x",
+					).pathname,
+					path: a.src,
+					mutable: true,
+					etag: a.hash,
+				});
+			}
+		}
 		if (clientFiles.length > 0) {
 			inlineAssetsPath = `${outDir}/inline-assets.json`;
 			await Bun.write(inlineAssetsPath, JSON.stringify(clientFiles, null, 2));
@@ -303,6 +329,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			target: adapter.buildTarget,
 			outdir: serverOutDir,
 			minify: false,
+			throw: false,
 		});
 
 		if (!serverResult.success) {
@@ -319,8 +346,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			? serverOutput.path
 			: `${serverOutDir}/server-entry.js`;
 	}
-
-	const assets = await copyAssets(appDir, outDir, { write: !compile });
 
 	const emitted = await adapter.emit(
 		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets, clientOutDir },

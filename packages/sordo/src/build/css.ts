@@ -22,6 +22,28 @@ export interface CssBuildInput {
 
 const TAILWIND_RE = /@import\s+(?:url\(\s*)?["']tailwindcss["']|@tailwind\s/;
 
+// Bun logs an unresolvable import as `Could not resolve: "pkg"`, and
+// bun-plugin-tailwind as `Can't resolve 'pkg' in '<dir>'`.
+export function missingPackageHint(msgs: string): string {
+	const pkgs = new Set<string>();
+	for (const m of msgs.matchAll(
+		/(?:resolve|find)[^"'`\n]*["'`]([^"'`]+)["'`]/gi,
+	)) {
+		const spec = m[1] as string;
+		if (spec.startsWith(".") || spec.startsWith("/")) continue;
+		// Aliases, builtins and file-like specifiers (a missing url() asset)
+		// are not installable packages.
+		if (/^(@\/|~|node:|bun:)/.test(spec)) continue;
+		if (/\.(?:[a-z0-9]{1,5})$/i.test(spec) && spec.includes("/")) continue;
+		const parts = spec.split("/");
+		pkgs.add(
+			spec.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] as string),
+		);
+	}
+	if (pkgs.size === 0) return "";
+	return `\nMissing package${pkgs.size > 1 ? "s" : ""}: ${[...pkgs].join(", ")}. Run \`bun add -d ${[...pkgs].join(" ")}\`.`;
+}
+
 const TAILWIND_MISSING =
 	'sordo build: the css entry imports Tailwind but "bun-plugin-tailwind" is not installed. Run `bun add -D bun-plugin-tailwind`, or set `css: { entry, tailwind: false }` to build it as plain CSS.';
 
@@ -75,10 +97,14 @@ export async function buildCss(input: CssBuildInput): Promise<CssBuildOutput> {
 		naming: "[name]-[hash].[ext]",
 		minify: input.mode === "production",
 		plugins,
+		// Default is to reject with a bare "Bundle failed"; we want the logs.
+		throw: false,
 	});
 	if (!result.success) {
 		const msgs = result.logs.map((l) => l.message ?? String(l)).join("\n");
-		throw new Error(`sordo build: css build failed\n${msgs}`);
+		throw new Error(
+			`sordo build: css build failed\n${msgs}${missingPackageHint(msgs)}`,
+		);
 	}
 
 	const files = result.outputs.map((o) => ({

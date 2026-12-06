@@ -10,7 +10,7 @@ import {
 } from "./response-helpers.ts";
 
 // Apps augment this to type their Worker bindings on the edge target:
-//   declare module "sordo" { interface SordoBindings { CMS: Fetcher } }
+//   declare module "sordo/middleware" { interface SordoBindings { CMS: Fetcher } }
 // biome-ignore lint/suspicious/noEmptyInterface: declaration-merging seam
 export interface SordoBindings {}
 

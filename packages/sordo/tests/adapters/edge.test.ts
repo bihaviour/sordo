@@ -61,6 +61,52 @@ test("edge worker dispatches a real request and exposes :param via dispatch", as
 	expect(res).toBeInstanceOf(Response);
 });
 
+test("inline edge worker serves public/ files under /_sordo/assets without immutable caching", async () => {
+	const outDir = await makeOut();
+	const publicDir = join(FIXTURES, "no-middleware-app/app/public");
+	created.push(publicDir);
+	await Bun.write(join(publicDir, "hello.txt"), "hello from public");
+	await Bun.write(join(publicDir, "my logo.txt"), "spaced");
+	await build({
+		appDir: join(FIXTURES, "no-middleware-app/app"),
+		outDir,
+		target: "edge",
+		mode: "production",
+	});
+	const mod = (await import(`${outDir}/worker.js`)) as {
+		default: {
+			fetch: (req: Request, env?: unknown, ctx?: unknown) => Promise<Response>;
+		};
+	};
+	const res = await mod.default.fetch(
+		new Request("http://x/_sordo/assets/hello.txt"),
+		{},
+		undefined,
+	);
+	expect(res.status).toBe(200);
+	expect(await res.text()).toBe("hello from public");
+	expect(res.headers.get("cache-control")).not.toContain("immutable");
+
+	const spaced = await mod.default.fetch(
+		new Request("http://x/_sordo/assets/my%20logo.txt"),
+		{},
+		undefined,
+	);
+	expect(spaced.status).toBe(200);
+	expect(await spaced.text()).toBe("spaced");
+
+	const etag = res.headers.get("etag");
+	expect(etag).toBeTruthy();
+	const revalidated = await mod.default.fetch(
+		new Request("http://x/_sordo/assets/hello.txt", {
+			headers: { "if-none-match": etag as string },
+		}),
+		{},
+		undefined,
+	);
+	expect(revalidated.status).toBe(304);
+});
+
 test("edge worker dispatch runs the response finalizer (X-Request-Id, spec 19)", async () => {
 	const outDir = await makeOut();
 	await build({

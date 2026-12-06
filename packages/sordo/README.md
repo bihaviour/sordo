@@ -100,7 +100,7 @@ export default defineConfig({
 
 ```sh
 bunx wrangler login
-bun run build           # scaffolded apps generate CSS first, then build
+bun run build           # runs `sordo build`
 sordo deploy --target edge
 ```
 
@@ -112,8 +112,8 @@ vars. See the plugin README for options (`wranglerEnv`, `dryRun`, `args`).
 
 Sordo emits no `wrangler.jsonc` — you own it. `sordo build --target edge` writes
 `.sordo/worker.js` (default `outDir` is `./.sordo`, not `dist/`). Scaffolded
-apps generate Tailwind CSS in their `build` script, so use `bun run build`
-rather than calling `sordo build` directly.
+apps compile Tailwind CSS through the `css` entry in `sordo.config.ts`, so
+`bun run build` and `sordo build` are equivalent.
 
 ```sh
 bun run build
@@ -137,7 +137,7 @@ and read bindings (service, KV, R2, D1) from `ctx.bindings`; `ctx.waitUntil(p)`
 extends the request. Type bindings by augmenting the interface:
 
 ```ts
-declare module "sordo" {
+declare module "sordo/middleware" {
   interface SordoBindings {
     CMS: { fetch: typeof fetch };
   }
@@ -145,9 +145,12 @@ declare module "sordo" {
 ```
 
 By default `worker.js` is self-contained (client chunks and CSS are inlined), so
-`main` is the only file Wrangler needs. With `adapter.edge.assets: "external"`
-also set `assets.directory`; files from `app/public/` are then served at
-`/_sordo/assets/<name>` (not at `/<name>`). Only `config.env.public` values are
+`main` is the only file Wrangler needs. Files from `app/public/` are inlined
+too and served at `/_sordo/assets/<name>` (not at `/<name>`), with
+`must-revalidate` caching since their names are not content-hashed; they count
+toward the worker's size, so keep large files out of `public/`. With
+`adapter.edge.assets: "external"` also set `assets.directory`, and the same
+files are served from there instead. Only `config.env.public` values are
 inlined at build; secrets never are.
 
 UI components (upstream shadcn/ui, local paths, or registries):

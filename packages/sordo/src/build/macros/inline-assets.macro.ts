@@ -11,18 +11,24 @@ export async function INLINE_ASSETS(
 	const list = (await Bun.file(listPath).json()) as Array<{
 		url: string;
 		path: string;
+		mutable?: boolean;
+		etag?: string;
 	}>;
 	const out: Record<string, InlineAsset> = {};
-	for (const { url, path } of list) {
+	for (const { url, path, mutable, etag } of list) {
 		const file = Bun.file(path);
 		const type = file.type || "application/octet-stream";
-		out[url] = type.startsWith("text/")
-			? { type, body: await file.text(), base64: false }
-			: {
-					type,
-					body: Buffer.from(await file.arrayBuffer()).toString("base64"),
-					base64: true,
-				};
+		out[url] = {
+			...(type.startsWith("text/")
+				? { type, body: await file.text(), base64: false }
+				: {
+						type,
+						body: Buffer.from(await file.arrayBuffer()).toString("base64"),
+						base64: true,
+					}),
+			...(mutable ? { mutable } : {}),
+			...(etag ? { etag } : {}),
+		};
 	}
 	return out;
 }

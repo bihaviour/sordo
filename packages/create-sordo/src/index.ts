@@ -145,6 +145,9 @@ export async function run(argv: string[]): Promise<number> {
 	// Gating (spec 18 §Behavior): backend has no UI surface; only full-stack
 	// projects can be a monorepo or use the container target.
 	if (args.type === "backend") args.ui = false;
+	// Deploy plugins only apply to the edge target; the README and package.json
+	// would otherwise describe a plugin that isn't installed.
+	if (args.target !== "edge") args.deploy = "none";
 	if (args.type !== "fullstack") {
 		args.monorepo = false;
 		if (args.target === "container") {
@@ -443,6 +446,9 @@ async function writeAppPackageJson(
 		"bun-types": "^1.3.0",
 		typescript: "^5.5.0",
 	};
+	if (wantsCloudflarePlugin(args)) {
+		devDependencies["@sordo/deploy-cloudflare"] = `^${SORDO_VERSION}`;
+	}
 	if (args.ui) {
 		Object.assign(
 			dependencies,
@@ -529,6 +535,10 @@ function configTarget(target: Target): "bun" | "edge" {
 	return target === "edge" ? "edge" : "bun";
 }
 
+function wantsCloudflarePlugin(args: Args): boolean {
+	return args.target === "edge" && args.deploy === "cloudflare";
+}
+
 async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 	const path = `${dir}/sordo.config.ts`;
 	if (!(await Bun.file(path).exists())) return;
@@ -551,6 +561,26 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 			/target:\s*"(bun|edge)",?\n/,
 			(m) => `${m.replace(/,?\n$/, ",\n")}\tcss: "app/styles/app.css",\n`,
 		);
+	}
+	if (wantsCloudflarePlugin(args) && !/\bplugins:/.test(nextText)) {
+		const importRe = /^(import \{ defineConfig \} from "sordo\/config";\n)/;
+		const targetRe = /target:\s*"(bun|edge)",?\n/;
+		// Patch both or neither: a plugins entry without its import won't load.
+		if (!importRe.test(nextText) || !targetRe.test(nextText)) {
+			throw new Error(
+				"create-sordo: sordo.config.ts template no longer matches the Cloudflare plugin patch",
+			);
+		}
+		nextText = nextText
+			.replace(
+				importRe,
+				`$1import { cloudflare } from "@sordo/deploy-cloudflare";\n`,
+			)
+			.replace(
+				targetRe,
+				(m) =>
+					`${m.replace(/,?\n$/, ",\n")}\tplugins: [cloudflare({ name: ${JSON.stringify(args.name)} })],\n`,
+			);
 	}
 	if (nextText !== current) await Bun.write(path, nextText);
 }
