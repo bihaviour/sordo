@@ -23,7 +23,12 @@
 				"tests/adapters/smoke-harness.ts"
 			],
 			"project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-			"ignoreDependencies": ["cn", "lucide-react", "radix-ui"]
+			"ignoreDependencies": [
+				"class-variance-authority",
+				"cn",
+				"lucide-react",
+				"radix-ui"
+			]
 		},
 		"packages/create-sordo": {
 			"ignore": ["templates/**"],
