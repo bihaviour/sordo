@@ -80,9 +80,10 @@ jobs:
       # workflow file. No NPM_TOKEN: npm restricts 2FA-bypass tokens, and one
       # can't publish a new package at all (E_STAGE_REQUIRED). Trusted
       # publishing needs npm >= 11.5.1, so don't rely on the runner's npm.
+      # The runner's global npm lives under /usr/local, which needs root.
       - name: Install npm with trusted publishing support
         run: |
-          npm install -g npm@11
+          sudo npm install -g npm@11
           npm --version
 
       - name: Create Version PR or publish to npm
