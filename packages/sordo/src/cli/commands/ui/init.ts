@@ -123,6 +123,9 @@ function printWiring(tokensFile: string): void {
 	log.dim(`               @import "tailwindcss";`);
 	log.dim(`               @import "${relTokensImport(tokensFile)}";`);
 	log.dim(`               @theme inline { /* map --color-* to the tokens */ }`);
+	log.info("  build      have sordo compile and link it:");
+	log.dim(`               css: "app/styles/app.css"   (sordo.config.ts)`);
+	log.dim("               bun add -D bun-plugin-tailwind");
 }
 
 function relTokensImport(tokensFile: string): string {

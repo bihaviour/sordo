@@ -19,6 +19,7 @@
 				"src/cli/log.ts",
 				"src/agents-md/subprocess-entry.ts",
 				"src/build/macros/*.ts",
+				"src/server/inline-assets.ts",
 				"scripts/*.ts",
 				"tests/adapters/smoke-harness.ts"
 			],

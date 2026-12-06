@@ -15,6 +15,9 @@ export interface ServerEntryInput {
 	agentsHashMacroPath: string; // absolute path to agents-hash.macro.ts
 	agentsMacroPath?: string; // absolute path to agents.macro.ts
 	manifestPath: string; // absolute path to the on-disk manifest.json
+	// Build outputs (the CSS sheet + its assets) inlined via macro and served
+	// from memory. Absent when no `css` entry is configured.
+	inlineAssets?: { macroPath: string; listPath: string };
 	target: "bun" | "edge";
 	port?: number;
 	/** Emit Bun.embeddedFiles static-map wiring (bun + --compile only). */
@@ -66,6 +69,20 @@ for (const [route, id] of Object.entries(EMBEDDED_ASSET_PATHS)) {
 		: "";
 
 	const fwImport = (sub: string) => JSON.stringify(`${frameworkRoot}/${sub}`);
+
+	const inline = input.inlineAssets;
+	const inlineImports = inline
+		? `import { INLINE_ASSETS } from ${JSON.stringify(inline.macroPath)} with { type: "macro" }
+import { inlineAssetRoutes, matchInlineAsset } from ${fwImport("server/inline-assets.ts")}
+const INLINE_ASSET_DATA = await INLINE_ASSETS(${JSON.stringify(inline.listPath)})`
+		: "";
+	// Compile mode embeds the CSS outputs with the rest of client/, so the
+	// build only passes `inlineAssets` for non-compiled servers.
+	const staticRoutesExpr = emitEmbedded
+		? "__staticMap"
+		: inline
+			? "inlineAssetRoutes(INLINE_ASSET_DATA)"
+			: null;
 
 	// Workaround: Bun.build can fail to resolve a `.tsx` import when a sibling
 	// `.ts` import with a shared path prefix is encountered first. Emit the
@@ -176,7 +193,7 @@ ${staticMapSetup}
 const server = startServer({
   port: ${port ?? 3000},
   routes: router.routes,
-  fallback: router.fallback,${emitEmbedded ? "\n  staticRoutes: __staticMap," : ""}
+  fallback: router.fallback,${staticRoutesExpr ? `\n  staticRoutes: ${staticRoutesExpr},` : ""}
 })
 export { server }
 `.trim();
@@ -185,7 +202,7 @@ export { server }
 ${triggerWire}
 const __compiled = compilePatterns(router.routes)
 export default {
-  async fetch(req, env, execCtx) {
+  async fetch(req, env, execCtx) {${inline ? "\n    const asset = matchInlineAsset(INLINE_ASSET_DATA, req)\n    if (asset) return asset" : ""}
     const hit = await dispatch(router.routes, req, { env, execCtx }, __compiled)
     if (hit) return hit
     return router.fallback(req)
@@ -210,6 +227,7 @@ import { createRenderer } from ${fwImport("render/index.tsx")}
 import { startServer } from ${fwImport("server/index.ts")}
 import { compilePatterns, dispatch } from ${fwImport("router/match.ts")}
 ${embeddedImport}
+${inlineImports}
 
 const ROUTE_TABLE = await ROUTES(${appDirLiteral})
 const PUBLIC_ENV_VALUES = PUBLIC_ENV()

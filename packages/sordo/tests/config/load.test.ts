@@ -20,6 +20,20 @@ describe("loadConfig", () => {
 		expect(config.target).toBe("bun");
 		expect(config.appDir).toBe(`${dir}/app`);
 		expect(config.outDir).toBe(`${dir}/.sordo`);
+		expect(config.css).toBeUndefined();
+	});
+
+	test("css entry resolves against the project root", async () => {
+		const dir = await makeDir();
+		await Bun.write(
+			`${dir}/sordo.config.ts`,
+			`export default { css: { entry: "app/styles/app.css", tailwind: true } }\n`,
+		);
+		const { config } = await loadConfig(dir);
+		expect(config.css).toEqual({
+			entry: `${dir}/app/styles/app.css`,
+			tailwind: true,
+		});
 	});
 
 	test("sordo.config.ts via defineConfig is parsed", async () => {

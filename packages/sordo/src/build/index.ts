@@ -6,6 +6,7 @@ import type { JobSummary, Plugin } from "../plugin/index.ts";
 import { scanRoutes } from "../router/filesystem.ts";
 import { type BuiltAsset, copyAssets } from "./assets.ts";
 import { generateClientEntry } from "./client-entry.ts";
+import { buildCss, type CssOption } from "./css.ts";
 import {
 	collectClientChunks,
 	type EmbeddedEntry,
@@ -28,6 +29,8 @@ export interface ClientManifest {
 	islands: Record<string, string>;
 	// Whole-tree hydrated routes: bunPattern → page entry chunk URL.
 	pages: Record<string, string>;
+	// Hashed stylesheet URL. Present only when `css` is configured.
+	css?: string;
 }
 
 export interface BuildCounts {
@@ -65,6 +68,8 @@ export interface BuildOptions {
 	// `render.hydrate` from config: "pages" hydrates every route unless it
 	// exports `hydrate = false`. Default "off".
 	hydrate?: HydrateDefault;
+	// Stylesheet entry (`config.css`). Relative paths resolve against cwd.
+	css?: CssOption;
 }
 
 const PUBLIC_PREFIX = "/_sordo/client/";
@@ -101,7 +106,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	const serverOutDir = `${outDir}/server`;
 	// Hashed chunk names change per edit; without this, stale chunks pile up
 	// and get globbed into compiled binaries.
-	await Bun.$`rm -rf ${clientOutDir} ${serverOutDir}`.quiet();
+	await Bun.$`rm -rf ${clientOutDir} ${serverOutDir} ${`${outDir}/inline-assets.json`}`.quiet();
 
 	const islands = await scanIslands(appDir);
 	const entries = await scanRoutes(appDir);
@@ -195,6 +200,27 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		clientBytes = await measurePageBytes(manifest.pages, clientOutDir);
 	}
 
+	let inlineAssetsPath: string | undefined;
+	if (options.css !== undefined) {
+		const css =
+			typeof options.css === "string"
+				? absolutize(options.css)
+				: { ...options.css, entry: absolutize(options.css.entry) };
+		const cssOut = await buildCss({
+			css,
+			appDir,
+			clientOutDir,
+			publicPrefix: PUBLIC_PREFIX,
+			mode,
+		});
+		manifest.css = cssOut.href;
+		// Compile mode already embeds everything under client/.
+		if (!compile) {
+			inlineAssetsPath = `${outDir}/inline-assets.json`;
+			await Bun.write(inlineAssetsPath, JSON.stringify(cssOut.files, null, 2));
+		}
+	}
+
 	// Manifest must hit disk before the server entry is generated — the server
 	// entry pulls it back in via the MANIFEST macro, which reads from this path
 	// at bundle time.
@@ -206,6 +232,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	const manifestMacroPath = `${frameworkRoot}/build/macros/manifest.macro.ts`;
 	const agentsHashMacroPath = `${frameworkRoot}/build/macros/agents-hash.macro.ts`;
 	const agentsMacroPath = `${frameworkRoot}/build/macros/agents.macro.ts`;
+	const inlineAssetsMacroPath = `${frameworkRoot}/build/macros/inline-assets.macro.ts`;
 
 	const serverEntrySource = generateServerEntry({
 		appDir,
@@ -221,6 +248,9 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		agentsHashMacroPath,
 		agentsMacroPath,
 		manifestPath,
+		inlineAssets: inlineAssetsPath
+			? { macroPath: inlineAssetsMacroPath, listPath: inlineAssetsPath }
+			: undefined,
 		target,
 		port: options.port,
 		compile,

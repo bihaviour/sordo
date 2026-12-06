@@ -61,6 +61,11 @@ export async function loadConfig(
 
 	parsed.appDir = absolutize(parsed.appDir, cwd);
 	parsed.outDir = absolutize(parsed.outDir, cwd);
+	if (typeof parsed.css === "string") {
+		parsed.css = absolutize(parsed.css, cwd);
+	} else if (parsed.css) {
+		parsed.css = { ...parsed.css, entry: absolutize(parsed.css.entry, cwd) };
+	}
 
 	return { config: parsed, path: found };
 }
