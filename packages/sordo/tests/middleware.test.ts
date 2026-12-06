@@ -172,3 +172,33 @@ describe("router middleware loading", () => {
 		expect(err?.message).toContain("middleware.ts");
 	});
 });
+
+describe("makeContext worker bindings", () => {
+	const withRuntime = (env: unknown, execCtx: unknown) =>
+		Object.assign(new Request("http://x/"), { env, execCtx });
+
+	test("exposes Worker env as bindings and merges string vars into env", () => {
+		const cms = { fetch: () => new Response("cms") };
+		const ctx = makeContext(withRuntime({ CMS: cms, TOKEN: "s3cret" }, {}));
+		expect(ctx.bindings).toEqual({ CMS: cms, TOKEN: "s3cret" });
+		expect(ctx.env.TOKEN).toBe("s3cret");
+		expect(ctx.env.CMS).toBeUndefined();
+	});
+
+	test("waitUntil forwards to the execution context", () => {
+		const seen: Promise<unknown>[] = [];
+		const ctx = makeContext(
+			withRuntime({}, { waitUntil: (p: Promise<unknown>) => seen.push(p) }),
+		);
+		const p = Promise.resolve(1);
+		ctx.waitUntil(p);
+		expect(seen).toEqual([p]);
+	});
+
+	test("on bun: bindings empty, waitUntil is a safe no-op", async () => {
+		const ctx = makeContext(new Request("http://x/"));
+		expect(ctx.bindings).toEqual({});
+		ctx.waitUntil(Promise.reject(new Error("ignored")));
+		await Bun.sleep(0);
+	});
+});

@@ -8,6 +8,9 @@ import { assertPluginCompat, type Plugin } from "../plugin/index.ts";
 import type { CliContext } from "./index.ts";
 import { EXIT, formatError, log } from "./log.ts";
 
+// 80% of the 3 MB gzipped free-plan Worker script limit.
+const WORKER_WARN_BYTES = 0.8 * 3 * 1024 * 1024;
+
 const FRAMEWORK_VERSION = (pkg as { version: string }).version;
 
 export interface BuildArgs {
@@ -66,6 +69,7 @@ export async function runBuild(
 			plugins,
 			hydrate: config.render.hydrate,
 			css: config.css,
+			edgeAssets: config.adapter.edge.assets,
 		});
 	} catch (err) {
 		failure = err as Error;
@@ -127,6 +131,13 @@ async function printSummary(
 	log.dim(
 		`  serverEntry: ${result.serverEntry} (${formatBytes(serverSize)} gz)`,
 	);
+	if (ctx.target === "edge") {
+		if (serverSize >= WORKER_WARN_BYTES) {
+			log.warn(
+				`worker.js is ${formatBytes(serverSize)} gz — Cloudflare caps a Worker at 3 MB gz (free) / 10 MB gz (paid). Set adapter.edge.assets: "external" to move client assets out of the script.`,
+			);
+		}
+	}
 	if (result.assets.length > 0) {
 		log.dim(`  assets:`);
 		for (const a of result.assets) {

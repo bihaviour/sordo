@@ -206,7 +206,7 @@ export default {
   async fetch(req, env, execCtx) {${inline ? "\n    const asset = matchInlineAsset(INLINE_ASSET_DATA, req)\n    if (asset) return asset" : ""}
     const hit = await dispatch(router.routes, req, { env, execCtx }, __compiled)
     if (hit) return hit
-    return router.fallback(req)
+    return router.fallback(Object.assign(req, { env, execCtx }))
   }
 }
 `.trim();

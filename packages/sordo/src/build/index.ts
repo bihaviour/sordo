@@ -70,6 +70,9 @@ export interface BuildOptions {
 	hydrate?: HydrateDefault;
 	// Stylesheet entry (`config.css`). Relative paths resolve against cwd.
 	css?: CssOption;
+	// `adapter.edge.assets`: with "external" the edge build writes client
+	// outputs + public/ to <outDir>/worker-assets instead of inlining them.
+	edgeAssets?: "inline" | "external";
 }
 
 const PUBLIC_PREFIX = "/_sordo/client/";
@@ -219,7 +222,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	// page chunks, the CSS sheet and its assets) from bytes inlined at build
 	// time; compile mode embeds client/ into the binary instead.
 	let inlineAssetsPath: string | undefined;
-	if (!compile) {
+	const externalAssets = target === "edge" && options.edgeAssets === "external";
+	if (!compile && !externalAssets) {
 		const clientFiles = (await collectClientChunks(clientOutDir)).map((c) => ({
 			url: c.url,
 			path: c.src,
@@ -319,8 +323,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	const assets = await copyAssets(appDir, outDir, { write: !compile });
 
 	const emitted = await adapter.emit(
-		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets },
-		{ appDir, outDir, mode, compile },
+		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets, clientOutDir },
+		{ appDir, outDir, mode, compile, edgeAssets: options.edgeAssets },
 	);
 
 	const result: BuildResult = {
