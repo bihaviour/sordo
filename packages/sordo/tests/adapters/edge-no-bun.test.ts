@@ -96,3 +96,20 @@ test("edge worker reads the Cookie header and flushes Set-Cookie", async () => {
 	expect(await res.json()).toEqual({ seen: "yes" });
 	expect(res.headers.getSetCookie()).toEqual(["visited=1; Path=/"]);
 });
+
+test("edge worker serves every client chunk the manifest references (#64)", async () => {
+	const manifest = (await Bun.file(`${outDir}/manifest.json`).json()) as {
+		entry?: string;
+		islands: Record<string, string>;
+	};
+	const urls = [
+		...(manifest.entry ? [manifest.entry] : []),
+		...Object.values(manifest.islands),
+	];
+	expect(urls.length).toBeGreaterThan(0);
+	for (const url of urls) {
+		const res = await get(url);
+		expect({ url, status: res.status }).toEqual({ url, status: 200 });
+		expect(res.headers.get("content-type") ?? "").toContain("javascript");
+	}
+});

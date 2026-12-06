@@ -59,6 +59,10 @@ export async function main(argv: string[]): Promise<number | null> {
 			return runDev(rest, ctx);
 		case "build":
 			return runBuild(rest, ctx);
+		case "start": {
+			const { runStart } = await import("./start.ts");
+			return runStart(rest, ctx);
+		}
 		case "run":
 			return runRun(rest, ctx);
 		case "deploy":
@@ -140,6 +144,7 @@ Usage:
 Commands:
   dev      Start the dev server (bun --hot by default).
   build    Produce a production bundle for the configured target.
+  start    Run the production server from the last build (bun target).
   run      Run a workspace task with output caching + affected detection.
   deploy   Build then dispatch to an installed deploy plugin.
   secret   Manage dev-time secrets in the OS keychain.

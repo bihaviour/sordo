@@ -1,8 +1,8 @@
 import type { InlineAsset } from "../../server/inline-assets.ts";
 
-// Bun macro: reads the build's CSS outputs (listed in a JSON file the build
+// Bun macro: reads the build's client outputs (listed in a JSON file the build
 // writes) and inlines their bytes into the server bundle, so the bun and edge
-// servers serve the hashed stylesheet with no filesystem access at runtime.
+// servers serve them with no filesystem access at runtime.
 //   import { INLINE_ASSETS } from "...inline-assets.macro.ts" with { type: "macro" }
 //   const A = await INLINE_ASSETS("/abs/out/inline-assets.json")
 export async function INLINE_ASSETS(

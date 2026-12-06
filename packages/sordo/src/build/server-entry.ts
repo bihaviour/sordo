@@ -15,8 +15,9 @@ export interface ServerEntryInput {
 	agentsHashMacroPath: string; // absolute path to agents-hash.macro.ts
 	agentsMacroPath?: string; // absolute path to agents.macro.ts
 	manifestPath: string; // absolute path to the on-disk manifest.json
-	// Build outputs (the CSS sheet + its assets) inlined via macro and served
-	// from memory. Absent when no `css` entry is configured.
+	// Client outputs (island/page chunks, the CSS sheet and its assets) inlined
+	// via macro and served from memory. Absent in compile mode and when the
+	// build produced no client files.
 	inlineAssets?: { macroPath: string; listPath: string };
 	target: "bun" | "edge";
 	port?: number;
@@ -76,8 +77,8 @@ for (const [route, id] of Object.entries(EMBEDDED_ASSET_PATHS)) {
 import { inlineAssetRoutes, matchInlineAsset } from ${fwImport("server/inline-assets.ts")}
 const INLINE_ASSET_DATA = await INLINE_ASSETS(${JSON.stringify(inline.listPath)})`
 		: "";
-	// Compile mode embeds the CSS outputs with the rest of client/, so the
-	// build only passes `inlineAssets` for non-compiled servers.
+	// Compile mode embeds client/ in the binary, so the build only passes
+	// `inlineAssets` for non-compiled servers.
 	const staticRoutesExpr = emitEmbedded
 		? "__staticMap"
 		: inline
@@ -191,7 +192,7 @@ ${triggerWire}
 ${cronWire}
 ${staticMapSetup}
 const server = startServer({
-  port: ${port ?? 3000},
+  port: Number(Bun.env.PORT) || ${port ?? 3000},
   routes: router.routes,
   fallback: router.fallback,${staticRoutesExpr ? `\n  staticRoutes: ${staticRoutesExpr},` : ""}
 })

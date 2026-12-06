@@ -200,7 +200,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		clientBytes = await measurePageBytes(manifest.pages, clientOutDir);
 	}
 
-	let inlineAssetsPath: string | undefined;
 	if (options.css !== undefined) {
 		const css =
 			typeof options.css === "string"
@@ -214,10 +213,20 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			mode,
 		});
 		manifest.css = cssOut.href;
-		// Compile mode already embeds everything under client/.
-		if (!compile) {
+	}
+
+	// Non-compiled servers (bun + edge) serve every client output (island and
+	// page chunks, the CSS sheet and its assets) from bytes inlined at build
+	// time; compile mode embeds client/ into the binary instead.
+	let inlineAssetsPath: string | undefined;
+	if (!compile) {
+		const clientFiles = (await collectClientChunks(clientOutDir)).map((c) => ({
+			url: c.url,
+			path: c.src,
+		}));
+		if (clientFiles.length > 0) {
 			inlineAssetsPath = `${outDir}/inline-assets.json`;
-			await Bun.write(inlineAssetsPath, JSON.stringify(cssOut.files, null, 2));
+			await Bun.write(inlineAssetsPath, JSON.stringify(clientFiles, null, 2));
 		}
 	}
 
