@@ -53,21 +53,12 @@ the agent section below.
 
 ### Styling
 
-Sordo bundles no CSS, so the starter wires Tailwind for you:
+Tailwind is wired through sordo's `css` build entry:
 
-- `app/styles/app.css` is pre-wired (`@import "tailwindcss"` + the token mapping).
-- `bun run css` compiles it to `app/styles/app.generated.css` (gitignored).
-  `bun run dev` and `bun run build` run this first, so the app is styled on boot.
-- `app/routes/api/styles.ts` serves the compiled sheet and `app/components/_head.tsx`
-  links it. Each page re-exports that `head` —
-  `export { head } from "../components/_head.tsx";` — so add the line to new pages.
-
-While iterating on classNames, run the watcher in a second terminal so the sheet
-rebuilds as you save:
-
-```sh
-bun run css:watch
-```
+- `app/styles/app.css` is pre-wired (`@import "tailwindcss"` + the token mapping)
+  and `sordo.config.ts` points `css` at it.
+- `sordo dev` and `sordo build` compile it with `bun-plugin-tailwind` into a
+  content-hashed sheet that every page links automatically — no per-page setup.
 <!-- /if -->
 
 ## Project layout

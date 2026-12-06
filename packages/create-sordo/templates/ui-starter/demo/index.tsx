@@ -8,10 +8,6 @@ import {
 } from "../components/ui/card.tsx";
 import TodoApp from "../islands/TodoApp.tsx";
 
-// Links the compiled Tailwind sheet (served by app/routes/api/styles.ts). Every
-// page route re-exports this so it renders styled — keep it on new pages too.
-export { head } from "../components/_head.tsx";
-
 export const meta = {
 	title: "Welcome to Sordo",
 	description: "A Bun-native full-stack meta-framework.",

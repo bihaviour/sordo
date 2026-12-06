@@ -11,10 +11,6 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Links the compiled Tailwind sheet (served by app/routes/api/styles.ts). Every
-// page route re-exports this so it renders styled — keep it on new pages too.
-export { head } from "../components/_head.tsx";
-
 // Whole-tree hydration: this page's entire React tree hydrates in the browser,
 // so upstream shadcn/ui components work as written — function props, shared
 // context, no island wrappers. Pages without this export ship zero JS.
