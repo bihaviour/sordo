@@ -8,7 +8,13 @@ import {
 	type PluginServer,
 } from "../plugin/index.ts";
 import type { Renderer } from "../render/index.tsx";
-import type { BunRoutes, Handler, HTTPMethod, RouteEntry } from "../types.ts";
+import type {
+	BunRoutes,
+	Handler,
+	HTTPMethod,
+	RouteEntry,
+	SordoContext,
+} from "../types.ts";
 import { HTTP_METHODS } from "../types.ts";
 
 export interface RouterOptions {
@@ -120,11 +126,29 @@ export async function createCompiledRouter(
 	const preloadedModules = options.modules;
 	const routes: BunRoutes = {};
 
+	const notFoundEntry = entries.find((e) => e.kind === "notFound");
+	const renderNotFound = notFoundEntry
+		? async (req: Request, ctx: SordoContext): Promise<Response> => {
+				const res = await renderer.renderPage(notFoundEntry, req, ctx);
+				return new Response(res.body, {
+					status: 404,
+					statusText: "Not Found",
+					headers: res.headers,
+				});
+			}
+		: undefined;
+
 	for (const entry of entries) {
+		if (entry.kind === "notFound") continue;
 		if (entry.kind === "page") {
 			const handler: Handler = (req, ctx) =>
 				renderer.renderPage(entry, req, ctx);
-			attach(routes, entry.bunPattern, { GET: wrap(handler, middlewareChain) });
+			attach(
+				routes,
+				entry.bunPattern,
+				{ GET: wrap(handler, middlewareChain) },
+				renderNotFound,
+			);
 		} else {
 			const mod = (preloadedModules?.[entry.filePath] ??
 				(await import(entry.filePath))) as Record<string, unknown>;
@@ -149,7 +173,7 @@ export async function createCompiledRouter(
 						`(GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD).`,
 				);
 			}
-			attach(routes, entry.bunPattern, methodMap);
+			attach(routes, entry.bunPattern, methodMap, renderNotFound);
 		}
 	}
 
@@ -161,19 +185,16 @@ export async function createCompiledRouter(
 		][]) {
 			wrapped[m] = wrap(h, middlewareChain);
 		}
-		attach(routes, pr.pattern, wrapped);
+		attach(routes, pr.pattern, wrapped, renderNotFound);
 	}
 
-	const fallback = wrap(
-		() => new Response("Not Found", { status: 404 }),
-		middlewareChain,
-	);
+	const fallback = wrap((_req, ctx) => ctx.notFound(), middlewareChain);
 
 	return {
 		routes,
 		fallback: async (req: Request) => {
 			const startMs = now();
-			const ctx = makeContext(req);
+			const ctx = makeContext(req, {}, renderNotFound);
 			const res = await fallback(req, ctx);
 			return finalizeResponse(res, ctx, { startMs });
 		},
@@ -185,6 +206,7 @@ function attach(
 	routes: BunRoutes,
 	pattern: string,
 	methodMap: Partial<Record<HTTPMethod, Handler>>,
+	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>,
 ): void {
 	const existing = routes[pattern];
 	const bunWrapped: Record<
@@ -196,7 +218,7 @@ function attach(
 		bunWrapped[m] = (req) => {
 			const startMs = now();
 			const params = req.params ?? {};
-			const ctx = makeContext(req, params);
+			const ctx = makeContext(req, params, renderNotFound);
 			return Promise.resolve(h(req, ctx)).then((res) =>
 				finalizeResponse(res, ctx, { startMs }),
 			);

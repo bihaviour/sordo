@@ -30,7 +30,7 @@ export interface Segment {
 export interface RouteEntry {
 	filePath: string;
 	bunPattern: string;
-	kind: "page" | "api";
+	kind: "page" | "api" | "notFound";
 	segments: Segment[];
 }
 

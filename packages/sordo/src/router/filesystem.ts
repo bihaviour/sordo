@@ -1,6 +1,6 @@
 import type { RouteEntry } from "../types.ts";
 import { assertNoConflicts } from "./conflict.ts";
-import { compareRoutes, parseRouteFile } from "./pattern.ts";
+import { compareRoutes, NOT_FOUND_FILE, parseRouteFile } from "./pattern.ts";
 
 const TEST_FILE_RE = /\.test\.tsx?$/;
 
@@ -13,7 +13,7 @@ export async function scanRoutes(appDir: string): Promise<RouteEntry[]> {
 	try {
 		for await (const rel of glob.scan({ cwd: routesDir, onlyFiles: true })) {
 			const base = rel.split("/").pop() ?? rel;
-			if (base.startsWith("_")) continue;
+			if (base.startsWith("_") && rel !== NOT_FOUND_FILE) continue;
 			if (TEST_FILE_RE.test(base)) continue;
 
 			const parsed = parseRouteFile(rel);

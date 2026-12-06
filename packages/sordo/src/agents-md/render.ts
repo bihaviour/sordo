@@ -16,6 +16,7 @@ export function render(data: CollectedData): string {
 	} else {
 		out.push("| File | URL | Methods |", "|---|---|---|");
 		const rows = data.routes
+			.filter((r) => r.kind !== "notFound")
 			.map((r) => ({
 				file: relPath(r.filePath),
 				pattern: r.bunPattern,
