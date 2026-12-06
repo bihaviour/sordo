@@ -12,6 +12,11 @@ import { type FSWatcher, watch } from "node:fs";
 
 const SOURCE_GLOB = "**/*.{ts,tsx,js,jsx,mts,mjs,cts,cjs}";
 const DEBOUNCE_MS = 75;
+// FSEvents can drop an event when it coalesces with a burst of writes (the
+// dev build rewriting .sordo/ right as a route is added), leaving the new
+// route unserved until some unrelated later event. A cheap periodic rescan
+// bounds that to one interval; events stay the fast path.
+const POLL_MS = 1000;
 // Written by every dev build (src/build/index.ts); tracking it would restart
 // the server right after its own first build.
 const GENERATED_DIR = "sordo-gen";
@@ -53,6 +58,7 @@ function sameSet(a: Set<string>, b: Set<string>): boolean {
 export function watchAppTree(
 	appDir: string,
 	onStructureChange: () => void,
+	{ pollMs = POLL_MS }: { pollMs?: number } = {},
 ): AppTreeWatcher {
 	let known = snapshotAppTree(appDir);
 	let timer: ReturnType<typeof setTimeout> | null = null;
@@ -73,12 +79,16 @@ export function watchAppTree(
 			timer = setTimeout(check, DEBOUNCE_MS);
 		});
 	} catch {
-		// No app dir to watch; dev still runs, just without restart-on-add.
+		// No app dir to watch yet; the poll below still notices one appearing.
 	}
+	const poll = setInterval(() => {
+		if (!timer) check();
+	}, pollMs);
 
 	return {
 		close() {
 			if (timer) clearTimeout(timer);
+			clearInterval(poll);
 			watcher?.close();
 		},
 	};

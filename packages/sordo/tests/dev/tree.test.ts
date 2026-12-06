@@ -94,3 +94,19 @@ test("dev build output (.sordo, sordo-gen) does not fire", async () => {
 	await settle();
 	expect(changes).toBe(0);
 });
+
+test("a change no event reports is still caught by the periodic rescan", async () => {
+	// `fs.watch` can't attach to a dir that doesn't exist yet, so only the poll
+	// can see this — the same path that covers an event FSEvents dropped.
+	const late = join(appDir, "late-app");
+	let fired = 0;
+	const w = watchAppTree(late, () => fired++, { pollMs: 50 });
+	try {
+		mkdirSync(join(late, "routes"), { recursive: true });
+		writeFileSync(join(late, "routes/index.tsx"), "export default 1;");
+		await settle();
+		expect(fired).toBe(1);
+	} finally {
+		w.close();
+	}
+});
