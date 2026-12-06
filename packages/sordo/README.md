@@ -100,7 +100,7 @@ export default defineConfig({
 
 ```sh
 bunx wrangler login
-bun run build           # scaffolded apps generate CSS first, then build
+bun run build           # runs `sordo build`
 sordo deploy --target edge
 ```
 
@@ -112,8 +112,8 @@ vars. See the plugin README for options (`wranglerEnv`, `dryRun`, `args`).
 
 Sordo emits no `wrangler.jsonc` — you own it. `sordo build --target edge` writes
 `.sordo/worker.js` (default `outDir` is `./.sordo`, not `dist/`). Scaffolded
-apps generate Tailwind CSS in their `build` script, so use `bun run build`
-rather than calling `sordo build` directly.
+apps compile Tailwind CSS through the `css` entry in `sordo.config.ts`, so
+`bun run build` and `sordo build` are equivalent.
 
 ```sh
 bun run build
@@ -137,7 +137,7 @@ and read bindings (service, KV, R2, D1) from `ctx.bindings`; `ctx.waitUntil(p)`
 extends the request. Type bindings by augmenting the interface:
 
 ```ts
-declare module "sordo" {
+declare module "sordo/middleware" {
   interface SordoBindings {
     CMS: { fetch: typeof fetch };
   }

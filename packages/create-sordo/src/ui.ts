@@ -26,6 +26,7 @@ export const UI_DEPS: Record<string, string> = {
 // Tailwind v4 stylesheet (`css: "app/styles/app.css"` in sordo.config.ts).
 export const UI_DEV_DEPS: Record<string, string> = {
 	"bun-plugin-tailwind": "^0.1.2",
+	tailwindcss: "^4.0.0",
 };
 
 const STARTER_COMPONENTS = ["button", "card", "input", "label"] as const;
