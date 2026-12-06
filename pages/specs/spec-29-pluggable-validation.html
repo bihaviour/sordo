@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spec 29 — Pluggable Validation via Standard Schema · Patties</title>
+<title>Spec 29 — Pluggable Validation via Standard Schema · Sordo</title>
 <meta name="description" content="Retype the AI-tool input surface to Standard Schema so any compliant validator — Zod 4, Valibot, ArkType — works unchanged, while Zod stays the framework's internal default.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -23,25 +23,25 @@
 
 <div class="callout note">
 <p class="callout-title">Status: Draft</p>
-<p>Foundational — sequenced <em>before</em> the scaffold rewrite (<a href="spec-21-create-patties.html">CLI Spec 21</a>) so new modular templates ship validator-agnostic tools written once. Framework changes: <code>ToolConfig.input</code> type, runtime validation path in <code>ai/run.ts</code>, JSON-Schema resolution, and the <code>ToolInputInvalid</code> error shape.</p>
+<p>Foundational — sequenced <em>before</em> the scaffold rewrite (<a href="spec-21-create-sordo.html">CLI Spec 21</a>) so new modular templates ship validator-agnostic tools written once. Framework changes: <code>ToolConfig.input</code> type, runtime validation path in <code>ai/run.ts</code>, JSON-Schema resolution, and the <code>ToolInputInvalid</code> error shape.</p>
 </div>
 
 <section>
 <h2>Purpose &amp; motivation</h2>
-<p>Zod plays two roles in patties. Only one of them should be the user's concern.</p>
+<p>Zod plays two roles in sordo. Only one of them should be the user's concern.</p>
 <div class="feature-grid">
 <div class="feature">
 <h3>Today — Zod is the public contract</h3>
-<p>Every <code>defineTool</code> must hand patties a <code>z.ZodType</code>. A team standardised on Valibot or ArkType can't reuse their schemas — they must rewrite each tool's input in Zod or hand-roll a bridge. The validator is a hidden lock-in.</p>
+<p>Every <code>defineTool</code> must hand sordo a <code>z.ZodType</code>. A team standardised on Valibot or ArkType can't reuse their schemas — they must rewrite each tool's input in Zod or hand-roll a bridge. The validator is a hidden lock-in.</p>
 </div>
 <div class="feature">
 <h3>Spec 29 — Standard Schema is the contract</h3>
-<p>The tool input is typed to <code>StandardSchemaV1&lt;TInput&gt;</code>. Zod 4, Valibot, and ArkType all implement that spec, so any of them drops in. Patties keeps using Zod internally for its own config and registry — that's an implementation detail users never touch.</p>
+<p>The tool input is typed to <code>StandardSchemaV1&lt;TInput&gt;</code>. Zod 4, Valibot, and ArkType all implement that spec, so any of them drops in. Sordo keeps using Zod internally for its own config and registry — that's an implementation detail users never touch.</p>
 </div>
 </div>
 <div class="callout tip">
 <p class="callout-title">Standard Schema</p>
-<p><a href="https://standardschema.dev" target="_blank" rel="noopener">Standard Schema</a> is a zero-dependency, types-only interop spec authored by the Zod, Valibot, and ArkType maintainers. A schema advertises a <code>~standard</code> property carrying <code>{ version, vendor, validate, types }</code>. Patties only needs <code>validate</code> (runtime) and <code>vendor</code> (to pick a JSON-Schema converter). This is the same boundary discipline as the rest of the framework: <a href="guidelines.html">standards at the edge</a>.</p>
+<p><a href="https://standardschema.dev" target="_blank" rel="noopener">Standard Schema</a> is a zero-dependency, types-only interop spec authored by the Zod, Valibot, and ArkType maintainers. A schema advertises a <code>~standard</code> property carrying <code>{ version, vendor, validate, types }</code>. Sordo only needs <code>validate</code> (runtime) and <code>vendor</code> (to pick a JSON-Schema converter). This is the same boundary discipline as the rest of the framework: <a href="guidelines.html">standards at the edge</a>.</p>
 </div>
 </section>
 
@@ -60,7 +60,7 @@
 <div class="feature">
 <h3>✗ Non-goals</h3>
 <ul>
-<li><strong>Config validation stays Zod.</strong> <code>PattiesConfigSchema</code> is internal; not user-pluggable.</li>
+<li><strong>Config validation stays Zod.</strong> <code>SordoConfigSchema</code> is internal; not user-pluggable.</li>
 <li><strong>UI registry stays Zod.</strong> <code>ComponentEntrySchema</code> is patties-ui's own source of truth.</li>
 <li>No generic "validate this Request body" helper — that's a separate feature.</li>
 <li>No removal of Zod from <code>dependencies</code>; it remains the bundled default.</li>
@@ -118,7 +118,7 @@ export interface ToolConfig&lt;
 
 <section>
 <h2>The JSON-Schema problem</h2>
-<p>This is the real engineering crux. Standard Schema defines runtime <em>validation</em> only — it carries no JSON-Schema export. But patties needs JSON Schema in two places: the Anthropic tool <code>input_schema</code> (wire format) and the agents-md <code>CLAUDE.md</code> manifest.</p>
+<p>This is the real engineering crux. Standard Schema defines runtime <em>validation</em> only — it carries no JSON-Schema export. But sordo needs JSON Schema in two places: the Anthropic tool <code>input_schema</code> (wire format) and the agents-md <code>CLAUDE.md</code> manifest.</p>
 <div class="diagram">
 <pre class="mermaid">
 flowchart TB
@@ -147,7 +147,7 @@ flowchart TB
 <ul class="reqs">
 <li><span class="req-tag stage">1 · Explicit</span><span>If <code>tool.parameters</code> is set, use it verbatim. Always wins — the escape hatch for any validator.</span></li>
 <li><span class="req-tag stage">2 · Vendor converter</span><span>Else read <code>input['~standard'].vendor</code>. If a converter is registered (Zod ships by default via dynamic <code>import("zod").toJSONSchema</code>), use it.</span></li>
-<li><span class="req-tag stage">3 · Fail loud</span><span>Else throw a build-time error naming the tool and the fix: <em>"Tool 'x' uses validator '&lt;vendor&gt;' which patties can't auto-convert to JSON Schema. Add a <code>parameters</code> JSON Schema to the tool."</em> Never silently fall back to <code>{ type: "object" }</code> — that would ship a broken tool definition to the model.</span></li>
+<li><span class="req-tag stage">3 · Fail loud</span><span>Else throw a build-time error naming the tool and the fix: <em>"Tool 'x' uses validator '&lt;vendor&gt;' which sordo can't auto-convert to JSON Schema. Add a <code>parameters</code> JSON Schema to the tool."</em> Never silently fall back to <code>{ type: "object" }</code> — that would ship a broken tool definition to the model.</span></li>
 </ul>
 <div class="callout warning">
 <p class="callout-title">Warning</p>
@@ -219,7 +219,7 @@ export class ToolInputInvalid extends Error {
 <div class="feature">
 <h3>Zod 4 — unchanged, auto JSON Schema</h3>
 <pre data-lang="ts"><code>import { z } from "zod"
-import { defineTool } from "patties/ai"
+import { defineTool } from "sordo/ai"
 
 export default defineTool({
   name: "search",
@@ -237,7 +237,7 @@ export default defineTool({
 <div class="feature">
 <h3>Valibot — explicit parameters</h3>
 <pre data-lang="ts"><code>import * as v from "valibot"
-import { defineTool } from "patties/ai"
+import { defineTool } from "sordo/ai"
 
 export default defineTool({
   name: "search",
@@ -272,7 +272,7 @@ export default defineTool({
 <table>
 <thead><tr><th>Package</th><th>Change</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td><code>@standard-schema/spec</code></td><td><strong>Add</strong> to <code>packages/patties</code> <code>dependencies</code></td><td>Types-only, zero runtime, ~1&nbsp;kB. Provides <code>StandardSchemaV1</code>.</td></tr>
+<tr><td><code>@standard-schema/spec</code></td><td><strong>Add</strong> to <code>packages/sordo</code> <code>dependencies</code></td><td>Types-only, zero runtime, ~1&nbsp;kB. Provides <code>StandardSchemaV1</code>.</td></tr>
 <tr><td><code>zod</code></td><td><strong>Keep</strong> in <code>dependencies</code></td><td>Still the internal default for config + registry, and the default JSON-Schema converter. The dynamic <code>import("zod")</code> in the converter resolves the bundled copy.</td></tr>
 </tbody>
 </table>
@@ -325,7 +325,7 @@ export default defineTool({
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

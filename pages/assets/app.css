@@ -1,5 +1,5 @@
 /* =============================================================================
-   Patties — Site & Documentation Design System
+   Sordo — Site & Documentation Design System
    A self-contained stylesheet for the whole site (home, docs, specs, release,
    changelog). No external dependencies. Light + dark themes via [data-theme].
    A sticky top site-header sits above an optional 3-column layout
@@ -695,7 +695,7 @@ kbd {
 
 /* =============================================================================
    Mermaid diagrams — zoom / pan viewport (used on specs pages).
-   Ported from the original patties specs site; remapped onto this design
+   Ported from the original sordo specs site; remapped onto this design
    system's variables. Each diagram gets a uniform interactive frame.
    ============================================================================= */
 .diagram > .mermaid { display: flex; justify-content: center; overflow: visible; }

@@ -38,7 +38,7 @@ export function DataTable<TData, TValue>(props: {
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `data` and `columns` must be JSON-serializable when this is mounted as a top-level island. `columns` with custom `cell` renderers should be defined inside the island module — not passed as props.
 - An SSR-first variant: server renders the first page statically (no sort), the island upgrades on hydration. Documented as `<DataTable mode="progressive">`.

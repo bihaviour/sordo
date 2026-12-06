@@ -40,7 +40,7 @@ export function Combobox<T>(props: {
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The whole Combobox is one island root — Popover + Command + List share state without crossing the SSR boundary.
 - `options` must be JSON-serializable (strings only).

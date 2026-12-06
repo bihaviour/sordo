@@ -1,0 +1,32 @@
+{
+	"name": "create-sordo",
+	"version": "0.0.13",
+	"type": "module",
+	"description": "Scaffolder for new Sordo projects.",
+	"license": "MIT",
+	"bin": {
+		"create-sordo": "./bin/create-sordo.ts"
+	},
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"files": [
+		"bin",
+		"src",
+		"templates",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"scripts": {
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"generate:sordo-skill": "bun run scripts/gen-sordo-skill.ts",
+		"check:sordo-skill": "bun run scripts/gen-sordo-skill.ts --check",
+		"sync:versions": "bun run scripts/sync-versions.ts",
+		"check:versions": "bun run scripts/sync-versions.ts --check"
+	},
+	"engines": {
+		"bun": ">=1.3.0"
+	}
+}

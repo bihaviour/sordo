@@ -39,13 +39,13 @@ export function useFormField(): { id: string; name: string; formItemId: string; 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
-- The schema crosses no boundary (it's defined in the island module). Server validation should happen in a Patties route handler that re-uses the same Zod schema imported from a shared file.
-- Patties recommends Field+native-form for simple cases; use Form only when client validation is required.
+- The schema crosses no boundary (it's defined in the island module). Server validation should happen in a Sordo route handler that re-uses the same Zod schema imported from a shared file.
+- Sordo recommends Field+native-form for simple cases; use Form only when client validation is required.
 
 ## Acceptance criteria
 
 - A controlled RHF form hydrates with the correct initial values.
 - Field/error wiring matches `aria-describedby` and `aria-invalid`.
-- Submit handler can call `event.preventDefault()` and a Patties route via `fetch`.
+- Submit handler can call `event.preventDefault()` and a Sordo route via `fetch`.

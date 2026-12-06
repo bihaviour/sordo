@@ -21,7 +21,7 @@ alongside `X-Request-Id`. Production responses are unchanged.
 Give the framework a wall-clock duration that shows up in browser
 dev-tools without configuration: open the Network panel, look at any
 response, see how long the server took. No middleware to install, no
-manual instrumentation, no setup in `patties.config.ts`.
+manual instrumentation, no setup in `sordo.config.ts`.
 
 ## Surface
 

@@ -16,7 +16,7 @@ affects_specs: [05-dev-hmr, 13-conventions]
 **Accept.** The most important RFC in this batch — spec 05 was designed around `--watch`'s teardown problem, and `--hot` eliminates the problem rather than working around it. Encoding into spec 05 is straightforward; the WebSocket reconnect logic gets simpler (no more "reconnect on every save" — the WS survives the reload).
 
 Required additions before encoding:
-- Add `patties dev --cold` flag for forced clean-process semantics. Default is `--hot`.
+- Add `sordo dev --cold` flag for forced clean-process semantics. Default is `--hot`.
 - Spec 05's HMR server uses `import.meta.hot.accept(() => server.publish("hmr", ...))` to push updates; the client snippet stays unchanged.
 - Smoke test: verify the route-table macro re-runs on `--hot` when a file under `app/routes/` changes. If it doesn't, those changes need a special-case full restart (acceptable fallback). See [[rfc-bun-import-attributes]] for the macro-reload question.
 
@@ -27,7 +27,7 @@ Depends on: the macro policy decided in [[rfc-bun-import-attributes]] (route tab
 # RFC — bun --hot adoption
 
 ## Summary
-`bun --hot` reloads changed modules *inside the same process* and re-fires `Bun.serve` with the new fetch handler, while preserving live WebSocket connections, in-memory caches, and `bun:sqlite` handles. `bun --watch` (current Patties choice) kills and respawns the process. `--hot` is materially better DX for stateful dev sessions.
+`bun --hot` reloads changed modules *inside the same process* and re-fires `Bun.serve` with the new fetch handler, while preserving live WebSocket connections, in-memory caches, and `bun:sqlite` handles. `bun --watch` (current Sordo choice) kills and respawns the process. `--hot` is materially better DX for stateful dev sessions.
 
 ## Motivation
 05-dev-hmr explicitly notes: "`bun --watch` kills and respawns the server process on every source change, which closes all WebSockets." That breaks every open island demo, every dev WS, and forces the HMR client to reconnect on every save. `bun --hot` solves this directly without any framework code change beyond switching the dev command.
@@ -42,4 +42,4 @@ Depends on: the macro policy decided in [[rfc-bun-import-attributes]] (route tab
 
 ## Open questions
 - Does `--hot` cooperate with the route-table-as-literal-JSON output (08-config) when route files change? Needs a smoke test.
-- Should `patties dev` accept `--cold` to opt back into `--watch` semantics?
+- Should `sordo dev` accept `--cold` to opt back into `--watch` semantics?

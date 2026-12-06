@@ -14,7 +14,7 @@ rfc: rfc-bun-embedded-files
 This spec encodes [[rfc-bun-embedded-files]]. It extends the build
 pipeline ([[framework/archive/phase-1/04-build|spec 04]]) and the bun
 adapter ([[framework/archive/phase-2/12-edge-adapters|spec 12]]) so
-that `patties build --target bun` with `adapter.bun.compile: true`
+that `sordo build --target bun` with `adapter.bun.compile: true`
 produces a **truly single file** — runtime, server bundle, and all
 static assets in one binary.
 
@@ -25,7 +25,7 @@ register files for embedding.
 
 ## Goal
 
-Today, `patties build --target bun` with `compile: true` produces:
+Today, `sordo build --target bun` with `compile: true` produces:
 
 ```
 dist/
@@ -33,7 +33,7 @@ dist/
   assets/
     favicon.ico
     logo.png
-    _patties/client/<hash>.js
+    _sordo/client/<hash>.js
     ...
 ```
 
@@ -67,20 +67,20 @@ build (`src/build/index.ts`) generates an additional synthetic
 module that imports every static asset:
 
 ```ts
-// .patties/embedded-manifest.ts (generated at build time)
+// .sordo/embedded-manifest.ts (generated at build time)
 import favicon from "../app/public/favicon.ico" with { type: "file" }
 import logo from "../app/public/logo.png" with { type: "file" }
-import clientEntry from "../.patties/client/abc123.js" with { type: "file" }
-// ...one import per file in app/public + .patties/client
+import clientEntry from "../.sordo/client/abc123.js" with { type: "file" }
+// ...one import per file in app/public + .sordo/client
 
 export const EMBEDDED_ASSET_PATHS: Record<string, string> = {
   "/favicon.ico": favicon,
   "/logo.png": logo,
-  "/_patties/client/abc123.js": clientEntry,
+  "/_sordo/client/abc123.js": clientEntry,
 }
 ```
 
-The build walks `app/public/**/*` and `.patties/client/**/*` (the
+The build walks `app/public/**/*` and `.sordo/client/**/*` (the
 built client chunks) and emits one `import ... with { type: "file" }`
 per file. The synthetic module is imported from the server entry so
 Bun's bundler picks up the file dependencies and emits them into the
@@ -156,7 +156,7 @@ empty and the server would still respond correctly.
 
 ### Dev mode
 
-Dev mode (`patties dev`) is unchanged. The dev server reads
+Dev mode (`sordo dev`) is unchanged. The dev server reads
 `app/public/` from disk via `Bun.file(path)` per the existing dev
 spec. Embedded files are a build-time / production-only feature.
 
@@ -184,7 +184,7 @@ file embedding for non-compile builds, but that's not this spec.
   names.
 - **Compile-mode-by-default.** Compile remains opt-in via
   `adapter.bun.compile: true`. The default
-  `patties build --target bun` still emits the JS server bundle +
+  `sordo build --target bun` still emits the JS server bundle +
   assets directory.
 - **Dynamic asset addition.** Assets known to the build are
   embedded; assets added at runtime (rare) still need disk and are
@@ -196,7 +196,7 @@ file embedding for non-compile builds, but that's not this spec.
 
 ## Acceptance criteria
 
-- `patties build --target bun` with `adapter.bun.compile: true`
+- `sordo build --target bun` with `adapter.bun.compile: true`
   produces a single executable at `dist/server` and **no**
   `dist/assets/` directory.
 - The same compiled binary, moved to a directory with no
@@ -204,10 +204,10 @@ file embedding for non-compile builds, but that's not this spec.
   and the client bundle correctly.
 - `Bun.embeddedFiles` returns the full list of embedded assets at
   runtime; the static map covers every embedded path.
-- `patties build --target bun` with `compile: false` (default)
+- `sordo build --target bun` with `compile: false` (default)
   still emits `dist/assets/` and the JS server bundle, unchanged
   from today.
-- `patties build --target edge` is unaffected by this spec.
+- `sordo build --target edge` is unaffected by this spec.
 - The catch-all fetch handler in compile mode does not attempt to
   read from `process.cwd()/app/public` — verifiable by stubbing
   `Bun.file` to throw and confirming the binary still serves
@@ -216,9 +216,9 @@ file embedding for non-compile builds, but that's not this spec.
 ## Test plan
 
 - Unit: build a fixture with `app/public/{a.txt,b.png}` →
-  inspect generated `.patties/embedded-manifest.ts` → assert two
+  inspect generated `.sordo/embedded-manifest.ts` → assert two
   `with { type: "file" }` imports.
-- Integration: `patties build --target bun` with `compile: true`
+- Integration: `sordo build --target bun` with `compile: true`
   on a fixture with assets → run the resulting binary in an empty
   directory → curl each asset path → expect 200 with correct
   bytes.

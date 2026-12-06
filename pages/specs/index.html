@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design Specifications · Patties</title>
-<meta name="description" content="The Patties design exploration: a thin modular-monolith convention built directly on Bun-native primitives — modules talk through a published public API, enforced by one build-time boundary check.">
+<title>Design Specifications · Sordo</title>
+<meta name="description" content="The Sordo design exploration: a thin modular-monolith convention built directly on Bun-native primitives — modules talk through a published public API, enforced by one build-time boundary check.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -20,7 +20,7 @@
 <span class="badge badge-status status-draft">Design exploration</span>
 </div>
 <h1>Design specifications</h1>
-<p class="lede">A design exploration: a <em>thin</em> modular-monolith convention for Patties, built directly on Bun-native primitives. A module is a folder with a public <code>index.ts</code>, wiring is a plain <code>import</code>, and the only new machinery is a build-time public-API boundary check plus a route-merge macro. No DI container, no decorators, no NestJS clone. The <a href="../release/index.html">Release</a> page tracks each spec's status.</p>
+<p class="lede">A design exploration: a <em>thin</em> modular-monolith convention for Sordo, built directly on Bun-native primitives. A module is a folder with a public <code>index.ts</code>, wiring is a plain <code>import</code>, and the only new machinery is a build-time public-API boundary check plus a route-merge macro. No DI container, no decorators, no NestJS clone. The <a href="../release/index.html">Release</a> page tracks each spec's status.</p>
 </header>
 
 <section>
@@ -88,7 +88,7 @@ import { invoiceService } from "../billing";          // ✅ through the public 
 <a class="xref" href="architecture.html"><span class="xref-title">🏗️ Architecture &amp; diagrams</span><span class="xref-desc">The layer model, the build-time discovery macro that merges module routes, and how the boundary check works.</span></a>
 <a class="xref" href="features.html"><span class="xref-title">📦 Features</span><span class="xref-desc">The module convention &amp; public-API boundary, the data-ownership model, and the dependency-graph checker — in full.</span></a>
 <a class="xref" href="decisions.html"><span class="xref-title">⚖️ Decision records</span><span class="xref-desc">Why no DI container, why plain imports, why the boundary is the only new rule — and the open questions.</span></a>
-<a class="xref" href="guidelines.html"><span class="xref-title">📖 Using Patties</span><span class="xref-desc">create-patties, the framework + CLI, and Patties UI — how the pieces fit for someone building an app.</span></a>
+<a class="xref" href="guidelines.html"><span class="xref-title">📖 Using Sordo</span><span class="xref-desc">create-sordo, the framework + CLI, and Patties UI — how the pieces fit for someone building an app.</span></a>
 <a class="xref" href="roadmap.html"><span class="xref-title">🗺️ Delivery tracker</span><span class="xref-desc">Filterable epics, specs, and tasks with status and GitHub links.</span></a>
 <a class="xref" href="ui-frontend-stack.html"><span class="xref-title">🎨 Frontend &amp; UI stack</span><span class="xref-desc">The full frontend/UI layer breakdown — React 19, islands, and the Patties UI catalog.</span></a>
 </div>
@@ -96,7 +96,7 @@ import { invoiceService } from "../billing";          // ✅ through the public 
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

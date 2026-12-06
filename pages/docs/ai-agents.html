@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI &amp; agents · Patties</title>
+<title>AI &amp; agents · Sordo</title>
 <meta name="description" content="Agents, tools, jobs, scanning, and runtime registration.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,11 +18,11 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-review">Guide</span></div>
 <h1>AI &amp; agents</h1>
-<p class="lede">Patties includes optional AI primitives for projects that need agents, tools, jobs, and generated <code>AGENTS.md</code> metadata.</p>
+<p class="lede">Sordo includes optional AI primitives for projects that need agents, tools, jobs, and generated <code>AGENTS.md</code> metadata.</p>
 </header>
 <section>
 <h2>Definitions</h2>
-<p>Patties exposes:</p>
+<p>Sordo exposes:</p>
 <ul>
 <li>agent and tool config types</li>
 <li>job config types</li>
@@ -30,7 +30,7 @@
 <li><code>defineTool()</code></li>
 <li><code>defineJob()</code></li>
 <li><code>generateAgentsMd</code></li>
-<li>AI runtime helpers under <code>patties/ai</code></li>
+<li>AI runtime helpers under <code>sordo/ai</code></li>
 </ul>
 </section>
 <section>
@@ -54,15 +54,15 @@
 <section>
 <h2>Discovery</h2>
 <p>Build-time scanning collects modules from <code>agents</code>, <code>tools</code>, and <code>jobs</code> directories. Missing directories are allowed, and test files are ignored.</p>
-<p>During <code>patties build</code> and <code>patties dev</code>, Patties attempts to regenerate the root <code>AGENTS.md</code> file from the app definition so downstream tools can inspect routes, agents, tools, jobs, and middleware.</p>
+<p>During <code>sordo build</code> and <code>sordo dev</code>, Sordo attempts to regenerate the root <code>AGENTS.md</code> file from the app definition so downstream tools can inspect routes, agents, tools, jobs, and middleware.</p>
 </section>
 <section>
 <h2>Bundle footprint</h2>
-<p>The AI primitives are opt-in at build time. The generated server entry imports <code>patties/ai</code> only when the app has agents, tools, or jobs, and the Anthropic SDK is loaded lazily when an agent first runs. An app without them carries neither the SDK nor the agent registry in its <code>bun</code>/<code>edge</code> bundle or its <code>--compile</code> binary (which is built from the same entry). <code>@anthropic-ai/sdk</code> stays an optional peer dependency; a regression test asserts the exclusion.</p>
+<p>The AI primitives are opt-in at build time. The generated server entry imports <code>sordo/ai</code> only when the app has agents, tools, or jobs, and the Anthropic SDK is loaded lazily when an agent first runs. An app without them carries neither the SDK nor the agent registry in its <code>bun</code>/<code>edge</code> bundle or its <code>--compile</code> binary (which is built from the same entry). <code>@anthropic-ai/sdk</code> stays an optional peer dependency; a regression test asserts the exclusion.</p>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

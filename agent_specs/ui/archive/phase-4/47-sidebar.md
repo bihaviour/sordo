@@ -31,9 +31,9 @@ The full set of exports from shadcn's sidebar primitive: `SidebarProvider`, `Sid
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
-- The sidebar's collapsed/expanded state is stored in a cookie (`patties_sidebar_state=…`) so the server can render the correct initial state with **no flash** on hydration. The CLI stamps a tiny Patties middleware example that reads this cookie.
+- The sidebar's collapsed/expanded state is stored in a cookie (`sordo_sidebar_state=…`) so the server can render the correct initial state with **no flash** on hydration. The CLI stamps a tiny Sordo middleware example that reads this cookie.
 - Removes `forwardRef`.
 - Replaces shadcn's `next/link`/`react-router` couplings with plain `<a>`; users can override via `asChild`.
 

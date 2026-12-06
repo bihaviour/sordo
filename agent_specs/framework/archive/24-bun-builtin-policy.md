@@ -3,7 +3,7 @@ spec: framework/24-bun-builtin-policy
 title: Bun-builtin policy — Archive, ANSI helpers, one-shot hashing
 status: accepted (implementation pending)
 phase: conventions
-file: src/build/, src/server/, packages/create-patties/, bin/patties.ts, plugins/
+file: src/build/, src/server/, packages/create-sordo/, bin/sordo.ts, plugins/
 last_reviewed: 2026-05-27
 supersedes: framework/archive/13-conventions (extends — codifies three more Bun-builtin replacements)
 rfc: rfc-bun-archive, rfc-bun-cli-ansi, rfc-bun-hash
@@ -18,7 +18,7 @@ of the existing **bun-native rule**
 for the Bun primitive, what it replaces from the Node ecosystem,
 and where in the codebase it applies.
 
-The framing: **patties' value isn't "do what Next can't" — it's
+The framing: **sordo' value isn't "do what Next can't" — it's
 "do what every Node framework does, with a fraction of the
 dependency surface."** This spec is the concrete embodiment of
 that for three commonly-reached-for Node libs.
@@ -69,15 +69,15 @@ export async function packageForLambda(distDir: string): Promise<Uint8Array> {
 
 ### When to reach for them
 
-The CLI (`bin/patties.ts`, `packages/create-patties`, and the dev
+The CLI (`bin/sordo.ts`, `packages/create-sordo`, and the dev
 error overlay's terminal output) needs accurate string measurement
 or wrapping that respects ANSI escapes:
 
-- Multi-column tables in `patties dev` startup output
+- Multi-column tables in `sordo dev` startup output
 - Wrapped error messages with code frames in
   `cli/archive/07-logging-errors`
 - Aligned status output in scaffolders / future
-  `patties doctor`
+  `sordo doctor`
 
 ### Concrete patterns
 
@@ -106,7 +106,7 @@ const wrapped = Bun.wrapAnsi(text, 80)
 
 ### Scope guardrails
 
-- The CLI's color emission itself stays as-is — patties uses ANSI
+- The CLI's color emission itself stays as-is — sordo uses ANSI
   escapes inline (`\x1b[36m...\x1b[0m`) rather than reaching for
   `chalk` / `kleur` / `picocolors`. Color emission is two
   template literals; the dep tax isn't worth it.
@@ -191,7 +191,7 @@ pattern recurs.
 - **Block users from installing the Node alternatives.** Users
   can pull in `chalk` or `archiver` in their own app code — the
   policy applies to **framework and plugin code that ships in
-  patties**, not user code.
+  sordo**, not user code.
 - **Document every Bun primitive.** Only the three primitives whose
   encoding this spec carries.
 

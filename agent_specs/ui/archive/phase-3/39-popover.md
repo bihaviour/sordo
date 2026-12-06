@@ -32,7 +32,7 @@ export function PopoverContent(props: Radix.PopoverContentProps & { className?: 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - Content defaults to `align="center" sideOffset={4}` to match shadcn defaults.

@@ -1,6 +1,6 @@
 ---
 spec: cli/17-migrate-codemods
-title: patties migrate (rtl, radix)
+title: sordo migrate (rtl, radix)
 status: completed
 phase: post-launch
 file: cli/commands/migrate.ts, cli/commands/ui/migrate/
@@ -10,14 +10,14 @@ rfc: patties-ui-migrate
 depends_on: [ui/22-direction]
 ---
 
-# CLI Spec 17 — `patties migrate` (rtl, radix)
+# CLI Spec 17 — `sordo migrate` (rtl, radix)
 
 ## Purpose
 
 shadcn ships `migrate rtl` (rewrite physical CSS props → logical props) and
 `migrate radix` (rewrite scattered `@radix-ui/react-*` imports → the unified
-`radix-ui` import). patties has no codemods (matrix §1 `migrate` — **gap**). The
-matrix notes the `radix` migration is *partly moot* — patties specs already target
+`radix-ui` import). sordo has no codemods (matrix §1 `migrate` — **gap**). The
+matrix notes the `radix` migration is *partly moot* — sordo specs already target
 the unified `radix-ui` style and React-19 (no `forwardRef`) — and that RTL has a
 `direction` provider ([[ui/22-direction]]) but no codemod. This spec defines the
 narrow, genuinely-useful slice and explicitly scopes out the moot parts.
@@ -33,9 +33,9 @@ from elsewhere, before adopting patties-ui.
 ## Usage
 
 ```
-patties migrate radix [<glob>]     # @radix-ui/react-* imports → unified radix-ui
-patties migrate rtl   [<glob>]     # physical CSS/Tailwind props → logical props
-patties migrate <kind> --dry-run   # print the rewrite plan, change nothing
+sordo migrate radix [<glob>]     # @radix-ui/react-* imports → unified radix-ui
+sordo migrate rtl   [<glob>]     # physical CSS/Tailwind props → logical props
+sordo migrate <kind> --dry-run   # print the rewrite plan, change nothing
 ```
 
 Default glob is the resolved `componentsDir` ([[framework/25-ui-config-block]]);
@@ -77,10 +77,10 @@ an explicit glob narrows it. Always prints a per-file before/after summary.
 
 ## Acceptance criteria
 
-- `patties migrate radix` rewrites `import * as Dialog from "@radix-ui/react-dialog"`
+- `sordo migrate radix` rewrites `import * as Dialog from "@radix-ui/react-dialog"`
   to the unified `radix-ui` form and is idempotent.
 - A file already using unified imports is unchanged (no-op).
-- `patties migrate rtl` rewrites `ml-2`→`ms-2`, `text-left`→`text-start`, etc., in
+- `sordo migrate rtl` rewrites `ml-2`→`ms-2`, `text-left`→`text-start`, etc., in
   className literals and leaves unrelated tokens alone.
 - Both refuse to run on a dirty tree without `--force`; both support `--dry-run`.
 - Unconvertible/ambiguous sites are reported for manual review, never silently
@@ -93,7 +93,7 @@ an explicit glob narrows it. Always prints a per-file before/after summary.
 The "mostly moot for first-party" premise above is **not yet true of the shipped
 catalog**: as of implementation, `patties-ui/templates/*.tsx` still use scattered
 `@radix-ui/react-*` imports (≈30 files), not the unified `radix-ui` import the
-catalog rule prescribes. So `patties migrate radix` over freshly-stamped
+catalog rule prescribes. So `sordo migrate radix` over freshly-stamped
 first-party components currently **does** rewrite them rather than no-op. The
 codemod is correct; the catalog is the laggard. Migrating the catalog templates to
 the unified import (and flipping the registry `peerDeps` from `@radix-ui/react-*`

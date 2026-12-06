@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.peek — synchronously introspect a Promise's settled state · Patties specs</title>
+<title>Bun.peek — synchronously introspect a Promise's settled state · Sordo specs</title>
 <meta name="description" content="Moved backlog → out-of-scope. An internals-only microtask optimization with">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,7 +21,7 @@
 <p class="lede">Moved backlog → out-of-scope. An internals-only microtask optimization with</p>
 </header>
 <h2>Out-of-scope (2026-05-31)</h2>
-<p><strong>Moved backlog → out-of-scope.</strong> An internals-only microtask optimization with no user-visible benefit unless patties writes its own async runtime — which it doesn't and won't. No conceivable user-facing API depends on it. Permanent no.</p>
+<p><strong>Moved backlog → out-of-scope.</strong> An internals-only microtask optimization with no user-visible benefit unless sordo writes its own async runtime — which it doesn't and won't. No conceivable user-facing API depends on it. Permanent no.</p>
 <h2>Summary</h2>
 <p><code>Bun.peek(p)</code> returns a settled promise's value/error synchronously, or the promise itself if still pending. Lets framework code avoid awaiting promises that have already resolved.</p>
 <h2>Why backlog</h2>

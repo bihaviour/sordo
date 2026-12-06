@@ -9,14 +9,14 @@ moved_to_oos_on: 2026-05-31
 bun_unique: Bun-only
 host_subsystem: none — internal async primitive, no spec slot
 comparable_elsewhere: No standard equivalent in Node. Closest: implementing a `PromiseInspector` pattern manually with state tracking.
-trigger_to_pickup: None realistic — would require patties to write its own async runtime; the middleware-and-handler model on the engine's microtask queue is sufficient. Internals-only, never a user-facing API.
+trigger_to_pickup: None realistic — would require sordo to write its own async runtime; the middleware-and-handler model on the engine's microtask queue is sufficient. Internals-only, never a user-facing API.
 ---
 
 # RFC — Bun.peek (out-of-scope)
 
 ## Out-of-scope (2026-05-31)
 **Moved backlog → out-of-scope.** An internals-only microtask optimization with
-no user-visible benefit unless patties writes its own async runtime — which it
+no user-visible benefit unless sordo writes its own async runtime — which it
 doesn't and won't. No conceivable user-facing API depends on it. Permanent no.
 
 ## Summary

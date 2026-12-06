@@ -15,7 +15,7 @@ Link-based page navigation. Mirrors shadcn `Pagination`.
 
 ## Island model
 
-`island: false`. Pages are `<a href>` links to server-rendered routes — the canonical Patties pattern.
+`island: false`. Pages are `<a href>` links to server-rendered routes — the canonical Sordo pattern.
 
 ## Peer dependencies
 
@@ -35,7 +35,7 @@ export function PaginationEllipsis(props: React.ComponentProps<"span">): JSX.Ele
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - All items are anchors — no `<button>` variants ship by default. For SPA-style paging, userland wraps with their router-link.
 - `aria-current="page"` on the active link.

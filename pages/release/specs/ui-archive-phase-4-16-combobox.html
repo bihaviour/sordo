@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Combobox · Patties specs</title>
+<title>Combobox · Sordo specs</title>
 <meta name="description" content="Searchable single-select — Popover + Command + List. Mirrors shadcn Combobox (composed pattern, not a single primitive).">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -39,7 +39,7 @@
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>The whole Combobox is one island root — Popover + Command + List share state without crossing the SSR boundary.</li><li><code>options</code> must be JSON-serializable (strings only).</li><li>For very large lists (&gt;500 items), the spec recommends switching to a virtualized variant (out of scope here).</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Typing in the search filters options (cmdk substring match).</li><li><code>Enter</code> selects the active option; <code>Esc</code> closes the popover.</li><li>Selected option shows a check icon and the trigger label updates.</li><li>Closes on outside click and restores focus to the trigger.</li></ul>

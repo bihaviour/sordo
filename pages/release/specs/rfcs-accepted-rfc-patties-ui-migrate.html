@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>patties migrate (rtl, radix) — codemods for user-authored UI code · Patties specs</title>
+<title>sordo migrate (rtl, radix) — codemods for user-authored UI code · Sordo specs</title>
 <meta name="description" content="Accept, scoped to user-authored code. First-party stamped components already use">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -17,7 +17,7 @@
 <article>
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-approved">Accepted</span> <span class="badge badge-id">rfcs/accepted/rfc-patties-ui-migrate.md</span></div>
-<h1>patties migrate (rtl, radix) — codemods for user-authored UI code</h1>
+<h1>sordo migrate (rtl, radix) — codemods for user-authored UI code</h1>
 <p class="lede">Accept, scoped to user-authored code. First-party stamped components already use</p>
 </header>
 <h2>Review verdict (2026-05-28)</h2>
@@ -29,13 +29,13 @@
 <h2>Summary</h2>
 <p>Two codemods — <code>radix</code> (unify Radix imports) and <code>rtl</code> (physical→logical CSS props) — for migrating user-authored/imported components onto patties-ui conventions.</p>
 <h2>Motivation</h2>
-<p>shadcn ships these codemods. patties has none. They're mostly moot for first-party source (already compliant) but useful for code users bring from old shadcn projects.</p>
+<p>shadcn ships these codemods. sordo has none. They're mostly moot for first-party source (already compliant) but useful for code users bring from old shadcn projects.</p>
 <h2>Proposal</h2>
-<p><code>patties migrate &lt;radix|rtl&gt; [glob] [--dry-run] [--force]</code>, default glob = <code>config.ui.componentsDir</code>. Idempotent; per-file before/after summary.</p>
+<p><code>sordo migrate &lt;radix|rtl&gt; [glob] [--dry-run] [--force]</code>, default glob = <code>config.ui.componentsDir</code>. Idempotent; per-file before/after summary.</p>
 <h2>Trade-offs</h2>
 <ul><li>Codemods can mis-rewrite dynamic class construction; mitigated by reporting (not guessing) ambiguous sites and requiring a clean tree.</li></ul>
 <h2>Open questions</h2>
-<ul><li>Is a combined <code>patties migrate all</code> worth it? (Out of scope for v1.)</li></ul>
+<ul><li>Is a combined <code>sordo migrate all</code> worth it? (Out of scope for v1.)</li></ul>
 
 <nav class="doc-footer" id="page-nav"></nav>
 </article>

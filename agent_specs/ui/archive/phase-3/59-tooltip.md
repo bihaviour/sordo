@@ -32,7 +32,7 @@ export function TooltipContent(props: Radix.TooltipContentProps & { className?: 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Mount one `TooltipProvider` per root island. `delayDuration` defaults to `200ms`.
 - Removes `forwardRef`.

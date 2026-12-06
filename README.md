@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="./bun+patties-banner.png" alt="Bun + Patties" />
+  <img src="./sordo-banner.png" alt="Bun + Sordo" />
 </p>
 
-# Bun + Patties
+# Bun + Sordo
 
-Monorepo for the Patties framework and its scaffolder.
+Monorepo for the Sordo framework and its scaffolder.
 
-## Why Patties?
+## Why Sordo?
 
 Most full-stack frameworks were designed in the Node era and carry its
 accumulated tooling tax: a bundler bolted on (Webpack/Vite), a separate
@@ -17,7 +17,7 @@ configure, keep in sync, and debug.
 Bun changed the baseline. The runtime now ships an HTTP server
 (`Bun.serve`), a bundler (`Bun.build`), filesystem globbing (`Bun.Glob`),
 a test runner (`bun test`), and hot reload (`bun --hot`) — all native, all
-fast, all already there. **Patties started from a simple question: what
+fast, all already there. **Sordo started from a simple question: what
 does a full-stack framework look like if you build it on those primitives
 instead of re-importing the Node-era stack on top of them?**
 
@@ -26,7 +26,7 @@ wrong. Discovery (routes + islands) happens once at build time and is
 inlined into the production bundle, so the server never re-scans the disk
 at runtime. UI is React 19 over `renderToReadableStream`. Handlers receive
 a standard `Request` and return a standard `Response` — the only added
-affordance is a thin `PattiesContext`. Deployment targets (`bun`, `edge`)
+affordance is a thin `SordoContext`. Deployment targets (`bun`, `edge`)
 live behind adapters, not vendor lock-in.
 
 In short: fewer dependencies, web-standard boundaries, and the speed of
@@ -36,28 +36,28 @@ doing the expensive work at build time.
 
 | Package | What it is | npm |
 | --- | --- | --- |
-| [`patties`](packages/patties) | Bun-native full-stack meta-framework — React 19 SSR + filesystem routing on `Bun.serve`. | [npm](https://www.npmjs.com/package/patties) |
-| [`create-patties`](packages/create-patties) | The official scaffolder — `bunx create-patties my-app`. | [npm](https://www.npmjs.com/package/create-patties) |
-| [`patties-ui`](packages/patties-ui) | Optional shadcn-compatible, **copy-in** component catalog (60 components). Stamped into your project by `patties add`. | [npm](https://www.npmjs.com/package/patties-ui) |
+| [`sordo`](packages/sordo) | Bun-native full-stack meta-framework — React 19 SSR + filesystem routing on `Bun.serve`. | [npm](https://www.npmjs.com/package/sordo) |
+| [`create-sordo`](packages/create-sordo) | The official scaffolder — `bunx create-sordo my-app`. | [npm](https://www.npmjs.com/package/create-sordo) |
+| [`patties-ui`](packages/patties-ui) | Optional shadcn-compatible, **copy-in** component catalog (60 components). Stamped into your project by `sordo add`. | [npm](https://www.npmjs.com/package/patties-ui) |
 
 ## Quick start
 
 ```sh
-bunx create-patties@latest my-app
+bunx create-sordo@latest my-app
 cd my-app
-bunx patties dev
+bunx sordo dev
 ```
 
 Add UI components (copy-in source you own and edit):
 
 ```sh
 bun add -D patties-ui
-bunx patties ui init                # scaffold tokens + helpers (once)
-bunx patties add button card        # stamp into app/components/ui/
-bunx patties add --list             # browse the catalog
-bunx patties view button            # print source before stamping
-bunx patties update button          # re-stamp from the catalog (shows diff)
-bunx patties migrate                # codemod radix imports / RTL logical props
+bunx sordo ui init                # scaffold tokens + helpers (once)
+bunx sordo add button card        # stamp into app/components/ui/
+bunx sordo add --list             # browse the catalog
+bunx sordo view button            # print source before stamping
+bunx sordo update button          # re-stamp from the catalog (shows diff)
+bunx sordo migrate                # codemod radix imports / RTL logical props
 ```
 
 ## Working on the monorepo
@@ -67,7 +67,7 @@ Requires [Bun](https://bun.sh) 1.3+ (`bun build --compile` needs the 1.3.x macro
 ```sh
 bun install                # workspace install (single root lockfile)
 bun run validate           # lint + typecheck + tests + knip
-bun --filter patties test  # run a single workspace's tests
+bun --filter sordo test  # run a single workspace's tests
 bun --filter './packages/*' typecheck
 ```
 
@@ -82,18 +82,18 @@ The release pipeline is defined in `.github/workflows/release.yml`. It waits for
 ## Framework docs
 
 The framework's own conventions and contributor guide live in
-[`packages/patties/README.md`](packages/patties/README.md). The auto-generated
+[`packages/sordo/README.md`](packages/sordo/README.md). The auto-generated
 agent manifest (route/island/agent/tool/job inventory) is fenced into
-[`packages/patties/CLAUDE.md`](packages/patties/CLAUDE.md) — the surrounding
+[`packages/sordo/CLAUDE.md`](packages/sordo/CLAUDE.md) — the surrounding
 content is hand-written package conventions; the section between the
-`<!-- patties:manifest-* -->` markers is regenerated by
-`bun --filter patties generate:agents-md`.
+`<!-- sordo:manifest-* -->` markers is regenerated by
+`bun --filter sordo generate:agents-md`.
 
 Per-package contributor rules:
 
-- [`packages/patties/CLAUDE.md`](packages/patties/CLAUDE.md)
-- [`packages/create-patties/CLAUDE.md`](packages/create-patties/CLAUDE.md)
-- [`.claude/rules/ui-catalog.md`](.claude/rules/ui-catalog.md) — how the `patties-ui` catalog and `patties add` work
+- [`packages/sordo/CLAUDE.md`](packages/sordo/CLAUDE.md)
+- [`packages/create-sordo/CLAUDE.md`](packages/create-sordo/CLAUDE.md)
+- [`.claude/rules/ui-catalog.md`](.claude/rules/ui-catalog.md) — how the `patties-ui` catalog and `sordo add` work
 
 ## Contributing
 

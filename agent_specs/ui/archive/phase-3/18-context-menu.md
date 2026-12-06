@@ -44,7 +44,7 @@ export function ContextMenuShortcut(props: React.ComponentProps<"span">): JSX.El
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef` everywhere.
 - The portal lives outside the island in the DOM (Radix), but is logically owned by the island root.

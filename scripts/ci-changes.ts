@@ -29,19 +29,19 @@ const isDocsPath = (p: string): boolean => {
 };
 
 const adapterPrefixes = [
-	"packages/patties/src/adapters/",
-	"packages/patties/src/build/",
-	"packages/patties/src/server/",
+	"packages/sordo/src/adapters/",
+	"packages/sordo/src/build/",
+	"packages/sordo/src/server/",
 ];
 const isAdapterTouched = (p: string): boolean => {
 	if (adapterPrefixes.some((pre) => p.startsWith(pre))) return true;
-	if (p.startsWith("packages/patties/tests/fixtures/edge-smoke/")) return true;
-	if (p.startsWith("packages/patties/tests/adapters/")) return true;
+	if (p.startsWith("packages/sordo/tests/fixtures/edge-smoke/")) return true;
+	if (p.startsWith("packages/sordo/tests/adapters/")) return true;
 	return false;
 };
 
 const isPluginTouched = (p: string): boolean =>
-	p.startsWith("packages/patties/src/plugin/") || p.startsWith("plugins/");
+	p.startsWith("packages/sordo/src/plugin/") || p.startsWith("plugins/");
 
 const docsOnly = files.length > 0 && files.every(isDocsPath);
 const adaptersTouched = files.some(isAdapterTouched);

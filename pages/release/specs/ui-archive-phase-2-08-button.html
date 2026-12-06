@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Button · Patties specs</title>
+<title>Button · Sordo specs</title>
 <meta name="description" content="The canonical button. Mirrors shadcn Button. The single most-used component — its island story matters.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -42,7 +42,7 @@ export function Button(props: {
 export const buttonVariants: (opts: { variant?: ButtonVariant; size?: ButtonSize }) =&gt; string
 export const island = "subtree"
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>buttonVariants</code> is exported so other components (e.g. <code>AlertDialogAction</code>) can compose classes without depending on <code>Button</code>.</li><li><code>asChild</code> uses <code>_internal/slot.tsx</code>.</li><li>Drops <code>forwardRef</code>.</li></ul>
 <h2>Phase-1 inline-styling debt to resolve here</h2>
 <p>Phase 1 shipped before this spec existed, so two phase-1 components inlined their own minimal button <code>cva</code> rather than depend on a not-yet-built Button:</p>

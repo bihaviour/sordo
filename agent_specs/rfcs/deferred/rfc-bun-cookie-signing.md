@@ -23,7 +23,7 @@ better-auth owns its own session cookies, signing, and CSRF — so a first-party
 `ctx.cookies.sign()` is **not needed for auth** and would duplicate it. Kept in
 `deferred/` (not out-of-scope) for the one residual case it could still serve:
 **non-auth** signed cookies — flash messages, signed preferences — independent of
-any auth library. Revisit if that concrete need appears, or if patties ever ships
+any auth library. Revisit if that concrete need appears, or if sordo ever ships
 a first-party auth/session spec. Original deferral verdict below.
 
 ## Review verdict (2026-05-27)

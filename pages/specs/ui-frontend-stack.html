@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frontend &amp; UI stack · Patties</title>
+<title>Frontend &amp; UI stack · Sordo</title>
 <meta name="description" content="The frontend and UI stack for a modular monolith — React 19 + patties-ui as the primitive layer, and the three layers (forms, composed blocks, client cache) that sit on top.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,7 +18,7 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-draft">Design spec</span></div>
 <h1>Frontend &amp; UI stack</h1>
-<p class="lede">The framework's frontend answer is <strong>React 19 + the <code>patties-ui</code> copy-in catalog</strong> — and that is the right and sufficient <em>primitive</em> layer. The open question is never "which frontend framework"; it's <strong>which three layers sit on top of the primitives</strong>, and where each one lives relative to patties. This page answers that.</p>
+<p class="lede">The framework's frontend answer is <strong>React 19 + the <code>patties-ui</code> copy-in catalog</strong> — and that is the right and sufficient <em>primitive</em> layer. The open question is never "which frontend framework"; it's <strong>which three layers sit on top of the primitives</strong>, and where each one lives relative to sordo. This page answers that.</p>
 </header>
 
 <div class="callout note">
@@ -31,7 +31,7 @@
 <p>"Is React &amp; shadcn-alike enough?" — for the primitive layer, yes. Swapping the frontend framework is not a frontend choice; it is a different framework. Three reasons it stays React.</p>
 <div class="feature-grid">
 <div class="feature">
-<h3>Patties is committed to React 19</h3>
+<h3>Sordo is committed to React 19</h3>
 <p>SSR is <code>renderToReadableStream</code>; the island runtime, the web-standards boundary, and the whole <code>patties-ui</code> catalog are built on it. Svelte/Solid/Vue would mean rewriting all three.</p>
 </div>
 <div class="feature">
@@ -72,7 +72,7 @@ flowchart TB
 
 <section>
 <h2>① Primitives — ships today</h2>
-<p>This layer is done. <code>patties-ui</code> is the source of truth (<code>src/registry.ts</code>), all 60 components are <code>status: "completed"</code>, and <code>patties add &lt;component&gt;</code> stamps verbatim source into <code>app/components/ui/</code>.</p>
+<p>This layer is done. <code>patties-ui</code> is the source of truth (<code>src/registry.ts</code>), all 60 components are <code>status: "completed"</code>, and <code>sordo add &lt;component&gt;</code> stamps verbatim source into <code>app/components/ui/</code>.</p>
 <dl class="fields">
 <dt><span class="pill green">Done</span> Surface</dt><dd>60 copy-in components — buttons, inputs, dialogs, selects, popovers, etc. — React 19 style (no <code>forwardRef</code>, refs as plain props), <code>radix-ui</code> unified import.</dd>
 <dt>SSR contract</dt><dd>Every file exports <code>island: true | false | "subtree"</code> so the build decides what ships to the client. No top-level <code>window</code>/<code>document</code>/<code>process</code>.</dd>
@@ -87,7 +87,7 @@ flowchart TB
 
 <section>
 <h2>② Forms &amp; mutations — the biggest core gap</h2>
-<p>shadcn gives you a styled <code>&lt;Input&gt;</code>, not form state, validation wiring, or a server-mutation convention. This layer touches <code>PattiesContext</code>, server actions, and the standards boundary — so it almost certainly belongs in <strong>patties core</strong>, not the catalog.</p>
+<p>shadcn gives you a styled <code>&lt;Input&gt;</code>, not form state, validation wiring, or a server-mutation convention. This layer touches <code>SordoContext</code>, server actions, and the standards boundary — so it almost certainly belongs in <strong>sordo core</strong>, not the catalog.</p>
 <div class="feature-grid">
 <div class="feature">
 <h3>What's missing</h3>
@@ -101,7 +101,7 @@ flowchart TB
 <div class="feature">
 <h3>Design constraints</h3>
 <ul>
-<li>Keep <code>PattiesContext</code> thin — do not grow it into a Next.js-style request abstraction (web-standards-boundary rule).</li>
+<li>Keep <code>SordoContext</code> thin — do not grow it into a Next.js-style request abstraction (web-standards-boundary rule).</li>
 <li>Validation is a plain <code>zod</code> call in the handler or a shared schema, not framework magic.</li>
 <li>The mutation result shape must round-trip an island and an SSR no-JS submit identically.</li>
 </ul>
@@ -109,7 +109,7 @@ flowchart TB
 </div>
 <div class="callout success">
 <p class="callout-title">Lives in core</p>
-<p>A patties-native form-action primitive (zod-validated, server-action backed, island-and-no-JS symmetric) is the highest-value missing piece. It is a framework concern because it is the seam between a standard <code>Request</code> and the React island.</p>
+<p>A sordo-native form-action primitive (zod-validated, server-action backed, island-and-no-JS symmetric) is the highest-value missing piece. It is a framework concern because it is the seam between a standard <code>Request</code> and the React island.</p>
 </div>
 </section>
 
@@ -130,7 +130,7 @@ flowchart TB
 <h3>How it fits the catalog</h3>
 <ul>
 <li>New registry entries with <code>status</code> + an <code>island</code> flag, same schema (<code>ComponentEntrySchema</code>).</li>
-<li>Stamped by the same <code>patties add</code> — diff-aware, verbatim, never executed.</li>
+<li>Stamped by the same <code>sordo add</code> — diff-aware, verbatim, never executed.</li>
 <li>Built from primitives already in the catalog, so a stamp pulls its deps.</li>
 <li>Mostly <code>"subtree"</code> islands: a static shell with a nested interactive island (e.g. the DataTable body).</li>
 </ul>
@@ -144,7 +144,7 @@ flowchart TB
 
 <section>
 <h2>④ Client data cache — opt-in, per island</h2>
-<p>For the island parts that need optimistic updates and revalidation, a client cache (TanStack Query is the standard) helps. But in a heavily-SSR patties app, most of this is pushed to the server — which is the better monolith story, not a worse one.</p>
+<p>For the island parts that need optimistic updates and revalidation, a client cache (TanStack Query is the standard) helps. But in a heavily-SSR sordo app, most of this is pushed to the server — which is the better monolith story, not a worse one.</p>
 <dl class="fields">
 <dt>Default</dt><dd><span class="pill green">Server-rendered</span> Read data on the server, render it into the page. No client cache needed for the static majority of a CRUD monolith.</dd>
 <dt>Interactive islands</dt><dd><span class="pill">Opt-in</span> An island that needs optimistic mutation or background revalidation pulls in TanStack Query <em>locally</em> — it is not framework-mandated and not shipped to static pages.</dd>
@@ -157,7 +157,7 @@ flowchart TB
 </section>
 
 <section>
-<h2>Where each layer lives — relative to patties</h2>
+<h2>Where each layer lives — relative to sordo</h2>
 <p>The decision is not "what to add" but "where it belongs." Three different homes, one per layer above the primitives.</p>
 <div class="table-wrap">
 <table>
@@ -178,7 +178,7 @@ flowchart TB
 </tr>
 <tr>
 <td>② Forms &amp; mutations</td>
-<td><strong>patties core</strong></td>
+<td><strong>sordo core</strong></td>
 <td><span class="pill amber">Draft</span></td>
 <td>Seam between standard <code>Request</code>, server actions, and the island — a framework concern.</td>
 </tr>
@@ -205,7 +205,7 @@ flowchart TB
 <p class="callout-title">Do not change frontend frameworks</p>
 <p>React 19 + <code>patties-ui</code> is the correct, sufficient primitive layer for a modular monolith. The work is in the three layers above it:</p>
 <ul>
-<li>Spec a <strong>forms / server-action primitive</strong> in patties core (zod-validated, island-and-no-JS symmetric).</li>
+<li>Spec a <strong>forms / server-action primitive</strong> in sordo core (zod-validated, island-and-no-JS symmetric).</li>
 <li>Add a <strong>"blocks" tier</strong> to <code>patties-ui</code> — DataTable, dashboard shell, command-k, auth screens — as registry entries built on the 60 primitives.</li>
 <li>Leave the <strong>client data cache</strong> opt-in, per island.</li>
 </ul>
@@ -215,7 +215,7 @@ flowchart TB
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

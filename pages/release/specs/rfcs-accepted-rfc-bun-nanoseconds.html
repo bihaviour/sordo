@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.nanoseconds — high-resolution clock for Server-Timing · Patties specs</title>
+<title>Bun.nanoseconds — high-resolution clock for Server-Timing · Sordo specs</title>
 <meta name="description" content="Accept. The response finalizer introduced in spec 19 already">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,7 +21,7 @@
 <p class="lede">Accept. The response finalizer introduced in spec 19 already</p>
 </header>
 <h2>Review verdict (2026-05-27)</h2>
-<p><strong>Accept.</strong> The response finalizer introduced in spec 19 already mutates outgoing-response headers (X-Request-Id, Set-Cookie flush). Adding <code>Server-Timing: total;dur=&lt;ms&gt;</code> is a two-line addition that turns the existing finalizer code path into the standard browser-Network-tab perf indicator. Cost: ~50 lines of new spec, ~10 lines of code. Value: every patties user sees server-side request duration in their dev tools with no setup.</p>
+<p><strong>Accept.</strong> The response finalizer introduced in spec 19 already mutates outgoing-response headers (X-Request-Id, Set-Cookie flush). Adding <code>Server-Timing: total;dur=&lt;ms&gt;</code> is a two-line addition that turns the existing finalizer code path into the standard browser-Network-tab perf indicator. Cost: ~50 lines of new spec, ~10 lines of code. Value: every sordo user sees server-side request duration in their dev tools with no setup.</p>
 <p>Scope pins:</p>
 <ul><li><strong>Dev only.</strong> Production responses must not carry the header (no perf leak, no overhead).</li><li><strong><code>total</code> only.</strong> Single <code>total;dur=&lt;ms&gt;</code> entry; named per-middleware entries are deferred to a follow-up RFC if real demand surfaces.</li><li><strong>Adapter parity.</strong> Bun adapter uses <code>Bun.nanoseconds()</code> (bigint ns); edge adapter uses <code>performance.now()</code> (double ms). Same precision class; identical header shape.</li><li><strong>Don't overwrite.</strong> A handler that sets its own <code>Server-Timing</code> header wins; the finalizer leaves it alone. Same rule as <code>X-Request-Id</code>.</li></ul>
 <p>Out of scope for this RFC:</p>
@@ -30,11 +30,11 @@
 <h2>Summary</h2>
 <p><code>Bun.nanoseconds()</code> returns elapsed nanoseconds since process start as a <code>bigint</code>. Use it in the same response finalizer that already adds <code>X-Request-Id</code> (spec 19) to emit <code>Server-Timing: total;dur=&lt;ms&gt;</code> on every dev response.</p>
 <h2>Motivation</h2>
-<p>Patties dev users currently get no built-in server-timing signal in their browser dev tools. They have to wire middleware that calls <code>performance.now()</code> and sets the header themselves. Spec 19 opened the right code path — the outer composer's response finalizer — for a header that should be on every response. Adding <code>Server-Timing</code> here costs nothing and gives every user a visible perf indicator from day one.</p>
+<p>Sordo dev users currently get no built-in server-timing signal in their browser dev tools. They have to wire middleware that calls <code>performance.now()</code> and sets the header themselves. Spec 19 opened the right code path — the outer composer's response finalizer — for a header that should be on every response. Adding <code>Server-Timing</code> here costs nothing and gives every user a visible perf indicator from day one.</p>
 <p><code>Bun.nanoseconds()</code> is the right primitive on Bun: <code>bigint</code> nanoseconds, no allocation, no <code>Date.now()</code> rounding. On edge adapters, <code>performance.now()</code> is the standards-compliant equivalent and is available in every WHATWG-class runtime.</p>
 <h2>Proposal</h2>
 <h3>Capture timestamps</h3>
-<p>In the outer composer (the same module that builds <code>PattiesContext</code>):</p>
+<p>In the outer composer (the same module that builds <code>SordoContext</code>):</p>
 <pre data-lang="ts"><code>// Bun adapter
 const ns0 = Bun.nanoseconds()
 const res = await runRoute(req, ctx)

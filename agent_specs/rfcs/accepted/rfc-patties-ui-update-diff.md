@@ -1,6 +1,6 @@
 ---
 rfc: patties-ui-update-diff
-title: patties add --diff / patties update — reconcile copy-in drift
+title: sordo add --diff / sordo update — reconcile copy-in drift
 status: encoded
 encoded_in: ["cli/12-add-update-diff"]
 encoded_on: 2026-05-28
@@ -9,7 +9,7 @@ opened: 2026-05-28
 reviewed: 2026-05-28
 upstream_shadcn: "shadcn `diff` / `add --diff`"
 comparable_elsewhere: "shadcn `diff` shows local vs upstream registry source. Remix/Next have no copy-in catalog, so no analog. Plop/Hygen (codegen) don't track drift."
-host_subsystem: "cli — packages/patties/src/cli/commands/add.ts (+ add/stamper.ts)"
+host_subsystem: "cli — packages/sordo/src/cli/commands/add.ts (+ add/stamper.ts)"
 ---
 
 ## Review verdict (2026-05-28)
@@ -22,7 +22,7 @@ original cli-add spec; with all 60 components shipped, promote it.
 Scope pins:
 - **"Upstream" = the installed `patties-ui` version**, resolved via
   `Bun.resolveSync("patties-ui/registry", cwd)`. There is no remote registry (that's
-  [[rfc-patties-ui-registries]], backlog). `bun update patties-ui` + `patties update`
+  [[rfc-patties-ui-registries]], backlog). `bun update patties-ui` + `sordo update`
   is the drift-reconciliation loop.
 - **`--diff` is read-only**; `update` is the apply side (reuses the stamper with
   `force: true`, gated behind a shown diff).
@@ -33,16 +33,16 @@ Encoded into `cli/12-add-update-diff`.
 
 ---
 
-# RFC — `patties add --diff` / `patties update`
+# RFC — `sordo add --diff` / `sordo update`
 
 ## Summary
-Add a read-only `patties add --diff <component>` that shows a unified diff between
-the user's stamped file and the catalog template, and a `patties update <component>`
+Add a read-only `sordo add --diff <component>` that shows a unified diff between
+the user's stamped file and the catalog template, and a `sordo update <component>`
 that re-stamps (overwriting) after showing that diff. Reconciles the inevitable
 drift in a copy-in component model.
 
 ## Motivation
-Once `patties add` stamps a component the user owns it — they can edit freely. But
+Once `sordo add` stamps a component the user owns it — they can edit freely. But
 when `patties-ui` ships a fix or restyle, there is currently no way to see what
 changed or pull it in. shadcn solves this with `diff`. Without it, the copy-in model
 silently rots.
@@ -59,5 +59,5 @@ silently rots.
   first. A `--3way` merge is out of scope for v1.
 
 ## Open questions
-- Should `--check` be a flag on `--diff` or its own `patties ui status`? (Encoded as
+- Should `--check` be a flag on `--diff` or its own `sordo ui status`? (Encoded as
   a `--diff --check` modifier.)

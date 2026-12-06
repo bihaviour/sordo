@@ -40,7 +40,7 @@ export function List(props: React.ComponentProps<"ul">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Exports are individual semantic components rather than a single `Typography` wrapper, to encourage correct heading hierarchy.
 - A separate `prose` Tailwind class chain is documented for `@tailwindcss/typography`-rendered Markdown content; the primitives above are for non-prose contexts.

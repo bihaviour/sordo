@@ -1,6 +1,6 @@
-# Contributing to Patties
+# Contributing to Sordo
 
-Thanks for your interest in Patties — a Bun-native full-stack meta-framework.
+Thanks for your interest in Sordo — a Bun-native full-stack meta-framework.
 This guide covers local setup, the checks CI enforces, and how changes are
 reviewed and released. By participating you agree to abide by our
 [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -8,20 +8,20 @@ reviewed and released. By participating you agree to abide by our
 ## Prerequisites
 
 - [Bun](https://bun.sh) **1.3+** (the repo pins `1.3.14` in `.bun-version`;
-  `bun build --compile` requires the 1.3.x macro fix). Patties is Bun-native —
+  `bun build --compile` requires the 1.3.x macro fix). Sordo is Bun-native —
   there is no Node fallback. Use `bun` / `bunx`, not `npm` / `npx` / `yarn`.
 
 ## Getting started
 
 This is a Bun workspace monorepo with three packages:
 
-- `packages/patties` — the framework
-- `packages/create-patties` — the official scaffolder
+- `packages/sordo` — the framework
+- `packages/create-sordo` — the official scaffolder
 - `packages/patties-ui` — the copy-in UI component catalog
 
 ```sh
 bun install                 # workspace install (single root lockfile)
-bun --filter patties test   # run one package's tests
+bun --filter sordo test   # run one package's tests
 ```
 
 ## Before you open a PR
@@ -50,7 +50,7 @@ vars in the framework's test fixture, regenerate the agent manifest (CI fails on
 drift):
 
 ```sh
-bun --filter patties generate:agents-md
+bun --filter sordo generate:agents-md
 ```
 
 ## Conventions
@@ -102,7 +102,7 @@ manual dispatch) and verify on the registry:
 
 ```sh
 gh workflow run Release --ref master
-npm view patties dist-tags   # latest should be the new version
+npm view sordo dist-tags   # latest should be the new version
 ```
 
 `changeset publish` is idempotent, so a manual run with nothing new to release
@@ -111,5 +111,5 @@ is a safe no-op.
 ## Reporting bugs & requesting features
 
 Open an issue with a minimal reproduction (a scaffolded app from
-`create-patties` is ideal) and the Bun version (`bun --version`). For security
+`create-sordo` is ideal) and the Bun version (`bun --version`). For security
 issues, **do not** open a public issue — see [SECURITY.md](SECURITY.md).

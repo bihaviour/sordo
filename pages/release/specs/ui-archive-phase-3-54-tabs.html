@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tabs · Patties specs</title>
+<title>Tabs · Sordo specs</title>
 <meta name="description" content="Tabbed panels. Mirrors shadcn Tabs. Built on @radix-ui/react-tabs.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -34,7 +34,7 @@ export function TabsContent(props: Radix.TabsContentProps &amp; { className?: st
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>A URL-driven variant is documented (sync tab to query param via island effect) but not exported by default.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR shows the <code>defaultValue</code> panel.</li><li>Arrow keys move focus between triggers; <code>Enter</code>/<code>Space</code> activate.</li><li>Switching tab updates the visible panel.</li></ul>

@@ -17,8 +17,8 @@ comparable_elsewhere: Node uses `tar` / `adm-zip` / `archiver` libs. Vercel CLI 
 ## Review verdict (2026-05-27)
 
 **Accept** as a policy adoption — not a standalone spec feature.
-Deploy plugins (`@patties/deploy-aws-lambda`,
-`@patties/deploy-app-engine`, etc.) need to package the build
+Deploy plugins (`@sordo/deploy-aws-lambda`,
+`@sordo/deploy-app-engine`, etc.) need to package the build
 output into vendor-specific artifact shapes (Lambda zip, App
 Engine tar.gz, etc.). The Node solution is `tar` + `archiver` +
 `adm-zip` — three deps to cover three formats. Bun ships archive
@@ -26,7 +26,7 @@ read/write in core.
 
 Codified as section 24.1 of the **Bun-builtin policy spec**
 ([[framework/draft/24-bun-builtin-policy]]) rather than its own
-feature spec, because there's no first-party `patties deploy`
+feature spec, because there's no first-party `sordo deploy`
 command yet — `Bun.Archive` becomes the "reach for this when you
 need it" answer for plugin authors.
 
@@ -40,7 +40,7 @@ Scope pins:
   like `aws lambda update-function-code`).
 
 Out of scope for this RFC:
-- **A first-party `patties deploy` command** — separate RFC if it
+- **A first-party `sordo deploy` command** — separate RFC if it
   ever lands.
 - **Archive extraction in user app code** — borderline out-of-scope;
   if a user wants to extract uploads at runtime, they can call

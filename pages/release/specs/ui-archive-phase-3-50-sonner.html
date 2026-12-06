@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sonner · Patties specs</title>
+<title>Sonner · Sordo specs</title>
 <meta name="description" content="Toast notifications via sonner. Mirrors shadcn Sonner. Recommended over 56-toast.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -26,7 +26,7 @@
 <p><code>island: true</code>. Toaster mounts a portal and listens for imperative <code>toast(...)</code> calls. Lives at the root of the page layout.</p>
 <h2>Peer dependencies</h2>
 <ul><li><code>sonner@^1.5</code></li></ul>
-<blockquote><p>Upstream shadcn pairs Sonner with <code>next-themes</code>; Patties does not. Theme is read from the <code>class="dark"</code> attribute on <code>&lt;html&gt;</code> via a tiny DOM observer.</p>
+<blockquote><p>Upstream shadcn pairs Sonner with <code>next-themes</code>; Sordo does not. Theme is read from the <code>class="dark"</code> attribute on <code>&lt;html&gt;</code> via a tiny DOM observer.</p>
 </blockquote>
 <h2>Public API</h2>
 <pre data-lang="ts"><code>export function Toaster(props: React.ComponentProps&lt;typeof Sonner&gt; &amp; { theme?: "light" | "dark" | "system" }): JSX.Element
@@ -34,7 +34,7 @@ export { toast } from "sonner"
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>theme</code> is read from a small DOM observer on <code>&lt;html class="dark"&gt;</code>, not <code>next-themes</code>.</li><li>Mount <code>&lt;Toaster /&gt;</code> in a root island; only one per app.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li><code>toast("hi")</code> from any island renders a toast.</li><li>Theme follows the document's dark mode class.</li><li>Pre-hydration: no toaster DOM is rendered (lazy mount).</li></ul>

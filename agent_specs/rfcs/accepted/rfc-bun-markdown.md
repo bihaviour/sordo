@@ -17,7 +17,7 @@ comparable_elsewhere: `@next/mdx` + remark/rehype/unified plugin pipeline; Astro
 ## Review verdict (2026-05-27)
 
 **Accept.** Content pages (blog, docs, marketing) are a recurring
-template request and patties has no story for them today. The
+template request and sordo has no story for them today. The
 Node-ecosystem solution stack — `@next/mdx`, `remark`, `rehype`,
 `unified`, plus ~12 plugin deps — is heavy enough that frameworks
 ship MDX as an opt-in package. Bun ships CommonMark + GFM in core
@@ -64,19 +64,19 @@ Out of scope for this RFC:
 `Bun.markdown(input)` parses CommonMark + GFM in-process and
 returns HTML or AST. Combined with a filesystem-router extension,
 a `.mdx` JSX-extraction pass, and a layout component contract,
-it gives patties users a content-pages story with zero markdown
+it gives sordo users a content-pages story with zero markdown
 deps.
 
 ## Motivation
 
 Every meta-framework eventually grows a content story. Next has
 `@next/mdx`, Astro has content collections, Remix has MDX recipes,
-SvelteKit has `mdsvex`. Patties has nothing. The barrier is the
+SvelteKit has `mdsvex`. Sordo has nothing. The barrier is the
 weight of the standard solution: remark/rehype/unified is a
 12-package stack that exists because Node has no markdown parser
 in core.
 
-Bun does. The patties value is the same content-pages capability
+Bun does. The sordo value is the same content-pages capability
 without the ecosystem tax.
 
 ## Proposal

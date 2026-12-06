@@ -14,7 +14,7 @@ type ToasterProps = ComponentProps<typeof Sonner> & {
 	theme?: "light" | "dark" | "system";
 };
 
-// Patties reads dark mode from `class="dark"` on <html> — no next-themes.
+// Sordo reads dark mode from `class="dark"` on <html> — no next-themes.
 function useDocumentTheme(): "light" | "dark" {
 	const [theme, setTheme] = useState<"light" | "dark">("light");
 	useEffect(() => {

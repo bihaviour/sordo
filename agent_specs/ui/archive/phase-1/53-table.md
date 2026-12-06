@@ -36,7 +36,7 @@ export function TableCaption(props: React.ComponentProps<"caption">): JSX.Elemen
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Wraps the `<table>` in an `overflow-x-auto` container so wide tables don't break layout.
 - No JS-driven features here — those live in [19-data-table](./19-data-table.md).

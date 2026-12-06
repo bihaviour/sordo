@@ -34,7 +34,7 @@ export const DropdownMenuTrigger: typeof Radix.Trigger
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - `Trigger` defaults to `asChild` semantics so a `<Button>` child receives the correct ARIA.

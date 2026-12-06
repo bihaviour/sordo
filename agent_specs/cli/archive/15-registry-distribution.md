@@ -1,6 +1,6 @@
 ---
 spec: cli/15-registry-distribution
-title: Registry distribution — remote/URL/namespaced installs + patties ui build
+title: Registry distribution — remote/URL/namespaced installs + sordo ui build
 status: completed
 phase: post-launch
 file: cli/commands/add.ts, cli/commands/add/source.ts, cli/commands/add/registry-fetch.ts, cli/commands/ui/build.ts, patties-ui/src/schema.ts
@@ -9,13 +9,13 @@ addresses: patties-ui-parity-matrix §1 (add <url>/<local-path>, build — gap),
 rfc: patties-ui-registries
 ---
 
-# CLI Spec 15 — Registry distribution: remote / URL / namespaced installs + `patties ui build`
+# CLI Spec 15 — Registry distribution: remote / URL / namespaced installs + `sordo ui build`
 
 ## Purpose
 
 shadcn resolves components from a built `registry.json` that can live at an
 arbitrary URL, supports namespaced third-party registries (`@acme/...`), and is
-produced by `shadcn build`. patties resolves only by **name**, from the single
+produced by `shadcn build`. sordo resolves only by **name**, from the single
 local `patties-ui` registry installed in `node_modules`
 (`Bun.resolveSync("patties-ui/registry", cwd)`, `load-catalog.ts:20`). The matrix
 records the cluster: `add <url>`/`add <local-path>` (§1), namespaced and remote
@@ -28,13 +28,13 @@ existing first.
 
 ## Divergence we keep
 
-patties continues to refuse to run `npm/bun install` — it edits `package.json` and
+sordo continues to refuse to run `npm/bun install` — it edits `package.json` and
 tells the user to run `bun install` (`add.ts:73`). Remote installs do **not**
 change that: source is fetched and stamped, deps are recorded, install stays the
 user's explicit step. This Bun-native, CI-safe stance is non-negotiable (matrix §1
 "Divergent-by-design").
 
-## Source kinds for `patties add`
+## Source kinds for `sordo add`
 
 `add`'s positional argument is currently always a catalog name (`resolveNames`,
 `add.ts:78`). This spec classifies each positional into one of:
@@ -79,17 +79,17 @@ registry entry.
 - Fetched component source is treated as untrusted text: it is written verbatim to
   the destination, never `eval`/`import`-ed by the CLI.
 
-## `patties ui build`
+## `sordo ui build`
 
-shadcn's `build` compiles `registry.json` from source. patties' registry is a hand-
+shadcn's `build` compiles `registry.json` from source. sordo' registry is a hand-
 maintained TS module (`registry.ts`) by design (matrix §4 "hand-maintained by
-design for now"). `patties ui build` is the inverse-direction tool for **registry
+design for now"). `sordo ui build` is the inverse-direction tool for **registry
 authors** (e.g. an `@acme` publisher): it reads a `registry.ts` + `templates/` dir
 and emits a static, fetchable `registry.json` + per-component JSON payloads that
 the remote-fetch path above consumes.
 
 ```
-patties ui build --out dist/r            # emit dist/r/registry.json + dist/r/<name>.json
+sordo ui build --out dist/r            # emit dist/r/registry.json + dist/r/<name>.json
 ```
 
 - Validates every entry against `ComponentEntry` and that each `files[].from`
@@ -99,21 +99,21 @@ patties ui build --out dist/r            # emit dist/r/registry.json + dist/r/<n
 - Pure transform; no network, no install.
 
 The first-party `patties-ui` stays hand-maintained TS and is **not** required to be
-built — `patties ui build` exists for third-party publishers, not for the core
+built — `sordo ui build` exists for third-party publishers, not for the core
 catalog.
 
 ## Acceptance criteria
 
-- `patties add button` is unchanged: resolves from the local `patties-ui` catalog.
-- `patties add ./vendor/widgets/card.tsx` stamps that local file into the resolved
+- `sordo add button` is unchanged: resolves from the local `patties-ui` catalog.
+- `sordo add ./vendor/widgets/card.tsx` stamps that local file into the resolved
   components dir.
-- `patties add @acme/fancy-button` with `registries["@acme"]` set fetches/loads from
+- `sordo add @acme/fancy-button` with `registries["@acme"]` set fetches/loads from
   that base, shows source, and stamps on confirmation; deps recorded, no install
   run.
 - A non-HTTPS URL is rejected without `--allow-insecure`.
 - A fetched payload that fails `ComponentEntry` validation writes nothing and exits
   `EXIT.USAGE`.
-- `patties ui build --out dist/r` emits a schema-valid `registry.json` plus one JSON
+- `sordo ui build --out dist/r` emits a schema-valid `registry.json` plus one JSON
   per component with inlined source; fails if a template `from` path is missing.
 - No code path runs `npm/bun install`; the `bun install` reminder is printed after
   any dep change (`add.ts:73`).

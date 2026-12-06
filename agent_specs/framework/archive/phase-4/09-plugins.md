@@ -11,7 +11,7 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Allow third parties to extend Patties without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; they cannot redefine the runtime.
+Allow third parties to extend Sordo without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; they cannot redefine the runtime.
 
 ## Public surface
 
@@ -59,25 +59,25 @@ At plugin registration the framework calls `Bun.semver.satisfies(frameworkVersio
 
 Capability plugins (vendor-agnostic, sit above storage / auth / email APIs). Where Bun ships a built-in, the official plugin uses it by default to avoid peer-dep weight on the edge bundle:
 
-- `@patties/auth` — password hashing via **`Bun.password`** (argon2id by default; bcrypt opt-in). No `bcryptjs` / `argon2` peer dep.
-- `@patties/database` — default driver is **`bun:sqlite`** for local/SQLite, **`Bun.sql`** for Postgres. Drivers for other engines are opt-in subpackages.
-- `@patties/cache` — sessions and cache via **`Bun.RedisClient`**. No `ioredis` peer dep.
-- `@patties/storage` — object storage via **`Bun.S3Client`** (works with AWS S3, Cloudflare R2, MinIO, Backblaze B2 — anything S3-compatible). No `@aws-sdk/client-s3` peer dep.
-- `@patties/analytics`
-- `@patties/email`
-- `@patties/shadcn` — Tailwind + shadcn/ui preset for the React island stack.
+- `@sordo/auth` — password hashing via **`Bun.password`** (argon2id by default; bcrypt opt-in). No `bcryptjs` / `argon2` peer dep.
+- `@sordo/database` — default driver is **`bun:sqlite`** for local/SQLite, **`Bun.sql`** for Postgres. Drivers for other engines are opt-in subpackages.
+- `@sordo/cache` — sessions and cache via **`Bun.RedisClient`**. No `ioredis` peer dep.
+- `@sordo/storage` — object storage via **`Bun.S3Client`** (works with AWS S3, Cloudflare R2, MinIO, Backblaze B2 — anything S3-compatible). No `@aws-sdk/client-s3` peer dep.
+- `@sordo/analytics`
+- `@sordo/email`
+- `@sordo/shadcn` — Tailwind + shadcn/ui preset for the React island stack.
 
 Choosing Bun built-ins isn't dogma — it's bundle size. Each peer-dep avoided is bytes shaved off cold start on the `edge` target.
 
 Deploy plugins (one per edge host — own their own vendor config, the framework core stays neutral):
 
-- `@patties/deploy-cloudflare` — emits `wrangler.toml`, runs `wrangler deploy`.
-- `@patties/deploy-vercel` — emits `vercel.json` for Vercel Edge Functions.
-- `@patties/deploy-deno` — emits config for Deno Deploy.
-- `@patties/deploy-netlify` — emits `netlify.toml` for Netlify Edge.
-- `@patties/deploy-bun` — packages a Bun-target build for a self-hosted VPS.
+- `@sordo/deploy-cloudflare` — emits `wrangler.toml`, runs `wrangler deploy`.
+- `@sordo/deploy-vercel` — emits `vercel.json` for Vercel Edge Functions.
+- `@sordo/deploy-deno` — emits config for Deno Deploy.
+- `@sordo/deploy-netlify` — emits `netlify.toml` for Netlify Edge.
+- `@sordo/deploy-bun` — packages a Bun-target build for a self-hosted VPS.
 
-A deploy plugin's job is to consume the portable Worker module from [12-edge-adapters](../phase-2/12-edge-adapters.md) and produce vendor-specific artifacts + a `patties deploy` action. Anyone can write a new deploy plugin without touching the framework.
+A deploy plugin's job is to consume the portable Worker module from [12-edge-adapters](../phase-2/12-edge-adapters.md) and produce vendor-specific artifacts + a `sordo deploy` action. Anyone can write a new deploy plugin without touching the framework.
 
 Deploy plugins shell out via **`Bun.$`** (Bun Shell) — typed, cross-platform, no `node:child_process`. Example: `await Bun.$\`bunx wrangler deploy ${file}\`.cwd(outDir)`.
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation · Patties</title>
-<meta name="description" content="User documentation for Patties: scaffold an app, write filesystem routes, render React 19 with islands, compose middleware, build and deploy with the CLI.">
+<title>Documentation · Sordo</title>
+<meta name="description" content="User documentation for Sordo: scaffold an app, write filesystem routes, render React 19 with islands, compose middleware, build and deploy with the CLI.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -20,12 +20,12 @@
 <span class="badge badge-status status-review">User guide</span>
 </div>
 <h1>Documentation</h1>
-<p class="lede">Everything you need to build with Patties — scaffold an app, write filesystem routes on <code>Bun.serve</code>, render React 19 with on-demand islands, compose middleware over web-standard <code>Request</code>/<code>Response</code>, and build and deploy with the CLI. New here? Start with the <a href="overview.html">Overview</a>.</p>
+<p class="lede">Everything you need to build with Sordo — scaffold an app, write filesystem routes on <code>Bun.serve</code>, render React 19 with on-demand islands, compose middleware over web-standard <code>Request</code>/<code>Response</code>, and build and deploy with the CLI. New here? Start with the <a href="overview.html">Overview</a>.</p>
 </header>
 
 <section>
 <h2>The mental model</h2>
-<p>A Patties app is mostly a <strong>folder convention plus a small runtime</strong>. You write route modules and islands; the framework discovers them at build time, inlines them into the production bundle, and serves them with <code>Bun.serve</code>. There is no separate bundler, file watcher, or glob library to wire up — Bun ships those, and Patties uses them directly.</p>
+<p>A Sordo app is mostly a <strong>folder convention plus a small runtime</strong>. You write route modules and islands; the framework discovers them at build time, inlines them into the production bundle, and serves them with <code>Bun.serve</code>. There is no separate bundler, file watcher, or glob library to wire up — Bun ships those, and Sordo uses them directly.</p>
 <div class="table-wrap">
 <table>
 <thead><tr><th>You write…</th><th>In…</th><th>Bun primitive behind it</th></tr></thead>
@@ -33,13 +33,13 @@
 <tr><td>Route modules</td><td><code>app/routes/</code></td><td><code>Bun.Glob</code> discovery → <code>Bun.serve</code> routes</td></tr>
 <tr><td>Interactive islands</td><td><code>app/islands/</code></td><td><code>Bun.build</code> client entries</td></tr>
 <tr><td>Middleware</td><td><code>app/middleware.ts</code></td><td><code>compose()</code> over <code>Request</code></td></tr>
-<tr><td>Config</td><td><code>patties.config.ts</code></td><td>typed config + adapters</td></tr>
+<tr><td>Config</td><td><code>sordo.config.ts</code></td><td>typed config + adapters</td></tr>
 </tbody>
 </table>
 </div>
 <div class="callout tip">
 <p class="callout-title">The one thing to remember</p>
-<p>Expensive thinking happens at <strong>build time</strong>. Route and island discovery runs once during <code>patties build</code> and is inlined into the bundle — the production server never re-scans the filesystem. Dev mode is the exception: it may re-scan on change to drive HMR.</p>
+<p>Expensive thinking happens at <strong>build time</strong>. Route and island discovery runs once during <code>sordo build</code> and is inlined into the bundle — the production server never re-scans the filesystem. Dev mode is the exception: it may re-scan on change to drive HMR.</p>
 </div>
 </section>
 
@@ -48,7 +48,7 @@
 <div class="doc-card-grid">
 <a class="doc-card" href="overview.html">
 <div class="ic">⚡</div><h3>Overview</h3>
-<p>What Patties is, the problems it solves, and the core mental model. Read this first.</p>
+<p>What Sordo is, the problems it solves, and the core mental model. Read this first.</p>
 </a>
 <a class="doc-card" href="app-structure.html">
 <div class="ic">🗂️</div><h3>App structure</h3>
@@ -56,7 +56,7 @@
 </a>
 <a class="doc-card" href="scaffolding.html">
 <div class="ic">🚀</div><h3>Project scaffolding</h3>
-<p><code>create-patties</code>: the prompt flow, project types, Patties UI, monorepo, and deploy targets.</p>
+<p><code>create-sordo</code>: the prompt flow, project types, Patties UI, monorepo, and deploy targets.</p>
 </a>
 <a class="doc-card" href="framework-overview.html">
 <div class="ic">📦</div><h3>Framework</h3>
@@ -84,7 +84,7 @@
 </a>
 <a class="doc-card" href="cli-overview.html">
 <div class="ic">⌨️</div><h3>CLI</h3>
-<p>The <code>patties</code> command: <code>dev</code>, <code>build</code>, <code>deploy</code>, and <code>secret</code> management.</p>
+<p>The <code>sordo</code> command: <code>dev</code>, <code>build</code>, <code>deploy</code>, and <code>secret</code> management.</p>
 </a>
 </div>
 </section>
@@ -96,7 +96,7 @@
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

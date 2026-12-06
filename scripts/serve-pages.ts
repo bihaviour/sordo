@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { join, normalize } from "node:path";
 /**
- * Static server for the Patties website + documentation under `pages/`.
+ * Static server for the Sordo website + documentation under `pages/`.
  *
  * Bun-native: a plain `Bun.serve` that maps request paths to files on disk —
  * no build step, no framework, no dependencies. Powers `bun start` (serve) and
@@ -80,6 +80,4 @@ const server = Bun.serve({
 	},
 });
 
-console.log(
-	`patties site → http://localhost:${server.port}  (serving ${ROOT})`,
-);
+console.log(`sordo site → http://localhost:${server.port}  (serving ${ROOT})`);

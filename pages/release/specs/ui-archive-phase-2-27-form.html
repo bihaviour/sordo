@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Form · Patties specs</title>
+<title>Form · Sordo specs</title>
 <meta name="description" content="react-hook-form + Zod adapter for the 26-field primitives. Mirrors shadcn Form (the older RHF-flavored recipe; still ships for parity).">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -39,10 +39,10 @@ export function useFormField(): { id: string; name: string; formItemId: string; 
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
-<ul><li>The schema crosses no boundary (it's defined in the island module). Server validation should happen in a Patties route handler that re-uses the same Zod schema imported from a shared file.</li><li>Patties recommends Field+native-form for simple cases; use Form only when client validation is required.</li></ul>
+<h2>Sordo adjustments</h2>
+<ul><li>The schema crosses no boundary (it's defined in the island module). Server validation should happen in a Sordo route handler that re-uses the same Zod schema imported from a shared file.</li><li>Sordo recommends Field+native-form for simple cases; use Form only when client validation is required.</li></ul>
 <h2>Acceptance criteria</h2>
-<ul><li>A controlled RHF form hydrates with the correct initial values.</li><li>Field/error wiring matches <code>aria-describedby</code> and <code>aria-invalid</code>.</li><li>Submit handler can call <code>event.preventDefault()</code> and a Patties route via <code>fetch</code>.</li></ul>
+<ul><li>A controlled RHF form hydrates with the correct initial values.</li><li>Field/error wiring matches <code>aria-describedby</code> and <code>aria-invalid</code>.</li><li>Submit handler can call <code>event.preventDefault()</code> and a Sordo route via <code>fetch</code>.</li></ul>
 
 <nav class="doc-footer" id="page-nav"></nav>
 </article>

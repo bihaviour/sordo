@@ -27,10 +27,10 @@ Edge-adapter parity (12): outside Bun, fall back to a WebCrypto HMAC implementat
 # RFC — Bun.CSRF integration
 
 ## Summary
-Bun ships `Bun.CSRF.generate(secret, opts?)` and `Bun.CSRF.verify(token, secret, opts?)` — HMAC-signed CSRF tokens with optional expiration and `sameSite` semantics. Patties middleware (07) should expose a one-liner CSRF helper that wraps this API rather than telling users to bring `csurf` or roll their own HMAC.
+Bun ships `Bun.CSRF.generate(secret, opts?)` and `Bun.CSRF.verify(token, secret, opts?)` — HMAC-signed CSRF tokens with optional expiration and `sameSite` semantics. Sordo middleware (07) should expose a one-liner CSRF helper that wraps this API rather than telling users to bring `csurf` or roll their own HMAC.
 
 ## Motivation
-07-middleware leaves CSRF as an unanswered "where does this live" question. Any framework that ships forms (and Patties does, via 02b filesystem routes and 06 islands) needs an answer. `Bun.CSRF` is zero-dep, constant-time, and pairs naturally with `Bun.CookieMap` (see `rfc-bun-cookies.md`) and `Bun.secrets` for the signing secret.
+07-middleware leaves CSRF as an unanswered "where does this live" question. Any framework that ships forms (and Sordo does, via 02b filesystem routes and 06 islands) needs an answer. `Bun.CSRF` is zero-dep, constant-time, and pairs naturally with `Bun.CookieMap` (see `rfc-bun-cookies.md`) and `Bun.secrets` for the signing secret.
 
 ## Proposal
 - 07-middleware: add `ctx.csrf.token()` (generates + sets the cookie if absent) and `ctx.csrf.verify(submitted)` (returns boolean). Users render the hidden input in their forms in Phase 1.
@@ -50,6 +50,6 @@ export const POST = async (ctx) => {
 - Adds an implicit cookie on first GET — surprise factor; documented in 07.
 
 ## Open questions
-- Secret source: `Bun.env.PATTIES_CSRF_SECRET` required, or auto-generated per process in dev?
+- Secret source: `Bun.env.SORDO_CSRF_SECRET` required, or auto-generated per process in dev?
 - Token rotation policy.
 - Edge adapter parity — `Bun.CSRF` ships in Bun runtime only; vendor adapters need a shim or fall back to WebCrypto HMAC.

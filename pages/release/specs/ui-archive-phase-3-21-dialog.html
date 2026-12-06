@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dialog · Patties specs</title>
+<title>Dialog · Sordo specs</title>
 <meta name="description" content="Modal dialog. Mirrors shadcn Dialog. Built on @radix-ui/react-dialog.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -40,7 +40,7 @@ export function DialogDescription(props: Radix.DialogDescriptionProps &amp; { cl
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>The whole <code>Dialog</code> tree is one island root. Triggers outside the island cannot open the dialog.</li><li><code>DialogContent</code> always renders <code>DialogTitle</code> (visually hidden if not provided) to satisfy ARIA — Radix logs a warning otherwise.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR contains only the trigger; content is absent.</li><li><code>Esc</code>, overlay-click, and X-button all close the dialog (unlike AlertDialog).</li><li>Focus is trapped inside the content and restored to the trigger on close.</li><li>Background scroll is locked while open.</li></ul>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Epic 1 — Module convention &amp; the public-API boundary check · Patties</title>
+<title>Epic 1 — Module convention &amp; the public-API boundary check · Sordo</title>
 <meta name="description" content="Define what a module is — a folder under app/ with a public index.ts and a routes.ts — and build the static check that a module may only import another module's index.ts.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -63,7 +63,7 @@ for (const imp of file.imports) {
 
 <section>
 <h2>Verify</h2>
-<pre data-lang="bash"><code>bun --filter patties test boundary   # allow public-index import; reject deep import; aliases resolve</code></pre>
+<pre data-lang="bash"><code>bun --filter sordo test boundary   # allow public-index import; reject deep import; aliases resolve</code></pre>
 </section>
 
 <section>
@@ -76,7 +76,7 @@ for (const imp of file.imports) {
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

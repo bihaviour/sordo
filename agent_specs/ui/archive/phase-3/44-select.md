@@ -41,7 +41,7 @@ export function SelectSeparator(props: Radix.SelectSeparatorProps & { className?
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - A hidden `<select name="...">` is rendered by Radix when `name` is set, so the value posts in native form submissions.

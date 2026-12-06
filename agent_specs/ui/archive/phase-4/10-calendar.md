@@ -36,7 +36,7 @@ export function Calendar(props: CalendarProps): JSX.Element
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Default `weekStartsOn` reads from the `Direction` provider (see [22-direction](./22-direction.md)) and locale defaults.
 - `Date` is forbidden as an island prop. Pass `defaultMonth` as an ISO string and the component parses it in-island.

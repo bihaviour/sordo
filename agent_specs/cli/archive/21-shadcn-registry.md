@@ -1,11 +1,11 @@
 ---
 spec: cli/21-shadcn-registry
-title: Upstream shadcn/ui through `patties add @shadcn/<name>`
+title: Upstream shadcn/ui through `sordo add @shadcn/<name>`
 status: completed
 phase: post-launch
-file: cli/commands/add/shadcn.ts, cli/commands/add/source.ts, cli/commands/add/ui-paths.ts, cli/commands/ui/shadcn.ts, patties-ui/src/schema.ts, create-patties/src/ui.ts
+file: cli/commands/add/shadcn.ts, cli/commands/add/source.ts, cli/commands/add/ui-paths.ts, cli/commands/ui/shadcn.ts, patties-ui/src/schema.ts, create-sordo/src/ui.ts
 last_reviewed: 2026-10-18
-rfc: patties-shadcn-whole-tree-hydration
+rfc: sordo-shadcn-whole-tree-hydration
 depends_on: [cli/15-registry-distribution, framework/28-whole-tree-hydration]
 ---
 
@@ -13,7 +13,7 @@ depends_on: [cli/15-registry-distribution, framework/28-whole-tree-hydration]
 
 ## Purpose
 
-Stamp the canonical shadcn/ui registry into a patties app with the same bytes
+Stamp the canonical shadcn/ui registry into a sordo app with the same bytes
 `npx shadcn add` would write, through the existing `add` pipeline (one stamper,
 same guarantees). Interactivity comes from the page (`export const hydrate =
 true`, [framework/28](../../framework/archive/28-whole-tree-hydration.md)), so
@@ -22,11 +22,11 @@ the adapter never injects island wrappers.
 ## Surface
 
 ```sh
-patties ui init --shadcn          # @/* → ./app/* tsconfig alias + app/lib/utils.ts
-patties add @shadcn/dialog        # built-in namespace (new-york-v4 style)
-patties add https://…/item.json   # any shadcn registry item URL
-patties add ./vendor/item.json    # or a local one
-bunx create-patties my-app --ui shadcn
+sordo ui init --shadcn          # @/* → ./app/* tsconfig alias + app/lib/utils.ts
+sordo add @shadcn/dialog        # built-in namespace (new-york-v4 style)
+sordo add https://…/item.json   # any shadcn registry item URL
+sordo add ./vendor/item.json    # or a local one
+bunx create-sordo my-app --ui shadcn
 ```
 
 `@shadcn` defaults to `https://ui.shadcn.com/r/styles/new-york-v4`;
@@ -34,7 +34,7 @@ bunx create-patties my-app --ui shadcn
 
 ## Mapping (`add/shadcn.ts`)
 
-| shadcn item | patties |
+| shadcn item | sordo |
 |---|---|
 | `files[].content` | written verbatim; only `@/registry/<style>/{ui,lib,hooks,components}/…` → `@/{components/ui,lib,hooks,components}/…` |
 | `registry:ui` | `componentsDir/<file>` |
@@ -59,15 +59,15 @@ HTTPS only unless `--allow-insecure`; external source previewed and confirmed
 
 ## Scaffolder
 
-`create-patties --ui shadcn` vendors upstream `button` + `dialog` (drift-tested
+`create-sordo --ui shadcn` vendors upstream `button` + `dialog` (drift-tested
 against the adapter's output), writes `app/lib/utils.ts`, the `@/*` alias, and a
-hydrated demo route; it drops the island demo. Scaffolded `patties` /
+hydrated demo route; it drops the island demo. Scaffolded `sordo` /
 `patties-ui` ranges are pinned to `^<version>` baked into
-`create-patties/src/versions.ts` by `scripts/sync-versions.ts`, which the root
+`create-sordo/src/versions.ts` by `scripts/sync-versions.ts`, which the root
 `version` script runs after `changeset version`.
 
 ## Tests
 
 `tests/cli/add-shadcn.test.ts`, `tests/integration/shadcn-dialog.test.tsx`
 (stamped upstream Dialog opens/closes on a hydrated page),
-`create-patties/tests/scaffold.test.ts`.
+`create-sordo/tests/scaffold.test.ts`.

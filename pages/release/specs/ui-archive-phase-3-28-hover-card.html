@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hover Card · Patties specs</title>
+<title>Hover Card · Sordo specs</title>
 <meta name="description" content="Lazy popover on hover/focus — for previews. Mirrors shadcn HoverCard. Built on @radix-ui/react-hover-card.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -33,7 +33,7 @@ export function HoverCardContent(props: Radix.HoverCardContentProps &amp; { clas
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li><code>openDelay</code> defaults to <code>200ms</code> and is configurable per-component, not globally.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Hovering or focusing the trigger reveals content after <code>openDelay</code>.</li><li>Touch devices fall back to no-op (Radix default) — no flashing on tap.</li><li>SSR renders only the trigger.</li></ul>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Collapsible · Patties specs</title>
+<title>Collapsible · Sordo specs</title>
 <meta name="description" content="Single show/hide region — lower-level than Accordion. Mirrors shadcn Collapsible. Built on @radix-ui/react-collapsible.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -33,7 +33,7 @@ export function CollapsibleContent(props: Radix.CollapsibleContentProps &amp; { 
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>SSR honors <code>defaultOpen</code> so the initial markup matches the post-hydration state — no hydration mismatch.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li><code>defaultOpen</code> renders the content visible on the server.</li><li>Trigger toggles <code>data-state="open"|"closed"</code> and the height transition runs after hydration.</li><li><code>prefers-reduced-motion</code> disables the transition.</li></ul>

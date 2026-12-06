@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kbd · Patties specs</title>
+<title>Kbd · Sordo specs</title>
 <meta name="description" content="Inline keyboard-shortcut badge — e.g. ⌘ K. Mirrors shadcn Kbd.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -32,7 +32,7 @@ export function KbdGroup(props: React.ComponentProps&lt;"span"&gt;): JSX.Element
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Renders as a <code>&lt;kbd&gt;</code> element (not a <code>&lt;span&gt;</code>) for screen-reader semantics.</li><li><code>KbdGroup</code> is a thin <code>&lt;span&gt;</code> with <code>inline-flex</code> to space multiple <code>&lt;kbd&gt;</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Renders <code>&lt;kbd&gt;</code> with platform-specific keys (mod = ⌘ on macOS, Ctrl elsewhere). Detection runs in a small companion island only when needed; the default SSR is the literal label passed in.</li><li>Bundle audit: zero JS by default.</li></ul>

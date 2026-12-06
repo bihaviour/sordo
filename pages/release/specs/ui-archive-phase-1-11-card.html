@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card · Patties specs</title>
+<title>Card · Sordo specs</title>
 <meta name="description" content="Container with header, content, footer slots. Mirrors shadcn Card.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -37,7 +37,7 @@ export function CardFooter(props: React.ComponentProps&lt;"div"&gt;): JSX.Elemen
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>CardTitle</code> defaults to a <code>&lt;div&gt;</code> with <code>role="heading"</code> only if no semantic heading is provided as <code>asChild</code>. The recommended path is <code>&lt;CardTitle asChild&gt;&lt;h2&gt;…&lt;/h2&gt;&lt;/CardTitle&gt;</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>All seven slots snapshot correctly.</li><li>Bundle audit: zero JS.</li></ul>

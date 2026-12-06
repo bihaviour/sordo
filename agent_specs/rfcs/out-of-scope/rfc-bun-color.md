@@ -28,14 +28,14 @@ Original deferral verdict preserved below.
 
 ## Review verdict (2026-05-27)
 
-**Reject for v1; keep as future-work RFC.** Patties is a
+**Reject for v1; keep as future-work RFC.** Sordo is a
 meta-framework, not a design system. Styling is delegated to the
 user — Tailwind, CSS Modules, Vanilla Extract, whatever they
 choose. There is no framework slot for color utilities and the
 current project stance is "framework, not design system."
 
 Revisit when:
-- A first-party `patties/style` or design-token system enters the
+- A first-party `sordo/style` or design-token system enters the
   roadmap (currently not planned), OR
 - A built-in component (e.g. `<Image>` with placeholder gradient
   generation) needs color parsing internally.
@@ -57,12 +57,12 @@ OKLCH) without a userland lib.
 
 ## Motivation
 
-Useful in design-token / styling-helper contexts. Patties has
+Useful in design-token / styling-helper contexts. Sordo has
 none of those today.
 
 ## Trade-offs
 
-- **Adopting would commit to a styling opinion.** Patties'
+- **Adopting would commit to a styling opinion.** Sordo'
   current stance is "framework, not design system."
 
 ## Open questions

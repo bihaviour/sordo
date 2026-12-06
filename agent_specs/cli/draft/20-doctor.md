@@ -1,6 +1,6 @@
 ---
 spec: cli/20-doctor
-title: patties doctor — project hygiene checks
+title: sordo doctor — project hygiene checks
 status: draft
 phase: 0.1.x
 file: src/cli/doctor.ts
@@ -8,20 +8,20 @@ last_reviewed: 2026-05-31
 rfc: rfc-bun-package-hygiene
 ---
 
-# CLI Spec 20 — `patties doctor`
+# CLI Spec 20 — `sordo doctor`
 
 ## Purpose
 
-Give a patties project a single "is this project healthy?" command. The scaffold
+Give a sordo project a single "is this project healthy?" command. The scaffold
 story ends at init ([[cli/10-scaffold-probes]]); nothing covers keeping a project
 healthy **over its lifetime** — outdated deps, security advisories, lockfile
 drift, an invalid config. Before publishing 0.1.x, a published framework should
 ship that story rather than leave users to remember a grab-bag of `bun`
 sub-commands.
 
-`patties doctor` aggregates a set of read-only checks into one report. It does
+`sordo doctor` aggregates a set of read-only checks into one report. It does
 not reinvent Bun's hygiene commands — it **runs and contextualizes** them
-(`bun audit`, `bun outdated`), adds patties-specific checks (config validity,
+(`bun audit`, `bun outdated`), adds sordo-specific checks (config validity,
 single-React in monorepos), and prints one aligned, actionable report with a
 concrete remedy per finding. Encodes [[rfc-bun-package-hygiene]] and lands the
 "doctor cluster" together: it reuses the `Bun.which` probe helper from
@@ -43,7 +43,7 @@ Composed from Bun builtins — no `which` / `string-width` / advisory-client dep
 ### Command
 
 ```
-patties doctor [--json] [--audit-level <low|moderate|high|critical>]
+sordo doctor [--json] [--audit-level <low|moderate|high|critical>]
                [--offline] [--no-audit] [--no-outdated] [--strict]
 ```
 
@@ -64,7 +64,7 @@ the CLI dispatch table ([[cli/01-entry]]); all logic lives here.
 
 - `0` — all checks passed (warnings allowed unless `--strict`).
 - `1` — one or more checks failed (a failure-level finding).
-- `2` — `doctor` could not run (not a patties project; `bun` missing).
+- `2` — `doctor` could not run (not a sordo project; `bun` missing).
 
 ## Checks
 
@@ -76,14 +76,14 @@ Grouped; each group can be skipped by its flag. Every finding carries a status
 Extends the scaffold's two probes ([[cli/10-scaffold-probes]]: `bun` fail, `git`
 warn) to a lifecycle set, reusing the same `Bun.which` helper:
 
-1. **`bun`** present and ≥ the patties-declared minimum version — **fail** if
+1. **`bun`** present and ≥ the sordo-declared minimum version — **fail** if
    missing/old (doctor exits `2` if `bun` itself is absent).
 2. **`git`** present — **warn** if missing (versioning is optional but expected).
 3. **Conditional probes** (**warn** only), gated on project config so they never
    nag projects that don't use them:
    - `docker` — only if a container deploy target is configured.
    - `claude` — only for `--agent claude` projects (the skill workflow,
-     [[cli/19-patties-agent-skill]]).
+     [[cli/19-sordo-agent-skill]]).
 
 ### B. Dependencies
 
@@ -101,7 +101,7 @@ warn) to a lifecycle set, reusing the same `Bun.which` helper:
 
 ### C. Project config
 
-7. **`patties.config.ts` validity** — load it through the config loader and
+7. **`sordo.config.ts` validity** — load it through the config loader and
    validate against the config Zod schema ([[framework/08-config]]). A load error
    or schema violation is a **fail**, reported with the Zod issue path.
 8. **Biome config validity** — if a `biome.json` exists, parse it and confirm it
@@ -129,7 +129,7 @@ A width-aware, aligned report built with the spec-24 §24.2 utilities
 terminal width, `Bun.stripANSI` when piped / `--json`). Shape:
 
 ```
-patties doctor
+sordo doctor
 
   Toolchain
     ✓ bun 1.3.6              (≥ 1.3.0 required)
@@ -141,7 +141,7 @@ patties doctor
         → bun outdated   to review
     ✓ lockfile in sync
   Config
-    ✓ patties.config.ts valid
+    ✓ sordo.config.ts valid
     ✓ biome.json valid
 
   1 failed, 1 warning, 5 passed
@@ -162,7 +162,7 @@ patties doctor
 
 - **Phase 1 (0.1.x):** all checks above, read-only. `--json`, exit gating, the
   formatted report. No mutation of the user's project.
-- **Phase 2:** `patties doctor --fix` — **conservative and explicit**, one
+- **Phase 2:** `sordo doctor --fix` — **conservative and explicit**, one
   confirmation per fix (`bun install` to sync the lockfile, `bun update <pkg>`
   for an advisory). Inherits the bun-which rule: never act on the user's behalf
   without consent. Also `bun patch` workflow checks (`patches/` integrity) and
@@ -199,7 +199,7 @@ patties doctor
 
 ## Acceptance criteria
 
-- `patties doctor` on a healthy project prints an all-✓ report and exits 0.
+- `sordo doctor` on a healthy project prints an all-✓ report and exits 0.
 - A high-severity advisory, a lockfile drift, an invalid config, or a duplicate
   React in a monorepo each produces a clear failure with an actionable remedy and
   a non-zero exit.

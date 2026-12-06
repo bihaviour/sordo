@@ -18,7 +18,7 @@ comparable_elsewhere: Next config is JS-only (`next.config.js` / `.mjs` / `.ts`)
 Confirmed deferred, with the pickup trigger **retargeted to the plugin system**:
 revisit alt-config-formats when the plugin/deploy-adapter surface
 ([[framework/phase-4/09-plugins]]) lands and a plugin wants to read its own
-vendor config (`wrangler.toml`, `fly.toml`) through the patties config loader.
+vendor config (`wrangler.toml`, `fly.toml`) through the sordo config loader.
 Until a plugin pulls on it, TS-first stays the sole canonical format. The
 TS-first-as-docs-default constraint below still holds; alt-formats remain opt-in
 additive when they arrive.
@@ -40,7 +40,7 @@ on any revisit.
 Revisit when:
 - A user requests YAML/TOML config with a concrete use case (most
   likely scenario: a deploy adapter wants `wrangler.toml` /
-  `fly.toml` alongside `patties.config.ts` and the loader is what
+  `fly.toml` alongside `sordo.config.ts` and the loader is what
   stops it), OR
 - A deploy plugin proposes overlapping with the config loader for
   vendor-config-format ergonomics.
@@ -62,13 +62,13 @@ No spec changes. File preserved as `status: deferred`.
 
 Bun ships native parsers for YAML, TOML, JSON5, and JSONL.
 Extending `08-config` to accept
-`patties.config.{yaml,toml,json5}` would be a one-branch addition
+`sordo.config.{yaml,toml,json5}` would be a one-branch addition
 to the config loader.
 
 ## Motivation
 
 Some deploy targets naturally express config in TOML/YAML
-(`wrangler.toml`, `fly.toml`, GitHub Actions). Patties is
+(`wrangler.toml`, `fly.toml`, GitHub Actions). Sordo is
 opinionated TS-first; this RFC would widen the contract. It
 remains hypothetical without a deploy adapter or user pulling on
 it.
@@ -76,26 +76,26 @@ it.
 ## Proposal (sketch — not yet refined)
 
 - Extend `08-config`'s loader to accept
-  `patties.config.{yaml,toml,json5}` in addition to TS/JSON.
+  `sordo.config.{yaml,toml,json5}` in addition to TS/JSON.
 - Drop JSONL entirely (wrong format shape for config).
 - Possibly drop JSON5 (too close to JSON to justify).
-- Error when multiple `patties.config.*` files exist in the same
+- Error when multiple `sordo.config.*` files exist in the same
   project (no precedence — be explicit).
 
 ## Trade-offs
 
 - **Pro:** drops up to three potential deps (`js-yaml`,
-  `@iarna/toml`, `json5`) when patties grows config-format needs.
+  `@iarna/toml`, `json5`) when sordo grows config-format needs.
 - **Con:** erodes the "TS-first config gives users editor
   IntelliSense" virtue. New users discovering the framework via
   docs would hit "wait, which format is canonical?"
-- **Con:** precedence bikeshed when multiple `patties.config.*`
+- **Con:** precedence bikeshed when multiple `sordo.config.*`
   exist — error is the right answer but adds an error case.
 
 ## Open questions
 
 - Which formats actually ship — drop JSONL (always), possibly drop
   JSON5?
-- Source precedence when multiple `patties.config.*` files exist
+- Source precedence when multiple `sordo.config.*` files exist
   (probably error, but worth pinning).
 - Does adopting this break the TS-first IntelliSense virtue?

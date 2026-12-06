@@ -3,4 +3,4 @@ node_modules
 bun.lockb
 package-lock.json
 *.log
-patties-gen/
+sordo-gen/

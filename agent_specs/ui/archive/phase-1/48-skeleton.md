@@ -28,7 +28,7 @@ export function Skeleton(props: React.ComponentProps<"div">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The shimmer uses `@keyframes` defined in `tokens.css` so no JS animation library is needed.
 - `prefers-reduced-motion` disables the animation.

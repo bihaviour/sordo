@@ -31,7 +31,7 @@ export function HoverCardContent(props: Radix.HoverCardContentProps & { classNam
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - `openDelay` defaults to `200ms` and is configurable per-component, not globally.

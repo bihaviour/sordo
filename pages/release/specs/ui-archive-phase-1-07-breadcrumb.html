@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breadcrumb · Patties specs</title>
+<title>Breadcrumb · Sordo specs</title>
 <meta name="description" content="Hierarchical navigation trail. Mirrors shadcn Breadcrumb.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -37,8 +37,8 @@ export function BreadcrumbEllipsis(props: React.ComponentProps&lt;"span"&gt;): J
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
-<ul><li>The default root is <code>&lt;nav aria-label="breadcrumb"&gt;</code> — never an <code>&lt;ol&gt;</code>-only tree, for screen-reader clarity.</li><li><code>BreadcrumbLink</code> uses native <code>&lt;a&gt;</code>; integration with Patties router-link components is left to userland.</li></ul>
+<h2>Sordo adjustments</h2>
+<ul><li>The default root is <code>&lt;nav aria-label="breadcrumb"&gt;</code> — never an <code>&lt;ol&gt;</code>-only tree, for screen-reader clarity.</li><li><code>BreadcrumbLink</code> uses native <code>&lt;a&gt;</code>; integration with Sordo router-link components is left to userland.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Renders <code>&lt;nav aria-label="breadcrumb"&gt;&lt;ol&gt;…&lt;/ol&gt;&lt;/nav&gt;</code> shape.</li><li>Current page renders as <code>&lt;span aria-current="page"&gt;</code>, not a link.</li><li>Bundle audit: zero JS.</li></ul>
 

@@ -1,6 +1,6 @@
 ---
 spec: cli/14-add-path
-title: patties add --path
+title: sordo add --path
 status: completed
 phase: post-launch
 file: cli/commands/add.ts, cli/commands/add/ui-paths.ts
@@ -10,11 +10,11 @@ rfc: patties-ui-add-path
 depends_on: [framework/25-ui-config-block]
 ---
 
-# CLI Spec 14 — `patties add --path <dir>`
+# CLI Spec 14 — `sordo add --path <dir>`
 
 ## Purpose
 
-The destination for `patties add` is hard-coded to `app/components/ui/`. shadcn's
+The destination for `sordo add` is hard-coded to `app/components/ui/`. shadcn's
 `--path` lets users redirect where component source is written; the matrix calls
 this "the only hard-coded convention shadcn users will miss immediately"
 (matrix §2 `--path` — **gap**; "Gaps worth an RFC" #3). This spec adds a per-
@@ -24,8 +24,8 @@ introduced in [[framework/25-ui-config-block]].
 ## Usage
 
 ```
-patties add --path src/ui button        # stamp button.tsx into src/ui/
-patties add --path packages/web/ui --all
+sordo add --path src/ui button        # stamp button.tsx into src/ui/
+sordo add --path packages/web/ui --all
 ```
 
 `--path` overrides the destination for **this invocation only**. For a durable
@@ -51,13 +51,13 @@ project-wide change, set `config.ui.componentsDir` instead
 
 ## Acceptance criteria
 
-- `patties add --path src/ui button` stamps `src/ui/button.tsx` and
+- `sordo add --path src/ui button` stamps `src/ui/button.tsx` and
   `src/ui/_internal/cn.ts`; nothing lands in `app/components/ui/`.
 - `--path` with no following value exits `EXIT.USAGE`.
 - An absolute `--path /etc` or a `--path ../../outside` exits `EXIT.USAGE`; no files
   written.
 - `--path` overrides `config.ui.componentsDir` for that invocation only; a later
-  `patties add` with no flag uses the config/convention value again.
-- `patties add --path src/ui --dry-run button` shows `src/ui/button.tsx` in the
+  `sordo add` with no flag uses the config/convention value again.
+- `sordo add --path src/ui --dry-run button` shows `src/ui/button.tsx` in the
   plan.
 - `tokens.css` destination is unchanged by `--path`.

@@ -3,7 +3,7 @@ spec: cli/01-entry
 title: Entry & Dispatch
 status: completed
 phase: 0
-file: bin/patties.ts
+file: bin/sordo.ts
 last_reviewed: 2026-05-23
 ---
 
@@ -50,7 +50,7 @@ Resolve `--cwd` to an absolute path early. All later file lookups (config, app d
 
 ## Acceptance criteria
 
-- `patties` with no args prints usage and exits 0.
-- `patties --version` prints the version on stdout.
-- `patties frobnicate` exits 2 with "unknown command: frobnicate" plus usage.
-- `patties dev --cwd /tmp/app` operates on `/tmp/app`, ignoring `process.cwd()`.
+- `sordo` with no args prints usage and exits 0.
+- `sordo --version` prints the version on stdout.
+- `sordo frobnicate` exits 2 with "unknown command: frobnicate" plus usage.
+- `sordo dev --cwd /tmp/app` operates on `/tmp/app`, ignoring `process.cwd()`.

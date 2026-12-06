@@ -16,8 +16,8 @@ affects_specs: [01-server, 10-agents-and-tools, 13-conventions, 09-plugins]
 **Accept.** `app/jobs/` is the natural parallel to `app/agents/` and `app/tools/` — closes the gap where spec 10 mentions cron callers without defining them.
 
 Scope adjustments:
-- **Singleton across replicas**: deferred to Phase 3. Phase 2 ships without it — multi-instance deploys fire each job N times. Documented loudly. The `singleton: true + Redis` mechanism becomes a follow-up RFC once `@patties/cache` (using `Bun.RedisClient`) lands.
-- **Edge-target cron**: moved out of spec 12 and into **deploy plugins**. `@patties/deploy-cloudflare` translates `app/jobs/*` into `wrangler.toml [triggers]`; `@patties/deploy-vercel` emits `vercel.json crons`; etc. The framework core stays neutral — it just exposes the job inventory to plugins via a build hook.
+- **Singleton across replicas**: deferred to Phase 3. Phase 2 ships without it — multi-instance deploys fire each job N times. Documented loudly. The `singleton: true + Redis` mechanism becomes a follow-up RFC once `@sordo/cache` (using `Bun.RedisClient`) lands.
+- **Edge-target cron**: moved out of spec 12 and into **deploy plugins**. `@sordo/deploy-cloudflare` translates `app/jobs/*` into `wrangler.toml [triggers]`; `@sordo/deploy-vercel` emits `vercel.json crons`; etc. The framework core stays neutral — it just exposes the job inventory to plugins via a build hook.
 - **Tests**: cron handler unit tests invoke the exported default function directly with a mocked `AiContext` (no need to fake the clock; that's the scheduler's job, not the handler's).
 
 ---
@@ -25,10 +25,10 @@ Scope adjustments:
 # RFC — Bun.cron integration
 
 ## Summary
-Bun ships `Bun.cron(expr, handler)` returning a `Bun.CronController` with `.stop()` and `.list()`. Patties should adopt a `app/jobs/**/*.ts` convention where each file exports a default handler and a `schedule` string; the server wires them through `Bun.cron` on boot.
+Bun ships `Bun.cron(expr, handler)` returning a `Bun.CronController` with `.stop()` and `.list()`. Sordo should adopt a `app/jobs/**/*.ts` convention where each file exports a default handler and a `schedule` string; the server wires them through `Bun.cron` on boot.
 
 ## Motivation
-10-agents-and-tools mentions "cron jobs" as a call site for `createAiContext` but no spec actually defines how cron is declared, wired, or tested. Users currently have no answer for "where does a recurring task live in a Patties app?" Bun's native cron removes the need for `node-cron`, `croner`, or external schedulers, and integrates with the same process lifecycle as `Bun.serve`.
+10-agents-and-tools mentions "cron jobs" as a call site for `createAiContext` but no spec actually defines how cron is declared, wired, or tested. Users currently have no answer for "where does a recurring task live in a Sordo app?" Bun's native cron removes the need for `node-cron`, `croner`, or external schedulers, and integrates with the same process lifecycle as `Bun.serve`.
 
 ## Proposal
 - 13-conventions: introduce `app/jobs/` convention with file shape:

@@ -1,39 +1,39 @@
-# Patties
+# Sordo
 
-> Patties is a Bun-native full-stack meta-framework. HTTP is Bun.serve, bundling
+> Sordo is a Bun-native full-stack meta-framework. HTTP is Bun.serve, bundling
 > is Bun.build, filesystem discovery is Bun.Glob, dev hot-reload is bun --hot.
 > UI is React 19 over renderToReadableStream with opt-in client islands. Route
 > and island discovery happens once at build time and is inlined into the
 > production bundle, so the server never re-scans the disk at runtime. Handlers
 > receive a standard Request and return a standard Response; the only added
-> affordance is a thin PattiesContext. Deploy targets (bun, edge) live behind
-> adapters. Ships as three npm packages: patties (framework), create-patties
+> affordance is a thin SordoContext. Deploy targets (bun, edge) live behind
+> adapters. Ships as three npm packages: sordo (framework), create-sordo
 > (scaffolder), patties-ui (60 copy-in shadcn-compatible components).
 
 ## Documentation
 
-- [Overview](docs/overview.html): what Patties is and the problems it solves
+- [Overview](docs/overview.html): what Sordo is and the problems it solves
 - [App structure](docs/app-structure.html): the folder convention
-- [Project scaffolding](docs/scaffolding.html): create-patties prompt flow
+- [Project scaffolding](docs/scaffolding.html): create-sordo prompt flow
 - [Framework overview](docs/framework-overview.html): the runtime in depth
 - [Routing](docs/routing.html): filesystem routes → Bun route patterns
 - [Server](docs/server.html): the Bun.serve request lifecycle
 - [Rendering and islands](docs/rendering-islands.html): React 19 SSR + islands, whole-tree hydration, loaders, client navigation
-- [Using upstream shadcn/ui](docs/shadcn.html): `patties add @shadcn/<name>` on hydrated pages
-- [Middleware and context](docs/middleware-context.html): compose() + PattiesContext
-- [Configuration and environment](docs/configuration.html): patties.config.ts + env
+- [Using upstream shadcn/ui](docs/shadcn.html): `sordo add @shadcn/<name>` on hydrated pages
+- [Middleware and context](docs/middleware-context.html): compose() + SordoContext
+- [Configuration and environment](docs/configuration.html): sordo.config.ts + env
 - [Build pipeline](docs/build-pipeline.html): discovery, entries, manifest
 - [Adapters and targets](docs/adapters-targets.html): bun + edge deploy
 - [Plugins](docs/plugins.html): build/dev/job hooks
 - [AI and agents](docs/ai-agents.html): optional agents, tools, jobs
 - [AGENTS.md generation](docs/agents-md.html): app inventory for coding agents
-- [CLI overview](docs/cli-overview.html): the patties command
+- [CLI overview](docs/cli-overview.html): the sordo command
 - [dev](docs/dev.html), [build](docs/build.html), [deploy](docs/deploy.html), [secrets](docs/secrets.html)
 
 ## Design specifications
 
 - [Specs overview](specs/index.html): the modular-monolith thesis
-- [Using Patties](specs/guidelines.html)
+- [Using Sordo](specs/guidelines.html)
 - [Architecture](specs/architecture.html)
 - [Features](specs/features.html)
 - [Frontend & UI stack](specs/ui-frontend-stack.html)

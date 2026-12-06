@@ -27,14 +27,14 @@ Depends on: the `ctx` shape from the Hono-removal pass.
 # RFC — Bun.Cookie integration
 
 ## Summary
-Bun ships `Bun.Cookie` and `Bun.CookieMap` plus a `request.cookies` accessor exposed by `Bun.serve`. The classes parse, validate, and serialize cookies (including SameSite, Partitioned, Priority, expiration math) without userland deps. Patties should expose `ctx.cookies` in middleware/handlers as a thin pass-through to `Bun.CookieMap`.
+Bun ships `Bun.Cookie` and `Bun.CookieMap` plus a `request.cookies` accessor exposed by `Bun.serve`. The classes parse, validate, and serialize cookies (including SameSite, Partitioned, Priority, expiration math) without userland deps. Sordo should expose `ctx.cookies` in middleware/handlers as a thin pass-through to `Bun.CookieMap`.
 
 ## Motivation
-07-middleware currently hand-waves auth and session work ("where do I do auth / logging / headers?") without naming a cookie primitive. Every realistic Patties app needs cookies for session IDs, CSRF tokens, theme preference, A/B bucketing. Reaching for `cookie` from npm contradicts the Bun-native commitment in 00-overview. `Bun.CookieMap` is also the prerequisite for `Bun.CSRF` (separate RFC) and any future session story.
+07-middleware currently hand-waves auth and session work ("where do I do auth / logging / headers?") without naming a cookie primitive. Every realistic Sordo app needs cookies for session IDs, CSRF tokens, theme preference, A/B bucketing. Reaching for `cookie` from npm contradicts the Bun-native commitment in 00-overview. `Bun.CookieMap` is also the prerequisite for `Bun.CSRF` (separate RFC) and any future session story.
 
 ## Proposal
 - 07-middleware: `ctx.cookies: Bun.CookieMap` is a first-class field on the handler/middleware context. Populated from `request.cookies` provided by `Bun.serve`. Mutations are flushed to `Set-Cookie` headers by the framework's response finalizer.
-- 01-server: document that `Bun.serve` provides cookies automatically — Patties does not re-parse `Cookie:` headers.
+- 01-server: document that `Bun.serve` provides cookies automatically — Sordo does not re-parse `Cookie:` headers.
 - 13-conventions: name `Bun.CookieMap` as the canonical cookie API; forbid `cookie`, `cookie-parser`, `tough-cookie`.
 
 Sample:

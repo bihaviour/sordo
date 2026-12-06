@@ -1,5 +1,5 @@
 /* =============================================================================
-   Patties — site behaviour (single source of truth).
+   Sordo — site behaviour (single source of truth).
    Injects the top site-header nav (shared across home, docs, specs, release,
    changelog), wires the theme toggle, and — when a page declares window.SECTION
    — builds the left sidebar, "on this page" TOC, prev/next, heading anchors,
@@ -11,7 +11,7 @@
 
   var BASE = (typeof window.SITE_BASE === "string") ? window.SITE_BASE : "";
   var SECTION_KEY = window.SITE_SECTION || "";
-  var REPO = "https://github.com/bihaviour/bun-patties-framework";
+  var REPO = "https://github.com/bihaviour/sordo";
 
   // ---- Analytics config -----------------------------------------------------
   // GA4 Measurement ID. Set the real "G-XXXXXXXXXX" id from the GA4 property
@@ -36,7 +36,7 @@
       return '<a class="' + n.key + cur + '" href="' + BASE + n.href + '">' + n.label + "</a>";
     }).join("");
     header.innerHTML =
-      '<a class="site-brand" href="' + BASE + 'index.html" aria-label="Patties — home">'
+      '<a class="site-brand" href="' + BASE + 'index.html" aria-label="Sordo — home">'
         + '<span class="brand-mark" aria-hidden="true">'
           + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
           + '<path d="M3 14.5c0-1 .8-1.8 1.8-1.8h14.4c1 0 1.8.8 1.8 1.8 0 2.3-1.9 4.2-4.2 4.2H7.2A4.2 4.2 0 0 1 3 14.5Z" fill="currentColor"/>'
@@ -44,7 +44,7 @@
           + '<circle cx="9" cy="8.4" r="1" fill="var(--bg)"/><circle cx="13.2" cy="7.3" r="1" fill="var(--bg)"/><circle cx="15.4" cy="9.4" r="1" fill="var(--bg)"/>'
           + '<rect x="4.4" y="20" width="15.2" height="1.8" rx=".9" fill="currentColor" opacity=".35"/>'
           + '</svg></span>'
-        + '<span class="brand-word">patties</span></a>'
+        + '<span class="brand-word">sordo</span></a>'
       + '<button class="menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>'
       + '<nav class="site-nav" id="site-nav">' + links + "</nav>"
       + '<div class="site-actions">'

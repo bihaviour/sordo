@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.Cookie / Bun.CookieMap — adopt native cookie API in middleware · Patties specs</title>
+<title>Bun.Cookie / Bun.CookieMap — adopt native cookie API in middleware · Sordo specs</title>
 <meta name="description" content="Accept. Closes the auth-shaped hole in spec 07. With Hono removed, the cookie story gets simpler — ctx.cookies is a thin pass-through to Bun.CookieMap rather…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -27,11 +27,11 @@
 <p>Depends on: the <code>ctx</code> shape from the Hono-removal pass.</p>
 <hr>
 <h2>Summary</h2>
-<p>Bun ships <code>Bun.Cookie</code> and <code>Bun.CookieMap</code> plus a <code>request.cookies</code> accessor exposed by <code>Bun.serve</code>. The classes parse, validate, and serialize cookies (including SameSite, Partitioned, Priority, expiration math) without userland deps. Patties should expose <code>ctx.cookies</code> in middleware/handlers as a thin pass-through to <code>Bun.CookieMap</code>.</p>
+<p>Bun ships <code>Bun.Cookie</code> and <code>Bun.CookieMap</code> plus a <code>request.cookies</code> accessor exposed by <code>Bun.serve</code>. The classes parse, validate, and serialize cookies (including SameSite, Partitioned, Priority, expiration math) without userland deps. Sordo should expose <code>ctx.cookies</code> in middleware/handlers as a thin pass-through to <code>Bun.CookieMap</code>.</p>
 <h2>Motivation</h2>
-<p>07-middleware currently hand-waves auth and session work ("where do I do auth / logging / headers?") without naming a cookie primitive. Every realistic Patties app needs cookies for session IDs, CSRF tokens, theme preference, A/B bucketing. Reaching for <code>cookie</code> from npm contradicts the Bun-native commitment in 00-overview. <code>Bun.CookieMap</code> is also the prerequisite for <code>Bun.CSRF</code> (separate RFC) and any future session story.</p>
+<p>07-middleware currently hand-waves auth and session work ("where do I do auth / logging / headers?") without naming a cookie primitive. Every realistic Sordo app needs cookies for session IDs, CSRF tokens, theme preference, A/B bucketing. Reaching for <code>cookie</code> from npm contradicts the Bun-native commitment in 00-overview. <code>Bun.CookieMap</code> is also the prerequisite for <code>Bun.CSRF</code> (separate RFC) and any future session story.</p>
 <h2>Proposal</h2>
-<ul><li>07-middleware: <code>ctx.cookies: Bun.CookieMap</code> is a first-class field on the handler/middleware context. Populated from <code>request.cookies</code> provided by <code>Bun.serve</code>. Mutations are flushed to <code>Set-Cookie</code> headers by the framework's response finalizer.</li><li>01-server: document that <code>Bun.serve</code> provides cookies automatically — Patties does not re-parse <code>Cookie:</code> headers.</li><li>13-conventions: name <code>Bun.CookieMap</code> as the canonical cookie API; forbid <code>cookie</code>, <code>cookie-parser</code>, <code>tough-cookie</code>.</li></ul>
+<ul><li>07-middleware: <code>ctx.cookies: Bun.CookieMap</code> is a first-class field on the handler/middleware context. Populated from <code>request.cookies</code> provided by <code>Bun.serve</code>. Mutations are flushed to <code>Set-Cookie</code> headers by the framework's response finalizer.</li><li>01-server: document that <code>Bun.serve</code> provides cookies automatically — Sordo does not re-parse <code>Cookie:</code> headers.</li><li>13-conventions: name <code>Bun.CookieMap</code> as the canonical cookie API; forbid <code>cookie</code>, <code>cookie-parser</code>, <code>tough-cookie</code>.</li></ul>
 <p>Sample:</p>
 <pre data-lang="ts"><code>// app/middleware.ts
 export default async (req, ctx, next) =&gt; {

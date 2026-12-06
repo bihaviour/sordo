@@ -22,7 +22,7 @@ Phase 0/1 spec 03 stays with the documented string-injection approach until this
 # RFC — HTMLRewriter integration
 
 ## Summary
-`HTMLRewriter` is Bun's (and Cloudflare's) streaming HTML rewriter. It transforms HTML as a `Response` body streams through it, without buffering. Patties should use it for the dev HMR script injection, island bootstrap markup, and any user-defined response transforms — replacing today's string-concat injection.
+`HTMLRewriter` is Bun's (and Cloudflare's) streaming HTML rewriter. It transforms HTML as a `Response` body streams through it, without buffering. Sordo should use it for the dev HMR script injection, island bootstrap markup, and any user-defined response transforms — replacing today's string-concat injection.
 
 ## Motivation
 03-render currently concatenates `<script>` tags onto the rendered HTML string before returning a Response. That:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADR-008 — The module dependency graph must be a DAG; cycles are build failures · Patties</title>
+<title>ADR-008 — The module dependency graph must be a DAG; cycles are build failures · Sordo</title>
 <meta name="description" content="The module dependency graph must be a DAG; inter-module cycles fail the build.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -26,7 +26,7 @@
 </section>
 <section>
 <h2>Decision</h2>
-<p>The module dependency graph must be a directed acyclic graph (DAG). A topological sort must exist. Inter-module cycles are detected by <a href="features.html#graph"><code>patties graph</code></a> using a DFS with colour marking and are always a hard failure (CI exit 1). Intra-module file cycles are a warning by default. The <code>--strict</code> flag promotes them to failures.</p>
+<p>The module dependency graph must be a directed acyclic graph (DAG). A topological sort must exist. Inter-module cycles are detected by <a href="features.html#graph"><code>sordo graph</code></a> using a DFS with colour marking and are always a hard failure (CI exit 1). Intra-module file cycles are a warning by default. The <code>--strict</code> flag promotes them to failures.</p>
 </section>
 <section>
 <h2>Consequences</h2>
@@ -34,7 +34,7 @@
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="decisions.html">All decisions</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="decisions.html">All decisions</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

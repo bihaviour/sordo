@@ -27,13 +27,13 @@ Tri-state checkbox. Mirrors shadcn `Checkbox`. Built on `@radix-ui/react-checkbo
 ```ts
 export function Checkbox(props: Radix.CheckboxProps & {
   className?: string
-  nativeForm?: boolean   // Patties-specific: render as native <input> for no-JS forms
+  nativeForm?: boolean   // Sordo-specific: render as native <input> for no-JS forms
 }): JSX.Element
 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `nativeForm` toggle lets server forms work without JS.
 - Removes `forwardRef`.

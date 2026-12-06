@@ -34,7 +34,7 @@ export function AccordionContent(props: AccordionPrimitive.AccordionContentProps
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - No `forwardRef`. Refs are accepted via the `ref` prop (React 19).
 - `onValueChange` is allowed because the entire tree is in one island — props do not cross the SSR boundary.

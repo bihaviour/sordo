@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Configuration &amp; environment · Patties</title>
-<meta name="description" content="patties.config discovery, schema defaults, env validation, and secrets.">
+<title>Configuration &amp; environment · Sordo</title>
+<meta name="description" content="sordo.config discovery, schema defaults, env validation, and secrets.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -18,22 +18,22 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-review">Guide</span></div>
 <h1>Configuration &amp; environment</h1>
-<p class="lede">Patties discovers configuration from a <code>patties.config</code> file in the project root, validates it through Zod, and loads environment variables and secrets before serving.</p>
+<p class="lede">Sordo discovers configuration from a <code>sordo.config</code> file in the project root, validates it through Zod, and loads environment variables and secrets before serving.</p>
 </header>
 <section>
 <h2>Config discovery</h2>
-<p>Patties discovers configuration from one of these files in the project root:</p>
+<p>Sordo discovers configuration from one of these files in the project root:</p>
 <ul>
-<li><code>patties.config.ts</code></li>
-<li><code>patties.config.js</code></li>
-<li><code>patties.config.mjs</code></li>
+<li><code>sordo.config.ts</code></li>
+<li><code>sordo.config.js</code></li>
+<li><code>sordo.config.mjs</code></li>
 </ul>
 <p>You can also provide an explicit path with <code>--config</code>.</p>
 </section>
 <section>
 <h2>Authoring config</h2>
 <p>Use <code>defineConfig()</code> for a typed config object:</p>
-<pre data-lang="ts"><code>import { defineConfig } from "patties";
+<pre data-lang="ts"><code>import { defineConfig } from "sordo";
 
 export default defineConfig({
   target: "bun",
@@ -62,7 +62,7 @@ export default defineConfig({
 <ul>
 <li><code>target: "bun"</code></li>
 <li><code>appDir: "./app"</code></li>
-<li><code>outDir: "./.patties"</code></li>
+<li><code>outDir: "./.sordo"</code></li>
 <li><code>server.port: 3000</code></li>
 <li><code>server.hostname: "0.0.0.0"</code></li>
 <li><code>adapter.bun.compile: false</code></li>
@@ -79,11 +79,11 @@ export default defineConfig({
 <li>public environment keys can be listed in <code>env.public</code></li>
 <li>secret keys can be listed in <code>secrets</code></li>
 </ul>
-<p>During <code>patties dev</code>, Patties loads configured secrets and validates required environment variables before starting the server.</p>
+<p>During <code>sordo dev</code>, Sordo loads configured secrets and validates required environment variables before starting the server.</p>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

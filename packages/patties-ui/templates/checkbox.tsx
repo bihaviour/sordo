@@ -6,7 +6,7 @@ import { cn } from "./_internal/cn.ts";
 export const island = true as const;
 
 type CheckboxProps = ComponentProps<typeof Root> & {
-	// Patties-specific: render a native <input type="checkbox"> for no-JS forms.
+	// Sordo-specific: render a native <input type="checkbox"> for no-JS forms.
 	nativeForm?: boolean;
 };
 

@@ -6,7 +6,7 @@
 			"entry": ["scripts/*.ts"],
 			"ignore": ["pages/**"]
 		},
-		"packages/patties": {
+		"packages/sordo": {
 			"ignore": [
 				"tests/fixtures/**",
 				"tests/ui/__fixtures__/**",
@@ -25,7 +25,7 @@
 			"project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
 			"ignoreDependencies": ["cn", "lucide-react", "radix-ui"]
 		},
-		"packages/create-patties": {
+		"packages/create-sordo": {
 			"ignore": ["templates/**"],
 			"entry": ["tests/*.test.ts"]
 		},

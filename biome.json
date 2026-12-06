@@ -11,7 +11,7 @@
 			"**",
 			"!.changeset/pre.json",
 			"!pages",
-			"!packages/create-patties/templates/ui-shadcn/components"
+			"!packages/create-sordo/templates/ui-shadcn/components"
 		]
 	},
 	"formatter": {

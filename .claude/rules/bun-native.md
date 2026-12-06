@@ -1,6 +1,6 @@
 # Bun-native rule
 
-Patties is intentionally built on Bun primitives. Do not introduce Node-era replacements when a Bun primitive exists.
+Sordo is intentionally built on Bun primitives. Do not introduce Node-era replacements when a Bun primitive exists.
 
 - HTTP server: `Bun.serve` only. No `node:http`, no Express/Hono/Fastify wrappers inside the framework core.
 - Filesystem discovery: `Bun.Glob`. No `fast-glob` / `globby` / `chokidar`.

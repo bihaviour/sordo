@@ -3,7 +3,7 @@
 window.SITE_BASE = "../";
 window.SITE_SECTION = "docs";
 window.SECTION = {
-  brand: { title: "Documentation", sub: "Build & ship with Patties" },
+  brand: { title: "Documentation", sub: "Build & ship with Sordo" },
   groups: [
     { label: "Get started", items: [
       { file: "index.html",        title: "Introduction" },

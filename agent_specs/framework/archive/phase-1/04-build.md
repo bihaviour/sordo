@@ -27,7 +27,7 @@ export async function build(options: BuildOptions): Promise<BuildResult>
 
 `BuildOptions`:
 - `appDir: string`
-- `outDir: string` — defaults to `.patties/`.
+- `outDir: string` — defaults to `.sordo/`.
 - `target: "bun" | "edge"` — from [08-config](../phase-2/08-config.md). `"edge"` produces a portable WinterCG / `workerd`-style Worker module; vendor-specific deploy is a plugin concern.
 - `mode: "development" | "production"`.
 
@@ -38,12 +38,12 @@ export async function build(options: BuildOptions): Promise<BuildResult>
 1. Discover islands by scanning `app/islands/**/*.tsx` (build-time scan — the single source of truth for "what islands exist"; the renderer does not perform runtime detection).
 2. Generate a synthetic entry that imports every island and registers it with `createClient()` (see [06](./06-client-islands.md)). The entry always runs `hydrateAll()` on load; when the rendered page has no `data-island` markers, `hydrateAll()` is a no-op.
 3. `Bun.build({ entrypoints: [entry], target: "browser", splitting: true, minify: mode === "production", outdir: outDir + "/client" })`.
-4. Build the `ClientManifest`: `{ entry: "/_patties/client/<hashed>.js", islands: { [name]: "/_patties/client/<chunk>.js" } }`. The `entry` URL is what `<script type="module">` references; per-island chunks are emitted by `splitting: true` and referenced internally.
+4. Build the `ClientManifest`: `{ entry: "/_sordo/client/<hashed>.js", islands: { [name]: "/_sordo/client/<chunk>.js" } }`. The `entry` URL is what `<script type="module">` references; per-island chunks are emitted by `splitting: true` and referenced internally.
 
 ### Server bundle
 
-1. Generate a server entry that imports `createServer`, `createRouter`, the user's `app/middleware.ts` if present, and `patties.config.ts`.
-2. Inline the build-time route table via a **Bun macro**: the generated server entry contains `import { ROUTES } from "./routes.macro.ts" with { type: "macro" }`. The macro runs `scanRoutes()` at build time and returns a JSON array literal — the bundle ships with the route table baked in, no filesystem scan at runtime. Same trick for `env.public` values: a `patties/config-macro` returns the inlined record.
+1. Generate a server entry that imports `createServer`, `createRouter`, the user's `app/middleware.ts` if present, and `sordo.config.ts`.
+2. Inline the build-time route table via a **Bun macro**: the generated server entry contains `import { ROUTES } from "./routes.macro.ts" with { type: "macro" }`. The macro runs `scanRoutes()` at build time and returns a JSON array literal — the bundle ships with the route table baked in, no filesystem scan at runtime. Same trick for `env.public` values: a `sordo/config-macro` returns the inlined record.
 3. `Bun.build({ entrypoints: [serverEntry], target: targetMap[target], outdir: outDir + "/server" })` where `targetMap` selects `bun` or `browser` (for the `edge` target — Workers/WinterCG conditions).
 4. Emit any static assets from `app/public/` into `outDir + "/assets"`.
 
@@ -88,4 +88,4 @@ Macros re-evaluate on `bun --hot` when their input files change (see [05-dev-hmr
 - A project with one island produces exactly one chunk in `outDir/client/` referenced by the manifest.
 - Building with `target: "edge"` produces a portable `export default { fetch }` module compatible with [12-edge-adapters](../phase-2/12-edge-adapters.md) and any WinterCG / `workerd`-compliant runtime.
 - The built server bundle contains the route table as a literal JSON value (verifiable by grepping the output). No call to `Bun.Glob` or `scanRoutes` appears in the production server bundle.
-- With `bun.compile: true`, `patties build --target bun` produces a single executable file on disk.
+- With `bun.compile: true`, `sordo build --target bun` produces a single executable file on disk.

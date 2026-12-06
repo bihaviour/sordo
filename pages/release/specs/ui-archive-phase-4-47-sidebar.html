@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sidebar · Patties specs</title>
+<title>Sidebar · Sordo specs</title>
 <meta name="description" content="App-shell sidebar with collapsible/icon mode, mobile sheet fallback, and persistence. Mirrors shadcn Sidebar (the multi-piece recipe).">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,8 +30,8 @@
 <p>The full set of exports from shadcn's sidebar primitive: <code>SidebarProvider</code>, <code>Sidebar</code>, <code>SidebarTrigger</code>, <code>SidebarRail</code>, <code>SidebarInset</code>, <code>SidebarInput</code>, <code>SidebarHeader</code>, <code>SidebarFooter</code>, <code>SidebarSeparator</code>, <code>SidebarContent</code>, <code>SidebarGroup</code>, <code>SidebarGroupLabel</code>, <code>SidebarGroupAction</code>, <code>SidebarGroupContent</code>, <code>SidebarMenu</code>, <code>SidebarMenuItem</code>, <code>SidebarMenuButton</code>, <code>SidebarMenuAction</code>, <code>SidebarMenuBadge</code>, <code>SidebarMenuSkeleton</code>, <code>SidebarMenuSub</code>, <code>SidebarMenuSubItem</code>, <code>SidebarMenuSubButton</code>, plus the <code>useSidebar</code> hook.</p>
 <pre data-lang="ts"><code>export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
-<ul><li>The sidebar's collapsed/expanded state is stored in a cookie (<code>patties_sidebar_state=…</code>) so the server can render the correct initial state with <strong>no flash</strong> on hydration. The CLI stamps a tiny Patties middleware example that reads this cookie.</li><li>Removes <code>forwardRef</code>.</li><li>Replaces shadcn's <code>next/link</code>/<code>react-router</code> couplings with plain <code>&lt;a&gt;</code>; users can override via <code>asChild</code>.</li></ul>
+<h2>Sordo adjustments</h2>
+<ul><li>The sidebar's collapsed/expanded state is stored in a cookie (<code>sordo_sidebar_state=…</code>) so the server can render the correct initial state with <strong>no flash</strong> on hydration. The CLI stamps a tiny Sordo middleware example that reads this cookie.</li><li>Removes <code>forwardRef</code>.</li><li>Replaces shadcn's <code>next/link</code>/<code>react-router</code> couplings with plain <code>&lt;a&gt;</code>; users can override via <code>asChild</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Server renders the correct collapsed/expanded shell based on the cookie — no flash.</li><li><code>SidebarTrigger</code> toggles state and writes the cookie.</li><li>On mobile (<code>&lt; md</code>), the sidebar collapses into a Sheet.</li><li><code>Cmd/Ctrl+B</code> hotkey toggles the sidebar (configurable via prop).</li></ul>
 

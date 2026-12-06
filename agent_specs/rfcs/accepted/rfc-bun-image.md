@@ -17,7 +17,7 @@ comparable_elsewhere: `next/image` (Sharp native addon, 30+ MB install); Astro `
 ## Review verdict (2026-05-27)
 
 **Accept.** Image optimization is one of `next/image`'s most-loved
-features and a recurring user expectation — patties should ship it
+features and a recurring user expectation — sordo should ship it
 on day one. Sharp (Node's image lib of record) is a 30+ MB native
 addon that complicates Docker images, breaks cross-platform builds,
 and adds material cold-start cost. Bun ships image decode/encode in
@@ -25,18 +25,18 @@ core; we ship the same `<Image>` ergonomics with zero install
 footprint and faster boot.
 
 This is the cleanest expression of the project's reframed value
-proposition: **patties' edge isn't "things Next on Node can't do"
+proposition: **sordo' edge isn't "things Next on Node can't do"
 — it's "things every Node framework does, but with a fraction of
 the dependency surface."**
 
 Scope pins (per the maximally-ambitious option chosen on 2026-05-27):
 - **`<Image>` React component** as the user-facing API.
 - **Build-time pre-generation** for static assets in `app/public/`.
-- **Runtime endpoint** at `/_patties/image` for on-demand transforms
+- **Runtime endpoint** at `/_sordo/image` for on-demand transforms
   of unknown sources.
 - **Signed URL params** (HMAC-SHA256) to defend against
   cache-stampede / disk-fill attacks.
-- **On-disk LRU cache** at `.patties/image-cache/`, size-limited
+- **On-disk LRU cache** at `.sordo/image-cache/`, size-limited
   + atime-based eviction.
 - **Edge adapter:** build-time variants only; runtime endpoint
   disabled (WinterCG runtimes don't have writable disk).
@@ -58,7 +58,7 @@ Out of scope for this RFC:
 `Bun.Image` performs decode / resize / re-encode in-process without
 a native addon. Combined with a React `<Image>` component, a
 build-time variant generator, and a signed runtime endpoint, it
-gives patties users `next/image` ergonomics with the Sharp dep tax
+gives sordo users `next/image` ergonomics with the Sharp dep tax
 removed.
 
 ## Motivation
@@ -72,7 +72,7 @@ Image optimization is table-stakes for a meta-framework in 2026.
 - On-demand resize for user-uploaded URLs
 - Cache layer between user and image source
 
-Today, patties users serve images as opaque static files. They
+Today, sordo users serve images as opaque static files. They
 either lose the ergonomics or install Sharp + write the pipeline
 themselves. With Bun.Image in core, the framework can ship the
 pipeline at near-zero cost.
@@ -87,11 +87,11 @@ shape. Summary:
   generates AVIF/WebP/JPEG variants at configured widths via
   `Bun.Image`, emits a manifest inlined into the server bundle via
   Bun macros.
-- **Runtime endpoint** at `/_patties/image?src=...&w=...&fmt=...&q=...&sig=...`
+- **Runtime endpoint** at `/_sordo/image?src=...&w=...&fmt=...&q=...&sig=...`
   for sources not in the manifest. HMAC-signed URLs only.
-- **Disk LRU cache** at `.patties/image-cache/`; size-limited with
+- **Disk LRU cache** at `.sordo/image-cache/`; size-limited with
   atime-based eviction.
-- **Configuration knobs** under `images.*` in `patties.config.ts`:
+- **Configuration knobs** under `images.*` in `sordo.config.ts`:
   domains, formats, widths, qualities, cacheDir, cacheMaxBytes,
   signingSecret.
 

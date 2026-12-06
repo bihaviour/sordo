@@ -16,8 +16,8 @@ comparable_elsewhere: Node uses `string-width`, `strip-ansi`, `wrap-ansi` npm pa
 
 ## Review verdict (2026-05-27)
 
-**Accept** as a policy adoption. Patties' CLI surface
-(`bin/patties.ts`, `packages/create-patties`, the dev error
+**Accept** as a policy adoption. Sordo' CLI surface
+(`bin/sordo.ts`, `packages/create-sordo`, the dev error
 overlay's terminal output) will inevitably want width-aware text
 math: multi-column status output, wrapped error messages, aligned
 tables. The Node solution is the chalk-ecosystem trio
@@ -41,7 +41,7 @@ Scope pins:
 - **`Bun.wrapAnsi` for hard-wrap** that preserves inline styling.
 
 Out of scope for this RFC:
-- **`chalk` / `picocolors` adoption** — patties uses inline ANSI
+- **`chalk` / `picocolors` adoption** — sordo uses inline ANSI
   escapes for color emission, no color lib.
 - **Structured-log JSON output** — separate concern; if needed,
   add a `--format=json` flag to the CLI later.
@@ -69,7 +69,7 @@ primitive aware of emoji + CJK + ANSI escapes. Bun does.
 See [[framework/draft/24-bun-builtin-policy|spec 24]] § 24.2 for
 the policy and concrete patterns. Summary:
 
-- CLI code (`bin/patties.ts`, `packages/create-patties`, dev
+- CLI code (`bin/sordo.ts`, `packages/create-sordo`, dev
   error overlay) uses these for any width-aware text operation.
 - The `cli/archive/07-logging-errors` spec is left untouched
   pending its own focused-work pass; this policy applies when
@@ -77,7 +77,7 @@ the policy and concrete patterns. Summary:
 
 ## Trade-offs
 
-- **No `chalk`-style color emission lib.** Patties emits ANSI
+- **No `chalk`-style color emission lib.** Sordo emits ANSI
   escapes inline (`\x1b[36m...\x1b[0m`). Acceptable for the
   small CLI surface; a future shift to `picocolors` or similar
   would be a separate decision.

@@ -38,7 +38,7 @@ export function ItemSeparator(props: React.ComponentProps<"div">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `asChild` is supported on `Item` so it can render as a `<a>` or `<button>` semantically without losing the layout.
 

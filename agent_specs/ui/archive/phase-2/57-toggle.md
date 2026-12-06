@@ -33,7 +33,7 @@ export const toggleVariants: (opts: { variant?: ToggleVariant; size?: ToggleSize
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - `toggleVariants` exported for use by [58-toggle-group](./58-toggle-group.md).

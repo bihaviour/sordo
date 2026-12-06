@@ -44,7 +44,7 @@ export function CarouselNext(props: ButtonProps): JSX.Element
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The carousel root is the island. `setApi` runs only in the browser; documented and warned in dev.
 - SSR fallback: items render as a static horizontal scroll-snap container so they remain visible pre-hydration.

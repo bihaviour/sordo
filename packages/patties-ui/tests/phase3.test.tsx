@@ -253,11 +253,11 @@ describe("HoverCard", () => {
 	test("SSR renders only the trigger", async () => {
 		const html = await renderStatic(
 			<HoverCard>
-				<HoverCardTrigger>@patties</HoverCardTrigger>
+				<HoverCardTrigger>@sordo</HoverCardTrigger>
 				<HoverCardContent>Preview body</HoverCardContent>
 			</HoverCard>,
 		);
-		expect(html).toContain("@patties");
+		expect(html).toContain("@sordo");
 		expect(html).not.toContain("Preview body");
 	});
 });

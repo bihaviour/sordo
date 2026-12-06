@@ -28,7 +28,7 @@ export function Spinner(props: { size?: "sm" | "default" | "lg"; className?: str
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Uses `lucide-react`'s `Loader2` icon spun with Tailwind `animate-spin`.
 - Reduced-motion: animation is `none` (the icon stays static).

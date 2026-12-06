@@ -35,7 +35,7 @@ export function ButtonGroupSeparator(props: { className?: string }): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Uses `role="group"` on the root with `aria-orientation`.
 - Pure flex container — no JS-driven first/last detection. Uses Tailwind `[&>*:first-child]:rounded-l-md` style selectors.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendar · Patties specs</title>
+<title>Calendar · Sordo specs</title>
 <meta name="description" content="Month-grid date picker primitive. Mirrors shadcn Calendar. Built on react-day-picker.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -36,7 +36,7 @@
 export function Calendar(props: CalendarProps): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Default <code>weekStartsOn</code> reads from the <code>Direction</code> provider (see 22-direction) and locale defaults.</li><li><code>Date</code> is forbidden as an island prop. Pass <code>defaultMonth</code> as an ISO string and the component parses it in-island.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR renders the initial month grid with correct day labels for the page locale.</li><li>Clicking a day fires <code>onSelect</code> (in-island) and updates the visual selection.</li><li>Keyboard <code>←/→/↑/↓/PageUp/PageDown</code> navigate days/months per <code>react-day-picker</code> defaults.</li><li>Bundle does not pull in the full <code>date-fns</code> index — only the locale and the few format functions actually used.</li></ul>

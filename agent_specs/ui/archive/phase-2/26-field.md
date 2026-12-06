@@ -37,7 +37,7 @@ export function FieldLegend(props: React.ComponentProps<"legend">): JSX.Element
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `FieldError` accepts a `string[]` so server-rendered validation can hydrate the same DOM.
 - IDs are auto-generated via `React.useId` and wired across Label/control/description/error.

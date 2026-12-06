@@ -41,7 +41,7 @@ export function useToast(): {
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `useToast` is exported from a single island module that owns a small in-memory store.
 - The `ToastProvider`/`ToastViewport` must be mounted once at the root island.

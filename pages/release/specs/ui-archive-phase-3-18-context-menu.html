@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Context Menu · Patties specs</title>
+<title>Context Menu · Sordo specs</title>
 <meta name="description" content="Right-click contextual menu. Mirrors shadcn ContextMenu. Built on @radix-ui/react-context-menu.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -45,7 +45,7 @@ export function ContextMenuShortcut(props: React.ComponentProps&lt;"span"&gt;): 
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code> everywhere.</li><li>The portal lives outside the island in the DOM (Radix), but is logically owned by the island root.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Right-click on the trigger area opens the menu at the cursor.</li><li><code>Esc</code> closes; outside-click closes.</li><li>Submenus open on hover with the right keyboard semantics.</li><li>Radio and checkbox items reflect controlled state.</li></ul>

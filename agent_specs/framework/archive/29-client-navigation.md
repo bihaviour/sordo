@@ -19,7 +19,7 @@ Builds on the page `loader()` and bootstrap payload — no second data API.
 ## Public surface
 
 ```tsx
-import { Link, navigate, prefetch } from "patties/client";
+import { Link, navigate, prefetch } from "sordo/client";
 
 <Link href="/realms/acme/clients">Clients</Link>   // prefetch="intent" by default
 await navigate("/realms/acme", { replace: true });
@@ -30,7 +30,7 @@ zero-JS and island pages.
 
 ## Behavior
 
-1. A request carrying `x-patties-nav: 1` to a page route runs middleware and
+1. A request carrying `x-sordo-nav: 1` to a page route runs middleware and
    `loader()` as usual but answers JSON instead of HTML:
    `{ hydrated: true, route, script, bootstrap: { params, data? }, title? }`,
    or `{ hydrated: false }` for a route without a page bundle.

@@ -1,0 +1,9 @@
+node_modules
+.sordo
+sordo-gen
+dist
+app/styles/app.generated.css
+.env
+.env.local
+*.log
+.DS_Store

@@ -1,6 +1,6 @@
 ---
 spec: cli/13-add-view
-title: patties add --view / patties view
+title: sordo add --view / sordo view
 status: completed
 phase: post-launch
 file: cli/commands/add.ts, cli/commands/view.ts, cli/commands/ui/view.ts
@@ -9,12 +9,12 @@ addresses: patties-ui-parity-matrix §1 (view — gap), §2 (--view flag — gap
 rfc: patties-ui-view
 ---
 
-# CLI Spec 13 — `patties add --view` / `patties view`
+# CLI Spec 13 — `sordo add --view` / `sordo view`
 
 ## Purpose
 
 shadcn lets you preview a registry item's source before installing (`view` /
-`add --view`). patties has no pre-install preview — `--dry-run` shows the *file and
+`add --view`). sordo has no pre-install preview — `--dry-run` shows the *file and
 dep plan* but not the *source* (matrix §1 `view`, §2 `--view` — **gap**). The
 matrix rates this cheap to add on top of `--dry-run` and a clean win for the
 "see before you stamp" gap ("Gaps worth an RFC" #4).
@@ -22,9 +22,9 @@ matrix rates this cheap to add on top of `--dry-run` and a clean win for the
 ## Usage
 
 ```
-patties add --view <component>       # print the component's source + metadata
-patties view <component>             # alias of the above
-patties add --view --dry-run <c>     # --view implies read-only; --dry-run is redundant but allowed
+sordo add --view <component>       # print the component's source + metadata
+sordo view <component>             # alias of the above
+sordo add --view --dry-run <c>     # --view implies read-only; --dry-run is redundant but allowed
 ```
 
 `--view` never writes. It is a strict superset of `--dry-run`'s information: the
@@ -41,7 +41,7 @@ plan **plus** the actual source that would be stamped.
    its full source, fenced with the destination path as a heading so the user sees
    exactly what lands where.
 4. With a TTY, apply lightweight syntax styling via the ANSI helpers; when piped,
-   emit plain text so `patties view button > button.tsx` is a usable escape hatch.
+   emit plain text so `sordo view button > button.tsx` is a usable escape hatch.
 5. `--view` is read-only; never patches `package.json`, never merges tokens.
 
 ## Relationship to `--dry-run` and `--diff`
@@ -56,10 +56,10 @@ plan **plus** the actual source that would be stamped.
 
 ## Acceptance criteria
 
-- `patties add --view button` prints the metadata header and the full source of
+- `sordo add --view button` prints the metadata header and the full source of
   every file in the button entry, writes nothing, exits `EXIT.OK`.
-- `patties view button` behaves identically (alias).
-- `patties add --view nonexistent` exits `EXIT.USAGE` with the unknown-component
+- `sordo view button` behaves identically (alias).
+- `sordo add --view nonexistent` exits `EXIT.USAGE` with the unknown-component
   message.
 - Output is syntax-styled on a TTY and plain when piped; piping a single-file
   component yields valid `.tsx` source.

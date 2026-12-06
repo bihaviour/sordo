@@ -28,7 +28,7 @@ export function NativeSelect(props: React.SelectHTMLAttributes<HTMLSelectElement
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - This is the recommended select for server forms; [44-select](./44-select.md) is for richer client-only UX.
 

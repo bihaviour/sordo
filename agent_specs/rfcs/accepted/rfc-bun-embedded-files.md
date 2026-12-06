@@ -80,9 +80,9 @@ the filesystem could be empty and the server still works.
 ### Build (`src/build/`)
 
 When `adapter.bun.compile === true` and `mode === "production"`,
-emit a generated module `.patties/embedded-manifest.ts` containing
+emit a generated module `.sordo/embedded-manifest.ts` containing
 one `import ... with { type: "file" }` per asset in `app/public/`
-and `.patties/client/`. Import that module from the server entry so
+and `.sordo/client/`. Import that module from the server entry so
 Bun's bundler picks up the dependencies and embeds them at compile
 time.
 

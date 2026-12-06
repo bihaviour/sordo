@@ -8,7 +8,7 @@ window.SECTION = {
   groups: [
     { label: "Overview", items: [
       { file: "index.html",      title: "Overview & index" },
-      { file: "guidelines.html", title: "Using Patties" },
+      { file: "guidelines.html", title: "Using Sordo" },
     ]},
     { label: "Design", items: [
       { file: "architecture.html",      title: "Architecture" },
@@ -32,7 +32,7 @@ window.SECTION = {
       { file: "epic-01.html",                  title: "Epic 01" },
       { file: "epic-02.html",                  title: "Epic 02" },
       { file: "epic-03.html",                  title: "Epic 03" },
-      { file: "spec-21-create-patties.html",   title: "Spec 21 — create-patties" },
+      { file: "spec-21-create-sordo.html",   title: "Spec 21 — create-sordo" },
       { file: "spec-28-modular-monolith.html", title: "Spec 28 — Modular monolith" },
       { file: "spec-29-pluggable-validation.html", title: "Spec 29 — Pluggable validation" },
     ]},

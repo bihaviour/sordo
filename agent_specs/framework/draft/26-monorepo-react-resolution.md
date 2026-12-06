@@ -11,7 +11,7 @@ last_reviewed: 2026-05-31
 
 ## Purpose
 
-The `--monorepo` scaffold option ([[cli/18-create-patties-redesign]]) puts each
+The `--monorepo` scaffold option ([[cli/18-create-sordo-redesign]]) puts each
 app under `apps/<app_name>/` in a Bun workspace, which **hoists** shared
 dependencies to the workspace-root `node_modules`. The dev server's existing
 single-React guarantee assumes a flat layout where `react` lives in
@@ -33,7 +33,7 @@ renderer set the dispatcher on another, the components see an empty dispatcher
 not a misplaced-call problem.
 
 Two copies appear when two `node_modules/react` exist on disk and different
-importers resolve to different ones — classically when `patties` is installed
+importers resolve to different ones — classically when `sordo` is installed
 via a **symlink** (workspace link / `bun link`): the runtime realpaths the
 symlink, so framework files `import "react"` from the framework checkout's own
 `node_modules` instead of the app's.
@@ -44,11 +44,11 @@ symlink, so framework files `import "react"` from the framework checkout's own
 
 1. **`--preserve-symlinks`** (`dev.ts:113`) — the dev process re-execs under
    `bun --preserve-symlinks`, so symlinks are **not** realpath'd. Framework
-   files keep their logical path under `<cwd>/node_modules/patties/...`, so
+   files keep their logical path under `<cwd>/node_modules/sordo/...`, so
    their `import "react"` walks up to `<cwd>/node_modules/react` — the app's
    single copy.
 2. **`resolveReexecEntry`** (`dev.ts:147`) — prefers launching the bin from
-   `<cwd>/node_modules/patties/bin/patties.ts` (the logical app-tree path) over
+   `<cwd>/node_modules/sordo/bin/sordo.ts` (the logical app-tree path) over
    `process.argv[1]` (which may already be realpath'd into the framework
    checkout), anchoring the whole process inside the app tree.
 
@@ -60,16 +60,16 @@ Bun workspaces hoist shared deps to the **root**, not each app:
 
 ```
 my-monorepo/
-  node_modules/{react, react-dom, patties}   ← the ONE hoisted copy of each
+  node_modules/{react, react-dom, sordo}   ← the ONE hoisted copy of each
   apps/web/
     node_modules/                            ← react usually NOT here
-    app/  patties.config.ts  package.json
+    app/  sordo.config.ts  package.json
 ```
 
 Two assumptions in the current code break when `cwd = apps/web`:
 
-- `resolveReexecEntry` probes `<cwd>/node_modules/patties/bin/patties.ts`. That
-  path does **not** exist (patties is hoisted to the root), so it falls back to
+- `resolveReexecEntry` probes `<cwd>/node_modules/sordo/bin/sordo.ts`. That
+  path does **not** exist (sordo is hoisted to the root), so it falls back to
   `process.argv[1]` — losing the app-tree anchoring.
 - Even with `--preserve-symlinks`, resolution must climb from `apps/web` up to
   the **root** `node_modules/react`. A stray nested `react` in an app (e.g. a
@@ -82,13 +82,13 @@ Two assumptions in the current code break when `cwd = apps/web`:
 
 Replace the single-path probe in `resolveReexecEntry` with a climb from `cwd`
 through parent `node_modules` directories up to the filesystem root, returning
-the nearest existing `node_modules/patties/bin/patties.ts`:
+the nearest existing `node_modules/sordo/bin/sordo.ts`:
 
 ```ts
 function resolveReexecEntry(cwd: string): string {
   let dir = cwd;
   while (true) {
-    const candidate = `${dir}/node_modules/patties/bin/patties.ts`;
+    const candidate = `${dir}/node_modules/sordo/bin/sordo.ts`;
     if (existsSync(candidate)) return candidate;
     const parent = dirname(dir);
     if (parent === dir) break; // reached filesystem root
@@ -100,18 +100,18 @@ function resolveReexecEntry(cwd: string): string {
 
 In a hoisted monorepo the nearest hit is the workspace-root copy — restoring
 the anchor. In a flat app the first iteration matches, so behavior is
-unchanged. (Stop at the first `node_modules/patties` found; do not keep
+unchanged. (Stop at the first `node_modules/sordo` found; do not keep
 climbing past it — a nested install is intentional if present.)
 
 ### 2. Keep `--preserve-symlinks`, anchored from the resolved entry
 
 `--preserve-symlinks` stays on. Because the re-exec entry (change 1) now points
-at the hoisted `patties`, `react` / `react-dom` resolve up to the single
+at the hoisted `sordo`, `react` / `react-dom` resolve up to the single
 hoisted copy regardless of whether `cwd` is the app dir or the root.
 
 ### 3. Single-React guard (doctor check)
 
-Before booting the dev server (and as a `patties doctor` check, if/when that
+Before booting the dev server (and as a `sordo doctor` check, if/when that
 command exists), assert exactly one `react` is reachable from the app entry.
 Use `Bun.resolveSync("react/package.json", appDir)` plus a scan for any nested
 `node_modules/react` under the app that resolves to a different realpath. If a
@@ -129,8 +129,8 @@ boot-time error.
 
 ## Build / start
 
-`patties build` resolves `react` through `Bun.build` from the generated server
-entry (written under the app's `.patties/`), which walks up to the hoisted root
+`sordo build` resolves `react` through `Bun.build` from the generated server
+entry (written under the app's `.sordo/`), which walks up to the hoisted root
 naturally — so the compiled bundle embeds one React. This spec's changes are
 primarily a **dev re-exec** concern, but the acceptance tests below cover a
 monorepo `build` + `start` to confirm production SSR is also single-copy.
@@ -145,22 +145,22 @@ monorepo `build` + `start` to confirm production SSR is also single-copy.
 
 ## Tests
 
-- `resolveReexecEntry` unit test: in a synthetic `apps/web` tree with `patties`
+- `resolveReexecEntry` unit test: in a synthetic `apps/web` tree with `sordo`
   only at the root `node_modules`, returns the root bin path (not the
   argv fallback); in a flat tree, returns the local bin path (unchanged).
 - Integration: scaffold `--type fullstack --monorepo`, `bun install`,
   `bun --filter web dev`, request a route that calls a hook during SSR →
   renders without "Invalid hook call".
-- Integration: same monorepo, `patties build` + `patties start` → SSR route
+- Integration: same monorepo, `sordo build` + `sordo start` → SSR route
   renders (production single-copy).
 - Doctor guard: plant a nested `apps/web/node_modules/react` at a different
   version → boot fails with both paths listed, exit non-zero.
 
 ## Acceptance criteria
 
-- A `--monorepo` app's `patties dev` SSRs hook-using pages with no duplicate
+- A `--monorepo` app's `sordo dev` SSRs hook-using pages with no duplicate
   React, whether `react` is hoisted to the root or pinned in the app.
-- `resolveReexecEntry` finds the hoisted `patties` bin by climbing parent
+- `resolveReexecEntry` finds the hoisted `sordo` bin by climbing parent
   `node_modules`; flat-app resolution is byte-for-byte unchanged.
 - A second reachable `react` fails at boot with a clear message naming both
   paths, instead of crashing later with "Invalid hook call."

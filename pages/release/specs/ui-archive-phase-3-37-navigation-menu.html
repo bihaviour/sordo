@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Navigation Menu · Patties specs</title>
+<title>Navigation Menu · Sordo specs</title>
 <meta name="description" content="Top-bar nav with hoverable mega-menu panels. Mirrors shadcn NavigationMenu. Built on @radix-ui/react-navigation-menu.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -39,7 +39,7 @@ export function NavigationMenuViewport(props: Radix.NavigationMenuViewportProps 
 export const navigationMenuTriggerStyle: () =&gt; string
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Bare links (without a content panel) render as plain <code>&lt;a&gt;</code> so navigation works without JS.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Top-level links work as anchors without JS.</li><li>After hydration, hovering a trigger reveals the panel with the indicator animation.</li><li>Mobile fallback: the same component degrades to a stack of links if pointer is coarse.</li></ul>

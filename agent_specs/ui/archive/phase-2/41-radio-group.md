@@ -30,7 +30,7 @@ export function RadioGroupItem(props: Radix.RadioGroupItemProps & { className?: 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - A `nativeForm` prop forces native-input mode.

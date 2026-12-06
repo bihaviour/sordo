@@ -11,7 +11,7 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-This is the layer that separates Patties from HonoX. Agents and tools are first-class filesystem entries — not configuration, not plugins. The framework wires the Anthropic SDK, exposes `streamText` and `streamObject`, and propagates request context to every agent call.
+This is the layer that separates Sordo from HonoX. Agents and tools are first-class filesystem entries — not configuration, not plugins. The framework wires the Anthropic SDK, exposes `streamText` and `streamObject`, and propagates request context to every agent call.
 
 ## User contracts
 
@@ -19,7 +19,7 @@ This is the layer that separates Patties from HonoX. Agents and tools are first-
 
 ```ts
 // app/agents/booking.ts
-import { defineAgent } from "patties/ai"
+import { defineAgent } from "sordo/ai"
 
 export default defineAgent({
   name: "booking",
@@ -34,7 +34,7 @@ export default defineAgent({
 
 ```ts
 // app/tools/search.ts
-import { defineTool } from "patties/ai"
+import { defineTool } from "sordo/ai"
 import { z } from "zod"
 
 export default defineTool({
@@ -49,7 +49,7 @@ export default defineTool({
 
 ## Framework exports
 
-- `streamText(opts)` — wraps Anthropic Messages streaming with sensible Patties defaults (prompt caching enabled, retry policy).
+- `streamText(opts)` — wraps Anthropic Messages streaming with sensible Sordo defaults (prompt caching enabled, retry policy).
 - `streamObject(opts)` — structured output streaming with a Zod schema.
 - `getAgent(name)` — programmatic invocation in any route handler or background script.
 - `getTool(name)` — same, for tools.
@@ -76,7 +76,7 @@ A framework middleware (registered by `createRouter` when any agent or tool exis
 
 ```ts
 // app/routes/api/booking/chat.ts
-export async function POST(req: Request, ctx: PattiesContext) {
+export async function POST(req: Request, ctx: SordoContext) {
   const result = await getAgent("booking").run({ message: "..." }, ctx.aiContext!)
   return new Response(result.stream, { headers: { "Content-Type": "text/event-stream" } })
 }
@@ -87,7 +87,7 @@ export async function POST(req: Request, ctx: PattiesContext) {
 `getAgent(name).run(input, ctx)` requires an explicit `AiContext`. Construct one with `createAiContext`:
 
 ```ts
-import { createAiContext, getAgent } from "patties/ai"
+import { createAiContext, getAgent } from "sordo/ai"
 
 const ctx = createAiContext({ requestId: crypto.randomUUID() })
 await getAgent("booking").run({ message: "from a cron" }, ctx)
@@ -101,7 +101,7 @@ Recurring work has a first-class home parallel to `app/agents/` and `app/tools/`
 
 ```ts
 // app/jobs/refresh-inventory.ts
-import { defineJob } from "patties/ai"
+import { defineJob } from "sordo/ai"
 
 export default defineJob({
   name: "refresh-inventory",
@@ -117,7 +117,7 @@ Behavior:
 - On boot, the framework scans `app/jobs/**/*.ts` via `Bun.Glob` and registers each handler with `Bun.cron(schedule, handler)` on the `bun` target.
 - Each fire constructs a fresh `AiContext` via `createAiContext()` — no request to thread through, no `c.var`.
 - On the `edge` target, the framework does not register cron handlers itself. The job inventory is exposed to deploy plugins via the `onJobsCollect` hook ([09-plugins](../phase-4/09-plugins.md)); each deploy plugin emits vendor-native cron triggers (`wrangler.toml [triggers]`, `vercel.json crons`, etc.).
-- **Multi-instance fires**: Phase 2 ships without a singleton mechanism — multi-replica deploys fire each job N times. The `singleton: true + Redis` mechanism is a follow-up RFC once `@patties/cache` lands. Document this in dev logs at boot if `server.reusePort` is true.
+- **Multi-instance fires**: Phase 2 ships without a singleton mechanism — multi-replica deploys fire each job N times. The `singleton: true + Redis` mechanism is a follow-up RFC once `@sordo/cache` lands. Document this in dev logs at boot if `server.reusePort` is true.
 
 See [[rfc-bun-cron]].
 

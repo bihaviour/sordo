@@ -28,7 +28,7 @@ export function Label(props: React.ComponentProps<typeof LabelPrimitive.Root>): 
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 

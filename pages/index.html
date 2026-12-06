@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patties — a Bun-native full-stack meta-framework</title>
-<meta name="description" content="Patties is a Bun-native full-stack meta-framework: React 19 SSR and filesystem routing on Bun.serve, client islands, build-time discovery, and deploy adapters — built on Bun.serve, Bun.Glob, and Bun.build instead of re-importing the Node-era stack.">
+<title>Sordo — a Bun-native full-stack meta-framework</title>
+<meta name="description" content="Sordo is a Bun-native full-stack meta-framework: React 19 SSR and filesystem routing on Bun.serve, client islands, build-time discovery, and deploy adapters — built on Bun.serve, Bun.Glob, and Bun.build instead of re-importing the Node-era stack.">
 <link rel="stylesheet" href="assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <script>window.SITE_SECTION="home";</script>
@@ -15,11 +15,11 @@
   <div class="hero">
     <span class="eyebrow"><span class="dot"></span>Bun-native · React 19 SSR · Web-standard boundaries</span>
     <h1>The full-stack framework built <span class="grad">on Bun</span>, not bolted onto it.</h1>
-    <p class="sub">Patties is a Bun-native meta-framework. HTTP is <code>Bun.serve</code>, bundling is <code>Bun.build</code>, discovery is <code>Bun.Glob</code>, hot-reload is <code>bun --hot</code> — no Webpack, no chokidar, no <code>node:http</code> wrapper. Filesystem routing and islands are discovered once at build time and inlined, so the production server never re-scans the disk. UI is React 19 over <code>renderToReadableStream</code>.</p>
+    <p class="sub">Sordo is a Bun-native meta-framework. HTTP is <code>Bun.serve</code>, bundling is <code>Bun.build</code>, discovery is <code>Bun.Glob</code>, hot-reload is <code>bun --hot</code> — no Webpack, no chokidar, no <code>node:http</code> wrapper. Filesystem routing and islands are discovered once at build time and inlined, so the production server never re-scans the disk. UI is React 19 over <code>renderToReadableStream</code>.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="docs/overview.html">Get started →</a>
       <a class="btn btn-ghost" href="docs/index.html">Read the docs</a>
-      <a class="btn btn-ghost" href="https://github.com/bihaviour/bun-patties-framework" target="_blank" rel="noopener">View on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/bihaviour/sordo" target="_blank" rel="noopener">View on GitHub</a>
     </div>
     <div class="stat-strip">
       <div class="stat"><div class="v">0</div><div class="l">Node-era build tools to wire up</div></div>
@@ -36,7 +36,7 @@
     <div class="sec-head">
       <span class="kicker">Why it exists</span>
       <h2>Start from Bun's primitives, delete the rest</h2>
-      <p>Most full-stack frameworks were designed in the Node era and carry its tooling tax: a bundler bolted on, a separate file watcher, a glob library, an HTTP layer wrapped around <code>node:http</code>. Bun ships all of that natively. Patties is what a framework looks like when you build on those primitives instead of re-importing the stack on top of them.</p>
+      <p>Most full-stack frameworks were designed in the Node era and carry its tooling tax: a bundler bolted on, a separate file watcher, a glob library, an HTTP layer wrapped around <code>node:http</code>. Bun ships all of that natively. Sordo is what a framework looks like when you build on those primitives instead of re-importing the stack on top of them.</p>
     </div>
     <div class="feature-grid">
       <div class="feature">
@@ -62,7 +62,7 @@
       <div class="feature">
         <div class="ic">🔌</div>
         <h3>Thin context</h3>
-        <p>The one framework affordance is <code>PattiesContext</code> — params, cookies, env, vars, and <code>json/html/redirect</code>. Standards at the boundary, kept deliberately small.</p>
+        <p>The one framework affordance is <code>SordoContext</code> — params, cookies, env, vars, and <code>json/html/redirect</code>. Standards at the boundary, kept deliberately small.</p>
       </div>
       <div class="feature">
         <div class="ic">🚢</div>
@@ -72,7 +72,7 @@
       <div class="feature">
         <div class="ic">🎨</div>
         <h3>Copy-in UI catalog</h3>
-        <p><code>patties-ui</code> is a shadcn-compatible, copy-in catalog of 60 components. <code>patties add &lt;component&gt;</code> stamps the source into your app — never a versioned dependency.</p>
+        <p><code>patties-ui</code> is a shadcn-compatible, copy-in catalog of 60 components. <code>sordo add &lt;component&gt;</code> stamps the source into your app — never a versioned dependency.</p>
       </div>
       <div class="feature">
         <div class="ic">🤖</div>
@@ -82,7 +82,7 @@
       <div class="feature">
         <div class="ic">🧩</div>
         <h3>Plugins &amp; AGENTS.md</h3>
-        <p>Hook into build, dev, and jobs. <code>patties dev</code>/<code>build</code> regenerate an inventory of your app into <code>CLAUDE.md</code>/<code>AGENTS.md</code> for coding agents.</p>
+        <p>Hook into build, dev, and jobs. <code>sordo dev</code>/<code>build</code> regenerate an inventory of your app into <code>CLAUDE.md</code>/<code>AGENTS.md</code> for coding agents.</p>
       </div>
     </div>
   </section>
@@ -92,7 +92,7 @@
       <div class="prose">
         <span class="kicker" style="color:var(--accent-text);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;">Up in one command</span>
         <h2>Scaffold an app, then <code>dev</code></h2>
-        <p>The official scaffolder, <code>create-patties</code>, asks a few questions — project type, Patties UI, monorepo, deploy target — and stamps a working app. Then <code>patties dev</code> gives you Bun-native HMR with a single copy of React.</p>
+        <p>The official scaffolder, <code>create-sordo</code>, asks a few questions — project type, Patties UI, monorepo, deploy target — and stamps a working app. Then <code>sordo dev</code> gives you Bun-native HMR with a single copy of React.</p>
         <p>Routes are folders, handlers are functions, and the only import you need to learn is the one that was already there.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="docs/scaffolding.html">Project scaffolding →</a>
@@ -102,15 +102,15 @@
       <div class="code-window">
         <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="fname">terminal</span></div>
 <pre data-lang="bash"><code># scaffold a new app
-bunx create-patties@latest my-app
+bunx create-sordo@latest my-app
 cd my-app
 
 # Bun-native dev server with HMR
-bunx patties dev
+bunx sordo dev
 
 # build (route + island discovery happens here) and ship
-bunx patties build
-bunx patties deploy</code></pre>
+bunx sordo build
+bunx sordo deploy</code></pre>
       </div>
     </div>
   </section>
@@ -134,7 +134,7 @@ export const routes = {
       <div class="prose">
         <span class="kicker" style="color:var(--accent-text);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;">Standards at the boundary</span>
         <h2>Handlers are just functions</h2>
-        <p>A handler takes a standard <code>Request</code> and a thin <code>PattiesContext</code>, and returns a standard <code>Response</code>. Request flow is plain <code>compose()</code> middleware — no guards, pipes, interceptors, or decorators.</p>
+        <p>A handler takes a standard <code>Request</code> and a thin <code>SordoContext</code>, and returns a standard <code>Response</code>. Request flow is plain <code>compose()</code> middleware — no guards, pipes, interceptors, or decorators.</p>
         <p>The same shape underlies the design exploration: a <em>modular monolith</em> where modules talk only through a published public API, enforced by one build-time boundary check.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="docs/routing.html">Routing →</a>
@@ -166,7 +166,7 @@ export const routes = {
       <a class="doc-card" href="changelog/index.html">
         <div class="ic">📓</div>
         <h3>Changelog</h3>
-        <p>The human-readable version history — what landed in each release of <code>patties</code>, <code>create-patties</code>, and <code>patties-ui</code>, newest first.</p>
+        <p>The human-readable version history — what landed in each release of <code>sordo</code>, <code>create-sordo</code>, and <code>patties-ui</code>, newest first.</p>
         <div class="links"><span>Mirrors GitHub Releases</span></div>
       </a>
       <a class="doc-card" href="specs/index.html">
@@ -178,7 +178,7 @@ export const routes = {
       <a class="doc-card" href="author/index.html">
         <div class="ic">✍️</div>
         <h3>The author</h3>
-        <p>Who is building Patties and why — the philosophy and the quest behind the project.</p>
+        <p>Who is building Sordo and why — the philosophy and the quest behind the project.</p>
         <div class="links"><span>About · Philosophy · Contact</span></div>
       </a>
     </div>
@@ -190,7 +190,7 @@ export const routes = {
       <p>Fewer dependencies, web-standard boundaries, and the expensive thinking done at build time. Reach for a Bun or web primitive every time one exists — the framework is the thin layer that's left.</p>
       <div class="cta-row" style="justify-content:center;">
         <a class="btn btn-primary" href="docs/overview.html">Start the quickstart →</a>
-        <a class="btn btn-ghost" href="https://github.com/bihaviour/bun-patties-framework" target="_blank" rel="noopener">Star on GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/bihaviour/sordo" target="_blank" rel="noopener">Star on GitHub</a>
       </div>
     </div>
   </section>
@@ -207,7 +207,7 @@ export const routes = {
 
 <footer class="site-footer">
   <div class="inner">
-    <div>Patties — a Bun-native full-stack meta-framework. Licensed under MIT.</div>
+    <div>Sordo — a Bun-native full-stack meta-framework. Licensed under MIT.</div>
     <div class="foot-links">
       <a href="docs/index.html">Docs</a>
       <a href="release/index.html">Release</a>
@@ -215,7 +215,7 @@ export const routes = {
       <a href="specs/index.html">Specs</a>
       <a href="author/index.html">Author</a>
       <a href="index.html#privacy">Privacy</a>
-      <a href="https://github.com/bihaviour/bun-patties-framework" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/bihaviour/sordo" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>

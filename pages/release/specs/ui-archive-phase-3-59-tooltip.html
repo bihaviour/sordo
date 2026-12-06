@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tooltip · Patties specs</title>
+<title>Tooltip · Sordo specs</title>
 <meta name="description" content="Hover/focus tooltip. Mirrors shadcn Tooltip. Built on @radix-ui/react-tooltip.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -34,7 +34,7 @@ export function TooltipContent(props: Radix.TooltipContentProps &amp; { classNam
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Mount one <code>TooltipProvider</code> per root island. <code>delayDuration</code> defaults to <code>200ms</code>.</li><li>Removes <code>forwardRef</code>.</li><li>For purely-decorative tooltips, the spec recommends <code>title</code> attribute instead — zero JS.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Hover and focus reveal the tooltip after the delay.</li><li>Touch devices suppress hover-only tooltips (Radix default).</li><li>SSR renders only the trigger.</li></ul>

@@ -28,7 +28,7 @@ export function Progress(props: Radix.ProgressProps & { className?: string; indi
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - A static-progress variant is exported as a class helper for non-island use.

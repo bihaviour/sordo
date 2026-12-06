@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.markdown — built-in MD parser for content pages · Patties specs</title>
+<title>Bun.markdown — built-in MD parser for content pages · Sordo specs</title>
 <meta name="description" content="Accept. Content pages (blog, docs, marketing) are a recurring">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,7 +21,7 @@
 <p class="lede">Accept. Content pages (blog, docs, marketing) are a recurring</p>
 </header>
 <h2>Review verdict (2026-05-27)</h2>
-<p><strong>Accept.</strong> Content pages (blog, docs, marketing) are a recurring template request and patties has no story for them today. The Node-ecosystem solution stack — <code>@next/mdx</code>, <code>remark</code>, <code>rehype</code>, <code>unified</code>, plus ~12 plugin deps — is heavy enough that frameworks ship MDX as an opt-in package. Bun ships CommonMark + GFM in core (<code>Bun.markdown</code>); the islands-in-markdown layer on top is a hundred-line transformer.</p>
+<p><strong>Accept.</strong> Content pages (blog, docs, marketing) are a recurring template request and sordo has no story for them today. The Node-ecosystem solution stack — <code>@next/mdx</code>, <code>remark</code>, <code>rehype</code>, <code>unified</code>, plus ~12 plugin deps — is heavy enough that frameworks ship MDX as an opt-in package. Bun ships CommonMark + GFM in core (<code>Bun.markdown</code>); the islands-in-markdown layer on top is a hundred-line transformer.</p>
 <p>The chosen scope is the <strong>maximally-ambitious option</strong> from the 2026-05-27 acceptance prompt — MDX with JSX-in-markdown — but deliberately <strong>constrained</strong> to a v1 dialect that admits one JSX shape: <code>&lt;IslandName client:directive [literal-props] /&gt;</code>. Arbitrary JSX, JS expressions, imports, and inline component definitions are explicit non-goals for v1.</p>
 <p>Scope pins:</p>
 <ul><li><strong><code>.md</code> and <code>.mdx</code> routes</strong> picked up by the filesystem router.</li><li><strong>YAML frontmatter</strong> parsed by <code>Bun.YAML</code> (internal use; distinct from the deferred [[rfc-bun-config-formats]] which concerns user configs).</li><li><strong>CommonMark + GFM</strong> via <code>Bun.markdown</code> for body rendering.</li><li><strong>Constrained MDX dialect</strong> — only the island pattern is recognized as JSX.</li><li><strong>Layout components</strong> (<code>app/_markdown-layout.tsx</code> global, per-directory overrides).</li><li><strong>Optional Zod schema</strong> at <code>app/_markdown-schema.ts</code> for typed frontmatter (opt-in peer dep, same pattern as <code>@anthropic-ai/sdk</code>).</li><li><strong>HMR</strong> via the existing route-watcher extended to <code>.md/.mdx</code>.</li></ul>
@@ -29,10 +29,10 @@
 <ul><li><strong><code>@mdx-js/mdx</code> integration</strong> — pulling MDX as a dep defeats the no-dep premise. Revisit if the constrained dialect proves too limiting.</li><li><strong>Content collections (Astro-style)</strong> — typed collection queries with cross-route indexing. Separate, larger RFC.</li><li><strong>Bun.markdown plugin API</strong> — v1 uses default CommonMark + GFM only.</li></ul>
 <hr>
 <h2>Summary</h2>
-<p><code>Bun.markdown(input)</code> parses CommonMark + GFM in-process and returns HTML or AST. Combined with a filesystem-router extension, a <code>.mdx</code> JSX-extraction pass, and a layout component contract, it gives patties users a content-pages story with zero markdown deps.</p>
+<p><code>Bun.markdown(input)</code> parses CommonMark + GFM in-process and returns HTML or AST. Combined with a filesystem-router extension, a <code>.mdx</code> JSX-extraction pass, and a layout component contract, it gives sordo users a content-pages story with zero markdown deps.</p>
 <h2>Motivation</h2>
-<p>Every meta-framework eventually grows a content story. Next has <code>@next/mdx</code>, Astro has content collections, Remix has MDX recipes, SvelteKit has <code>mdsvex</code>. Patties has nothing. The barrier is the weight of the standard solution: remark/rehype/unified is a 12-package stack that exists because Node has no markdown parser in core.</p>
-<p>Bun does. The patties value is the same content-pages capability without the ecosystem tax.</p>
+<p>Every meta-framework eventually grows a content story. Next has <code>@next/mdx</code>, Astro has content collections, Remix has MDX recipes, SvelteKit has <code>mdsvex</code>. Sordo has nothing. The barrier is the weight of the standard solution: remark/rehype/unified is a 12-package stack that exists because Node has no markdown parser in core.</p>
+<p>Bun does. The sordo value is the same content-pages capability without the ecosystem tax.</p>
 <h2>Proposal</h2>
 <p>See [[framework/draft/23-markdown-pages|spec 23]] for the full shape. Summary:</p>
 <ul><li><strong>Route discovery</strong> — <code>app/routes/**/*.{md,mdx}</code> mounts as routes.</li><li><strong>Frontmatter</strong> — YAML block at top, parsed via <code>Bun.YAML</code>. Required field: <code>title</code>.</li><li><strong>Body rendering</strong> — <code>Bun.markdown(body, { gfm: true })</code> → HTML string.</li><li><strong>MDX dialect (<code>.mdx</code>)</strong> — pre-pass scans for <code>&lt;IslandName client:directive [literal-props] /&gt;</code> patterns, replaces with HTML comment tokens, renders markdown, then generates a synthetic <code>.tsx</code> route that interleaves HTML fragments with island JSX.</li><li><strong>Layouts</strong> — <code>app/_markdown-layout.tsx</code> (global), with per-directory overrides.</li><li><strong>Schema (optional)</strong> — <code>app/_markdown-schema.ts</code> exports a Zod schema that's enforced at build time.</li></ul>

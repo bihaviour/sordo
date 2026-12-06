@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.embeddedFiles — single-binary deploy with embedded static assets · Patties specs</title>
+<title>Bun.embeddedFiles — single-binary deploy with embedded static assets · Sordo specs</title>
 <meta name="description" content="Accept. This is the only acceptance in the bucket-A pass that">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -39,7 +39,7 @@
 <p>This is the cleanest expression of the build-time discovery rule: the filesystem could be empty and the server still works.</p>
 <h2>Proposal</h2>
 <h3>Build (<code>src/build/</code>)</h3>
-<p>When <code>adapter.bun.compile === true</code> and <code>mode === "production"</code>, emit a generated module <code>.patties/embedded-manifest.ts</code> containing one <code>import ... with { type: "file" }</code> per asset in <code>app/public/</code> and <code>.patties/client/</code>. Import that module from the server entry so Bun's bundler picks up the dependencies and embeds them at compile time.</p>
+<p>When <code>adapter.bun.compile === true</code> and <code>mode === "production"</code>, emit a generated module <code>.sordo/embedded-manifest.ts</code> containing one <code>import ... with { type: "file" }</code> per asset in <code>app/public/</code> and <code>.sordo/client/</code>. Import that module from the server entry so Bun's bundler picks up the dependencies and embeds them at compile time.</p>
 <h3>Adapter (<code>src/adapters/bun/</code>)</h3>
 <p>In compile mode, build the static map by iterating <code>Bun.embeddedFiles</code> and mapping each to a <code>Response</code> via the manifest. Pass the static map to <code>Bun.serve({ static })</code> as today.</p>
 <p>Disable the catch-all fetch handler's disk-streaming fallback in compile mode — assets not in the embedded set return 404 directly.</p>

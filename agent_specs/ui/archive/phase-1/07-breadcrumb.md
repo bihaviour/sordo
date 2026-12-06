@@ -35,10 +35,10 @@ export function BreadcrumbEllipsis(props: React.ComponentProps<"span">): JSX.Ele
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The default root is `<nav aria-label="breadcrumb">` — never an `<ol>`-only tree, for screen-reader clarity.
-- `BreadcrumbLink` uses native `<a>`; integration with Patties router-link components is left to userland.
+- `BreadcrumbLink` uses native `<a>`; integration with Sordo router-link components is left to userland.
 
 ## Acceptance criteria
 

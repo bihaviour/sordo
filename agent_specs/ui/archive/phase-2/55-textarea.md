@@ -28,7 +28,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - No auto-resize by default; an opt-in `autoResize` prop installs a tiny ResizeObserver-based island.
