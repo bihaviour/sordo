@@ -15,16 +15,16 @@
     },
     "packages/create-sordo": {
       "name": "create-sordo",
-      "version": "0.0.13",
+      "version": "0.1.0",
       "bin": {
         "create-sordo": "./bin/create-sordo.ts",
       },
     },
     "packages/sordo": {
       "name": "sordo",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "bin": {
-        "sordo": "./bin/sordo.ts",
+        "sordo": "bin/sordo.ts",
       },
       "dependencies": {
         "zod": "^4.4.3",
@@ -42,11 +42,13 @@
       },
       "peerDependencies": {
         "@anthropic-ai/sdk": "^0.30.0",
+        "bun-plugin-tailwind": ">=0.1.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
       "optionalPeers": [
         "@anthropic-ai/sdk",
+        "bun-plugin-tailwind",
       ],
     },
   },

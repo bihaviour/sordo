@@ -27,6 +27,20 @@ describe("SordoConfigSchema", () => {
 		}
 	});
 
+	test("css accepts a path or { entry, tailwind } and rejects unknown keys", () => {
+		expect(SordoConfigSchema.parse({ css: "styles/app.css" }).css).toBe(
+			"styles/app.css",
+		);
+		expect(
+			SordoConfigSchema.parse({ css: { entry: "a.css", tailwind: false } }).css,
+		).toEqual({ entry: "a.css", tailwind: false });
+		expect(
+			SordoConfigSchema.safeParse({ css: { entry: "a.css", minify: true } })
+				.success,
+		).toBeFalse();
+		expect(SordoConfigSchema.safeParse({ css: "" }).success).toBeFalse();
+	});
+
 	test("full config round-trips", () => {
 		const parsed = SordoConfigSchema.parse({
 			target: "edge",

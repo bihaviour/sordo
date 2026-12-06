@@ -49,6 +49,22 @@ export const TasksConfigSchema = z.record(z.string(), TaskConfigSchema);
 
 export type TasksConfig = z.infer<typeof TasksConfigSchema>;
 
+// Optional stylesheet entry built by `sordo build` / the dev client into a
+// content-hashed asset the renderer links. A string is shorthand for
+// `{ entry }`. `tailwind` defaults to detecting `@import "tailwindcss"` in the
+// entry; Tailwind needs `bun-plugin-tailwind` installed in the app.
+export const CssConfigSchema = z.union([
+	z.string().min(1),
+	z
+		.object({
+			entry: z.string().min(1),
+			tailwind: z.boolean().optional(),
+		})
+		.strict(),
+]);
+
+export type CssConfig = z.infer<typeof CssConfigSchema>;
+
 export const SordoConfigSchema = z.object({
 	target: z.enum(["bun", "edge"]).default("bun"),
 	appDir: z.string().default("./app"),
@@ -101,6 +117,8 @@ export const SordoConfigSchema = z.object({
 		.default({ hydrate: "off" }),
 	// Optional, no default: absent must behave exactly as today (conventions only).
 	ui: UiConfigSchema.optional(),
+	// Relative paths resolve against the project root (where the config lives).
+	css: CssConfigSchema.optional(),
 	// Per-task input/output declarations consumed by `sordo run` (the cache
 	// layer). Absent ⇒ `sordo run <task>` falls back to per-task defaults.
 	tasks: TasksConfigSchema.optional(),

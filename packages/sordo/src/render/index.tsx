@@ -26,6 +26,8 @@ export interface ClientManifest {
 	// Whole-tree hydrated routes: page-route bunPattern → page entry chunk URL.
 	// Presence here is what marks a route as hydrated at request time.
 	pages?: Record<string, string>;
+	// Hashed stylesheet URL from the `css` build entry; linked on every page.
+	css?: string;
 }
 
 // The page-module surface the renderer reads. Everything is optional except
@@ -138,6 +140,12 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 							name="viewport"
 							content="width=device-width, initial-scale=1"
 						/>,
+					);
+				}
+				// Before the page's own head() so its tags can override the sheet.
+				if (manifest?.css) {
+					headNodes.push(
+						<link key="sordo-css" rel="stylesheet" href={manifest.css} />,
 					);
 				}
 				if (mod.head) {

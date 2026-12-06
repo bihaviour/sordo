@@ -1,3 +1,4 @@
+import type { CssOption } from "../build/css.ts";
 import { build, type ClientManifest } from "../build/index.ts";
 import type { HydrateDefault } from "../build/page-entry.ts";
 import { loadConfig } from "../config/load.ts";
@@ -9,6 +10,8 @@ export interface SetupDevClientOptions {
 	outDir?: string;
 	/** Whole-tree hydration default. Defaults to `render.hydrate` from config. */
 	hydrate?: HydrateDefault;
+	/** Stylesheet entry. Defaults to `css` from config; `null` disables it. */
+	css?: CssOption | null;
 }
 
 export interface DevClient {
@@ -32,7 +35,13 @@ export async function setupDevClient(
 	const clientOutDir = `${outDir}/client`;
 
 	const manifest: ClientManifest = { entry: null, islands: {}, pages: {} };
-	const hydrate = options.hydrate ?? (await configuredHydrate());
+	const configured =
+		options.hydrate === undefined || options.css === undefined
+			? await configuredDefaults()
+			: undefined;
+	const hydrate = options.hydrate ?? configured?.hydrate ?? "off";
+	const css =
+		options.css === undefined ? configured?.css : (options.css ?? undefined);
 
 	const rebuild = async (): Promise<void> => {
 		const result = await build({
@@ -40,8 +49,11 @@ export async function setupDevClient(
 			outDir,
 			mode: "development",
 			hydrate,
+			css,
 		});
 		manifest.entry = result.clientManifest.entry;
+		if (result.clientManifest.css) manifest.css = result.clientManifest.css;
+		else delete manifest.css;
 		// Replace keys so removed islands/pages disappear from the manifest.
 		replaceRecord(manifest.islands, result.clientManifest.islands);
 		replaceRecord(manifest.pages, result.clientManifest.pages);
@@ -86,12 +98,15 @@ function replaceRecord(
 }
 
 // `sordo dev` runs from the project root, so the config there is the app's.
-// A missing or invalid config falls back to "off" — the dev client must boot.
-async function configuredHydrate(): Promise<HydrateDefault> {
+// A missing or invalid config falls back to defaults — the dev client must boot.
+async function configuredDefaults(): Promise<{
+	hydrate: HydrateDefault;
+	css?: CssOption;
+}> {
 	try {
 		const { config } = await loadConfig(process.cwd());
-		return config.render.hydrate;
+		return { hydrate: config.render.hydrate, css: config.css };
 	} catch {
-		return "off";
+		return { hydrate: "off" };
 	}
 }

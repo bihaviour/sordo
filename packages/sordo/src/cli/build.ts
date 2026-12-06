@@ -65,6 +65,7 @@ export async function runBuild(
 			compile,
 			plugins,
 			hydrate: config.render.hydrate,
+			css: config.css,
 		});
 	} catch (err) {
 		failure = err as Error;
