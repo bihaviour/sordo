@@ -72,12 +72,19 @@ sordo deploy            # build then dispatch to an installed deploy plugin
 sordo secret            # manage dev-time secrets in the OS keychain
 ```
 
-On `--target edge`, client chunks and CSS are inlined into `dist/worker.js` by
+`sordo build --target edge` writes the Worker to `.sordo/worker.js` (the
+`outDir`, default `./.sordo`; override with `--out`) and prints that path as its
+last line. Point wrangler's `main` at it (see the `wrangler.jsonc` below).
+
+Client chunks, CSS and `public/` files are inlined into `worker.js` by
 default. Set `adapter: { edge: { assets: "external" } }` to write them (and
-`public/`) to `dist/worker-assets/` instead — URL paths mirror the directory,
+`public/`) to `.sordo/worker-assets/` instead — URL paths mirror the directory,
 with a `_headers` file and `manifest.json` — and upload that directory as
-Workers static assets. `sordo build` warns when `worker.js` nears the 3 MB gz
-free-plan limit.
+Workers static assets. The build reports the inlined `public/` total and its
+largest files, warns when the gzipped `worker.js` reaches
+`adapter.edge.warnBytes` (default 2.4 MB, 80% of the 3 MB free-plan limit) and
+fails above `adapter.edge.maxBytes` (default 10 MB, the paid-plan limit; set
+`3 * 1024 * 1024` on the free plan).
 
 ### Deploying to Cloudflare Workers
 

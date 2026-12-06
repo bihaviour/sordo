@@ -80,13 +80,21 @@ async function generateConfig(
 	const hasAssets = await Bun.file(
 		join(outDir, "worker-assets", "manifest.json"),
 	).exists();
+	const name = await workerName(cwd, options.name);
 	const config: Record<string, unknown> = {
-		name: await workerName(cwd, options.name),
+		name,
 		main: "worker.js",
 		compatibility_date:
 			options.compatibilityDate ?? new Date().toISOString().slice(0, 10),
 	};
 	if (hasAssets) config.assets = { directory: "worker-assets" };
+	// Wrangler only warns on an unknown --env and then deploys the top-level
+	// (production-named) Worker, so the env must exist in the generated config.
+	if (options.wranglerEnv) {
+		config.env = {
+			[options.wranglerEnv]: { name: `${name}-${options.wranglerEnv}` },
+		};
+	}
 	const path = join(outDir, "wrangler.generated.jsonc");
 	await Bun.write(path, `${JSON.stringify(config, null, 2)}\n`);
 	return path;
@@ -98,6 +106,8 @@ export function cloudflare(
 	const run = options.run ?? spawnRunner;
 	return {
 		name: PLUGIN_NAME,
+		// Keep in step with the `sordo` peerDependency range in package.json.
+		compat: ">=0.3.0",
 		deployTarget: "edge",
 		async deploy(
 			artifacts: DeployArtifacts,

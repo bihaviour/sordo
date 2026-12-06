@@ -37,7 +37,7 @@ sordo deploy --target edge
 | `name` | package.json `name` | Worker name in the generated config |
 | `config` | auto-detect | Path to your own Wrangler config |
 | `compatibilityDate` | today (UTC) | Generated config only |
-| `wranglerEnv` | — | `wrangler deploy --env <name>` |
+| `wranglerEnv` | — | `wrangler deploy --env <name>`; a generated config gets an `env.<name>` block deploying `<name>-<env>`, so staging never overwrites production |
 | `dryRun` | `false` | `--dry-run`; also `SORDO_DEPLOY_DRY_RUN=1` |
 | `args` | — | Extra `wrangler deploy` arguments |
 

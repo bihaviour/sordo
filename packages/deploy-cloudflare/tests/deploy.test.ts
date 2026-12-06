@@ -35,6 +35,7 @@ test("targets edge and has a stable plugin name", () => {
 	const p = cloudflare();
 	expect(p.deployTarget).toBe("edge");
 	expect(p.name).toBe("@sordo/deploy-cloudflare");
+	expect(p.compat).toBe(">=0.3.0");
 });
 
 test("generates a config next to worker.js and returns the workers.dev URL", async () => {
@@ -103,4 +104,23 @@ test("fails when wrangler exits non-zero", async () => {
 	await expect(
 		cloudflare({ run }).deploy(artifacts(), { cwd, logger }),
 	).rejects.toThrow("exited with 1");
+});
+
+test("wranglerEnv with a generated config defines env.<name> so it never deploys the unsuffixed Worker", async () => {
+	const { calls, run } = recorder();
+	await cloudflare({ run, name: "site", wranglerEnv: "staging" }).deploy(
+		artifacts(),
+		{ cwd, logger },
+	);
+	const cfg = await Bun.file(join(outDir, "wrangler.generated.jsonc")).json();
+	expect(cfg.name).toBe("site");
+	expect(cfg.env).toEqual({ staging: { name: "site-staging" } });
+	expect(calls[0]).toContain("staging");
+});
+
+test("generated config has no env block without wranglerEnv", async () => {
+	const { run } = recorder();
+	await cloudflare({ run, name: "site" }).deploy(artifacts(), { cwd, logger });
+	const cfg = await Bun.file(join(outDir, "wrangler.generated.jsonc")).json();
+	expect(cfg.env).toBeUndefined();
 });

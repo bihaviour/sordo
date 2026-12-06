@@ -18,9 +18,9 @@ export const edgeAdapter: Adapter = {
 		input: AdapterBuildInput,
 		ctx: AdapterContext,
 	): Promise<EmittedArtifacts> {
-		// Surface the worker module under the canonical name spec 12 promises
-		// (`dist/worker.js`). Bun.build wrote it as `<outDir>/server/server-entry.js`;
-		// we re-emit it at `<outDir>/worker.js` so deploy plugins and ad-hoc CLIs
+		// Surface the worker module under a predictable name. Bun.build wrote it as
+		// `<outDir>/server/server-entry.js`; we re-emit it at `<outDir>/worker.js`
+		// (`.sordo/worker.js` by default, not `dist/`) so deploy plugins and ad-hoc CLIs
 		// (`wrangler deploy <file>`) can find a predictable path.
 		const workerPath = `${ctx.outDir}/worker.js`;
 		if (!input.serverEntryOut) {

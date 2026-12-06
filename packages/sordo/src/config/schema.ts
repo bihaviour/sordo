@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { Plugin } from "../plugin/index.ts";
 
+const MB = 1024 * 1024;
+const EDGE_WARN_BYTES = Math.round(0.8 * 3 * MB);
+const EDGE_MAX_BYTES = 10 * MB;
+
 const PluginSchema = z.custom<Plugin>(
 	(v) =>
 		typeof v === "object" &&
@@ -97,10 +101,27 @@ export const SordoConfigSchema = z.object({
 					// "inline" bakes client chunks + CSS into worker.js; "external" writes
 					// them to <outDir>/worker-assets for Workers static assets.
 					assets: z.enum(["inline", "external"]).default("inline"),
+					// gzipped worker.js size that triggers a warning (default 2.4 MB =
+					// 80% of the 3 MB free-plan limit).
+					warnBytes: z.number().int().positive().default(EDGE_WARN_BYTES),
+					// gzipped worker.js size above which the build fails (default 10 MB,
+					// the paid-plan limit; set 3 MB on the free plan).
+					maxBytes: z.number().int().positive().default(EDGE_MAX_BYTES),
 				})
-				.default({ assets: "inline" }),
+				.default({
+					assets: "inline",
+					warnBytes: EDGE_WARN_BYTES,
+					maxBytes: EDGE_MAX_BYTES,
+				}),
 		})
-		.default({ bun: { compile: false }, edge: { assets: "inline" } }),
+		.default({
+			bun: { compile: false },
+			edge: {
+				assets: "inline",
+				warnBytes: EDGE_WARN_BYTES,
+				maxBytes: EDGE_MAX_BYTES,
+			},
+		}),
 	// Generated agent-manifest target(s). Defaults to "CLAUDE.md" so the
 	// manifest lands in the same file Claude already reads. The CLI splices
 	// the manifest between fenced markers so any human-written content
