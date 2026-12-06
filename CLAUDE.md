@@ -7,10 +7,10 @@ Node), HTTP comes from `Bun.serve`, bundling from `Bun.build`, filesystem
 discovery from `Bun.Glob`. UI is React 19 via `renderToReadableStream`. Build
 targets are `bun` and `edge`.
 
-This repo is a Bun workspace monorepo with two packages:
+This repo is a Bun workspace monorepo. The two main packages (plus `@sordo/deploy-cloudflare` and the deprecated shims, see "Package names"):
 
-- [`packages/sordo`](packages/sordo/CLAUDE.md) — the framework itself
-- [`packages/create-sordo`](packages/create-sordo/CLAUDE.md) — the official scaffolder
+- [`packages/sordo`](packages/sordo/CLAUDE.md) — the framework itself (`@sordo/core`)
+- [`packages/create-sordo`](packages/create-sordo/CLAUDE.md) — the official scaffolder (`@sordo/create`)
 
 Read the package-level `CLAUDE.md` for the package you're touching. The notes
 below apply to the whole repo.
