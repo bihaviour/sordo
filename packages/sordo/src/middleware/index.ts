@@ -33,6 +33,8 @@ export interface SordoContext {
 	json(body: unknown, init?: ResponseInit): Response;
 	html(body: string | ReadableStream, init?: ResponseInit): Response;
 	redirect(to: string, status?: 301 | 302 | 303 | 307 | 308): Response;
+	// Responds 404 with the app's `app/routes/_404.tsx` page, or plain text if none.
+	notFound(): Response | Promise<Response>;
 }
 
 export type Handler = (
@@ -69,6 +71,7 @@ export function compose(middlewares: Middleware[], handler: Handler): Handler {
 export function makeContext(
 	req: Request,
 	params: Record<string, string> = {},
+	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>,
 ): SordoContext {
 	let urlCache: URL | null = null;
 	let cookiesCache: unknown;
@@ -120,6 +123,11 @@ export function makeContext(
 		json: jsonResponse,
 		html: htmlResponse,
 		redirect: redirectResponse,
+		notFound() {
+			return renderNotFound
+				? renderNotFound(req, ctx)
+				: new Response("Not Found", { status: 404 });
+		},
 	};
 	return ctx;
 }
