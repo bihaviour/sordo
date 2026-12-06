@@ -19,7 +19,7 @@
 		"./plugin": "./src/plugin/index.ts"
 	},
 	"bin": {
-		"sordo": "./bin/sordo.ts"
+		"sordo": "bin/sordo.ts"
 	},
 	"files": [
 		"bin",

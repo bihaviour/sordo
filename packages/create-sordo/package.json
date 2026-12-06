@@ -5,7 +5,7 @@
 	"description": "Scaffolder for new Sordo projects.",
 	"license": "MIT",
 	"bin": {
-		"create-sordo": "./bin/create-sordo.ts"
+		"create-sordo": "bin/create-sordo.ts"
 	},
 	"exports": {
 		".": "./src/index.ts"
