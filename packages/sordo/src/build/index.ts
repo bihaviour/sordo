@@ -219,23 +219,39 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		manifest.css = cssOut.href;
 	}
 
+	// Listed once here: the inline list below and adapter.emit both read it.
+	const assets = await copyAssets(appDir, outDir, { write: !compile });
+
 	// Non-compiled servers (bun + edge) serve every client output (island and
 	// page chunks, the CSS sheet and its assets) from bytes inlined at build
 	// time; compile mode embeds client/ into the binary instead.
-	const assets = await copyAssets(appDir, outDir, { write: !compile });
 	let inlineAssetsPath: string | undefined;
 	const externalAssets = target === "edge" && options.edgeAssets === "external";
 	if (!compile && !externalAssets) {
-		const clientFiles: Array<{ url: string; path: string; mutable?: boolean }> =
-			(await collectClientChunks(clientOutDir)).map((c) => ({
-				url: c.url,
-				path: c.src,
-			}));
+		const clientFiles: Array<{
+			url: string;
+			path: string;
+			mutable?: boolean;
+			etag?: string;
+		}> = (await collectClientChunks(clientOutDir)).map((c) => ({
+			url: c.url,
+			path: c.src,
+		}));
 		// Edge has no filesystem at runtime, so public/ is inlined too, served
-		// at /_sordo/assets/<name> like the external layout.
+		// at /_sordo/assets/<name> like the external layout. Requests arrive
+		// percent-encoded, so the key must be too.
 		if (target === "edge") {
 			for (const a of assets) {
-				clientFiles.push({ url: a.publicPath, path: a.src, mutable: true });
+				clientFiles.push({
+					// Round-trip through URL so the key matches `new URL(req.url).pathname`.
+					url: new URL(
+						a.publicPath.split("/").map(encodeURIComponent).join("/"),
+						"http://x",
+					).pathname,
+					path: a.src,
+					mutable: true,
+					etag: a.hash,
+				});
 			}
 		}
 		if (clientFiles.length > 0) {

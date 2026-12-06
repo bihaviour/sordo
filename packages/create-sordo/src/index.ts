@@ -145,6 +145,9 @@ export async function run(argv: string[]): Promise<number> {
 	// Gating (spec 18 §Behavior): backend has no UI surface; only full-stack
 	// projects can be a monorepo or use the container target.
 	if (args.type === "backend") args.ui = false;
+	// Deploy plugins only apply to the edge target; the README and package.json
+	// would otherwise describe a plugin that isn't installed.
+	if (args.target !== "edge") args.deploy = "none";
 	if (args.type !== "fullstack") {
 		args.monorepo = false;
 		if (args.target === "container") {
@@ -560,13 +563,21 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 		);
 	}
 	if (wantsCloudflarePlugin(args) && !/\bplugins:/.test(nextText)) {
+		const importRe = /^(import \{ defineConfig \} from "sordo\/config";\n)/;
+		const targetRe = /target:\s*"(bun|edge)",?\n/;
+		// Patch both or neither: a plugins entry without its import won't load.
+		if (!importRe.test(nextText) || !targetRe.test(nextText)) {
+			throw new Error(
+				"create-sordo: sordo.config.ts template no longer matches the Cloudflare plugin patch",
+			);
+		}
 		nextText = nextText
 			.replace(
-				/^(import \{ defineConfig \} from "sordo\/config";\n)/,
+				importRe,
 				`$1import { cloudflare } from "@sordo/deploy-cloudflare";\n`,
 			)
 			.replace(
-				/target:\s*"(bun|edge)",?\n/,
+				targetRe,
 				(m) =>
 					`${m.replace(/,?\n$/, ",\n")}\tplugins: [cloudflare({ name: ${JSON.stringify(args.name)} })],\n`,
 			);

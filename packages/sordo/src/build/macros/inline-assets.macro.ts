@@ -12,9 +12,10 @@ export async function INLINE_ASSETS(
 		url: string;
 		path: string;
 		mutable?: boolean;
+		etag?: string;
 	}>;
 	const out: Record<string, InlineAsset> = {};
-	for (const { url, path, mutable } of list) {
+	for (const { url, path, mutable, etag } of list) {
 		const file = Bun.file(path);
 		const type = file.type || "application/octet-stream";
 		out[url] = {
@@ -26,6 +27,7 @@ export async function INLINE_ASSETS(
 						base64: true,
 					}),
 			...(mutable ? { mutable } : {}),
+			...(etag ? { etag } : {}),
 		};
 	}
 	return out;

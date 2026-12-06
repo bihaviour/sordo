@@ -182,6 +182,30 @@ test("--deploy cloudflare on edge wires the deploy plugin and tailwindcss", asyn
 	}
 });
 
+test("--deploy is ignored off the edge target (no plugin, no deploy README)", async () => {
+	const root = await mktemp();
+	const prev = process.cwd();
+	process.chdir(root);
+	try {
+		const code = await run([
+			"demo",
+			"--no-install",
+			"--no-git",
+			"--target",
+			"bun",
+			"--deploy",
+			"cloudflare",
+		]);
+		expect(code).toBe(0);
+		const pkg = await Bun.file(`${root}/demo/package.json`).json();
+		expect(pkg.devDependencies["@sordo/deploy-cloudflare"]).toBeUndefined();
+		const readme = await Bun.file(`${root}/demo/README.md`).text();
+		expect(readme).not.toContain("**Cloudflare**");
+	} finally {
+		process.chdir(prev);
+	}
+});
+
 test("refuses non-empty target directory", async () => {
 	const root = await mktemp();
 	await Bun.write(`${root}/demo/already-here.txt`, "hi");

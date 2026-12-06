@@ -31,6 +31,10 @@ export function missingPackageHint(msgs: string): string {
 	)) {
 		const spec = m[1] as string;
 		if (spec.startsWith(".") || spec.startsWith("/")) continue;
+		// Aliases, builtins and file-like specifiers (a missing url() asset)
+		// are not installable packages.
+		if (/^(@\/|~|node:|bun:)/.test(spec)) continue;
+		if (/\.(?:[a-z0-9]{1,5})$/i.test(spec) && spec.includes("/")) continue;
 		const parts = spec.split("/");
 		pkgs.add(
 			spec.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] as string),

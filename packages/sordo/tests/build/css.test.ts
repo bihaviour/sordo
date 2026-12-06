@@ -310,6 +310,14 @@ test("missingPackageHint reduces subpaths to the package and skips relative impo
 	expect(missingPackageHint("syntax error")).toBe("");
 });
 
+test("missingPackageHint ignores missing assets, aliases and builtins", () => {
+	expect(missingPackageHint("Can't resolve 'images/bg.png' in '/app'")).toBe(
+		"",
+	);
+	expect(missingPackageHint('Could not resolve: "@/components/x"')).toBe("");
+	expect(missingPackageHint('Could not resolve: "node:fs"')).toBe("");
+});
+
 test("binary inline assets decode to their original bytes", async () => {
 	const res = inlineAssetResponse({
 		type: "image/png",
