@@ -1,6 +1,6 @@
 {
 	"name": "@sordo/create",
-	"version": "0.5.0",
+	"version": "1.0.0",
 	"description": "Scaffolder for new Sordo projects.",
 	"repository": {
 		"type": "git",
