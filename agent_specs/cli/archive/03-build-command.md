@@ -22,9 +22,9 @@ sordo build [--target bun|edge] [--out <dir>] [--cwd <path>] [--config <path>]
 ## Behavior
 
 1. Load config ([06](./06-config-loading.md)). `--target` overrides `config.target`. Allowed values: `bun`, `edge`. `cloudflare` / `vercel` / etc. are **deploy plugin** concerns, not build targets.
-2. Invoke the framework `build()` ([04](../../framework/draft/phase-1/04-build.md)) with `mode: "production"`.
-3. Run the target's adapter `emit` step ([12](../../framework/draft/phase-2/12-edge-adapters.md)). For `edge`, this produces a portable `dist/worker.js`. Any installed deploy plugin's `onBuildEnd` hook then emits vendor-specific config (`wrangler.toml`, `vercel.json`, etc.).
-4. Generate `AGENTS.md` ([11](../../framework/draft/phase-3/11-agents-md-generator.md)) at the project root.
+2. Invoke the framework `build()` ([04](../../framework/archive/phase-1/04-build.md)) with `mode: "production"`.
+3. Run the target's adapter `emit` step ([12](../../framework/archive/phase-2/12-edge-adapters.md)). For `edge`, this produces a portable `dist/worker.js`. Any installed deploy plugin's `onBuildEnd` hook then emits vendor-specific config (`wrangler.toml`, `vercel.json`, etc.).
+4. Generate `AGENTS.md` ([11](../../framework/archive/phase-3/11-agents-md-generator.md)) at the project root.
 5. Print a build summary:
    - Time taken.
    - Output dir.

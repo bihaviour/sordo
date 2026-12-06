@@ -12,7 +12,7 @@ depends_on: [rfc-bun-secrets]
 
 ## Purpose
 
-Manage dev-time secrets stored in the OS keychain via `Bun.secrets`. This is the developer-facing companion to the `secrets:` config field in [framework 08-config](../../framework/draft/phase-2/08-config.md). Production environments never touch the keychain — they read from `Bun.env` / vendor bindings only.
+Manage dev-time secrets stored in the OS keychain via `Bun.secrets`. This is the developer-facing companion to the `secrets:` config field in [framework 08-config](../../framework/archive/phase-2/08-config.md). Production environments never touch the keychain — they read from `Bun.env` / vendor bindings only.
 
 ## Usage
 

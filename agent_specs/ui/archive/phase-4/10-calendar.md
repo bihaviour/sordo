@@ -38,7 +38,7 @@ export const island = true
 
 ## Sordo adjustments
 
-- Default `weekStartsOn` reads from the `Direction` provider (see [22-direction](./22-direction.md)) and locale defaults.
+- Default `weekStartsOn` reads from the `Direction` provider (see [22-direction](../phase-1/22-direction.md)) and locale defaults.
 - `Date` is forbidden as an island prop. Pass `defaultMonth` as an ISO string and the component parses it in-island.
 - Removes `forwardRef`.
 

@@ -11,7 +11,7 @@ last_reviewed: 2026-05-24
 
 ## Purpose
 
-Take a built Sordo app and push it to the configured host. The framework core is vendor-neutral — the actual deploy step is owned by an installed **deploy plugin** ([framework 09-plugins](../../framework/draft/phase-4/09-plugins.md)). `sordo deploy` is dispatch + ergonomics; the plugin does the upload.
+Take a built Sordo app and push it to the configured host. The framework core is vendor-neutral — the actual deploy step is owned by an installed **deploy plugin** ([framework 09-plugins](../../framework/archive/phase-4/09-plugins.md)). `sordo deploy` is dispatch + ergonomics; the plugin does the upload.
 
 ## Usage
 

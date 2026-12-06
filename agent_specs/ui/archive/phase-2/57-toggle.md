@@ -36,7 +36,7 @@ export const island = true
 ## Sordo adjustments
 
 - Removes `forwardRef`.
-- `toggleVariants` exported for use by [58-toggle-group](./58-toggle-group.md).
+- `toggleVariants` exported for use by [58-toggle-group](../phase-3/58-toggle-group.md).
 
 ## Acceptance criteria
 

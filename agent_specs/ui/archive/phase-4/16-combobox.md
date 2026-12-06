@@ -25,7 +25,7 @@ Searchable single-select — Popover + Command + List. Mirrors shadcn `Combobox`
 
 ## Public API
 
-The Combobox is delivered as a **composed example** in `app/components/ui/combobox.tsx`, not as a tightly-wrapped primitive. Required pieces are imported from [17-command](./17-command.md) and [39-popover](./39-popover.md):
+The Combobox is delivered as a **composed example** in `app/components/ui/combobox.tsx`, not as a tightly-wrapped primitive. Required pieces are imported from [17-command](./17-command.md) and [39-popover](../phase-3/39-popover.md):
 
 ```ts
 export function Combobox<T>(props: {

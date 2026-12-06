@@ -12,7 +12,7 @@ notes: Phase 0 ships a defaults-only skeleton; Phase 2 adds the full validated s
 
 ## Purpose
 
-A single shared routine every CLI command calls to find, load, and validate `sordo.config.ts`. The framework spec [08-config](../../framework/draft/phase-2/08-config.md) defines the file's *shape*; this spec defines the CLI's *resolution* behavior.
+A single shared routine every CLI command calls to find, load, and validate `sordo.config.ts`. The framework spec [08-config](../../framework/archive/phase-2/08-config.md) defines the file's *shape*; this spec defines the CLI's *resolution* behavior.
 
 ## Public surface
 

@@ -30,7 +30,7 @@ export const island = true
 
 ## Sordo adjustments
 
-- This is the recommended select for server forms; [44-select](./44-select.md) is for richer client-only UX.
+- This is the recommended select for server forms; [44-select](../phase-3/44-select.md) is for richer client-only UX.
 
 ## Acceptance criteria
 
