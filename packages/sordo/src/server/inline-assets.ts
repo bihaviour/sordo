@@ -1,4 +1,5 @@
-// Build-time-inlined static files (the hashed CSS sheet and its url() assets).
+// Build-time-inlined client outputs: hashed island/page chunks, the CSS sheet
+// and its url() assets.
 // Kept free of Bun APIs: the edge worker imports this too.
 export interface InlineAsset {
 	type: string;

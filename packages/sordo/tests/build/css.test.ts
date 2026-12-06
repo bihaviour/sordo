@@ -151,7 +151,12 @@ describe("build without a css entry", () => {
 		expect(res.clientManifest.css).toBeUndefined();
 		const manifest = await Bun.file(`${outDir}/manifest.json`).json();
 		expect("css" in manifest).toBeFalse();
-		expect(await Bun.file(`${outDir}/inline-assets.json`).exists()).toBe(false);
+		// inline-assets.json still lists JS chunks (#64); just no stylesheet.
+		const inlined = Bun.file(`${outDir}/inline-assets.json`);
+		const urls = (await inlined.exists())
+			? ((await inlined.json()) as Array<{ url: string }>).map((a) => a.url)
+			: [];
+		expect(urls.filter((u) => u.endsWith(".css"))).toEqual([]);
 		const cssFiles = await Array.fromAsync(
 			new Bun.Glob("**/*.css").scan({ cwd: outDir }),
 		);
