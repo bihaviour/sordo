@@ -22,8 +22,9 @@ export interface CssBuildInput {
 
 const TAILWIND_RE = /@import\s+(?:url\(\s*)?["']tailwindcss["']|@tailwind\s/;
 
-// Bun reports an unresolvable import as `Could not resolve: "pkg"`.
-function missingPackageHint(msgs: string): string {
+// Bun logs an unresolvable import as `Could not resolve: "pkg"`, and
+// bun-plugin-tailwind as `Can't resolve 'pkg' in '<dir>'`.
+export function missingPackageHint(msgs: string): string {
 	const pkgs = new Set<string>();
 	for (const m of msgs.matchAll(
 		/(?:resolve|find)[^"'`\n]*["'`]([^"'`]+)["'`]/gi,

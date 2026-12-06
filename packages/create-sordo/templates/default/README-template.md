@@ -116,8 +116,10 @@ docker run -p 3000:3000 {{name}}
 <!-- if:deploy=cloudflare -->
 ## Deploy
 
-This project is configured for **Cloudflare** deployment. See the
-`@sordo/deploy-cloudflare` plugin docs for the next steps.
+This project is configured for **Cloudflare** deployment: the
+`@sordo/deploy-cloudflare` plugin is installed and listed in `sordo.config.ts`
+(edge target only). Run `bunx wrangler login`, then `bunx sordo deploy`. See
+the plugin docs for options.
 <!-- /if -->
 <!-- if:deploy=vercel -->
 ## Deploy

@@ -61,6 +61,32 @@ test("edge worker dispatches a real request and exposes :param via dispatch", as
 	expect(res).toBeInstanceOf(Response);
 });
 
+test("inline edge worker serves public/ files under /_sordo/assets without immutable caching", async () => {
+	const outDir = await makeOut();
+	const publicDir = join(FIXTURES, "no-middleware-app/app/public");
+	created.push(publicDir);
+	await Bun.write(join(publicDir, "hello.txt"), "hello from public");
+	await build({
+		appDir: join(FIXTURES, "no-middleware-app/app"),
+		outDir,
+		target: "edge",
+		mode: "production",
+	});
+	const mod = (await import(`${outDir}/worker.js`)) as {
+		default: {
+			fetch: (req: Request, env?: unknown, ctx?: unknown) => Promise<Response>;
+		};
+	};
+	const res = await mod.default.fetch(
+		new Request("http://x/_sordo/assets/hello.txt"),
+		{},
+		undefined,
+	);
+	expect(res.status).toBe(200);
+	expect(await res.text()).toBe("hello from public");
+	expect(res.headers.get("cache-control")).not.toContain("immutable");
+});
+
 test("edge worker dispatch runs the response finalizer (X-Request-Id, spec 19)", async () => {
 	const outDir = await makeOut();
 	await build({

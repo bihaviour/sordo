@@ -4,6 +4,7 @@ import type { BunPlugin } from "bun";
 import {
 	buildCss,
 	loadTailwindPlugin,
+	missingPackageHint,
 	usesTailwind,
 } from "../../src/build/css.ts";
 import { build } from "../../src/build/index.ts";
@@ -290,6 +291,23 @@ test("css build failure surfaces the missing package", async () => {
 			mode: "development",
 		}),
 	).rejects.toThrow(/definitely-not-installed-pkg/);
+});
+
+test("missingPackageHint names the package from bun-plugin-tailwind's log", () => {
+	const hint = missingPackageHint(
+		"Can't resolve 'tailwindcss' in '/app/styles'",
+	);
+	expect(hint).toContain("tailwindcss");
+	expect(hint).toContain("bun add -d tailwindcss");
+});
+
+test("missingPackageHint reduces subpaths to the package and skips relative imports", () => {
+	const hint = missingPackageHint(
+		'Could not resolve: "@scope/pkg/sub"\nCould not resolve: "./local.css"',
+	);
+	expect(hint).toContain("bun add -d @scope/pkg`");
+	expect(hint).not.toContain("local");
+	expect(missingPackageHint("syntax error")).toBe("");
 });
 
 test("binary inline assets decode to their original bytes", async () => {

@@ -222,6 +222,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	// Non-compiled servers (bun + edge) serve every client output (island and
 	// page chunks, the CSS sheet and its assets) from bytes inlined at build
 	// time; compile mode embeds client/ into the binary instead.
+	const assets = await copyAssets(appDir, outDir, { write: !compile });
 	let inlineAssetsPath: string | undefined;
 	const externalAssets = target === "edge" && options.edgeAssets === "external";
 	if (!compile && !externalAssets) {
@@ -233,7 +234,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		// Edge has no filesystem at runtime, so public/ is inlined too, served
 		// at /_sordo/assets/<name> like the external layout.
 		if (target === "edge") {
-			for (const a of await copyAssets(appDir, outDir, { write: false })) {
+			for (const a of assets) {
 				clientFiles.push({ url: a.publicPath, path: a.src, mutable: true });
 			}
 		}
@@ -329,8 +330,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			? serverOutput.path
 			: `${serverOutDir}/server-entry.js`;
 	}
-
-	const assets = await copyAssets(appDir, outDir, { write: !compile });
 
 	const emitted = await adapter.emit(
 		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets, clientOutDir },

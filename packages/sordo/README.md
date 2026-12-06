@@ -145,9 +145,12 @@ declare module "sordo/middleware" {
 ```
 
 By default `worker.js` is self-contained (client chunks and CSS are inlined), so
-`main` is the only file Wrangler needs. With `adapter.edge.assets: "external"`
-also set `assets.directory`; files from `app/public/` are then served at
-`/_sordo/assets/<name>` (not at `/<name>`). Only `config.env.public` values are
+`main` is the only file Wrangler needs. Files from `app/public/` are inlined
+too and served at `/_sordo/assets/<name>` (not at `/<name>`), with
+`must-revalidate` caching since their names are not content-hashed; they count
+toward the worker's size, so keep large files out of `public/`. With
+`adapter.edge.assets: "external"` also set `assets.directory`, and the same
+files are served from there instead. Only `config.env.public` values are
 inlined at build; secrets never are.
 
 UI components (upstream shadcn/ui, local paths, or registries):
