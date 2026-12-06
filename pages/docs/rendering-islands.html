@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rendering &amp; islands · Patties</title>
+<title>Rendering &amp; islands · Sordo</title>
 <meta name="description" content="React rendering, page metadata, and client hydration.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,7 +18,7 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-review">Guide</span></div>
 <h1>Rendering &amp; islands</h1>
-<p class="lede">Patties renders pages with React server rendering using <code>renderToReadableStream</code>.</p>
+<p class="lede">Sordo renders pages with React server rendering using <code>renderToReadableStream</code>.</p>
 </header>
 <section>
 <h2>Page modules</h2>
@@ -30,7 +30,7 @@
 <li>optionally <code>loader(req, ctx)</code> — runs on the server before render; its result reaches the component as the <code>data</code> prop. Return a <code>Response</code> (e.g. a redirect) to skip rendering.</li>
 <li>optionally <code>hydrate</code> — a literal boolean opting the page into whole-tree hydration (below)</li>
 </ul>
-<p>If <code>meta</code> is missing and <code>head()</code> is also absent, Patties emits a default HTML head for the current pathname.</p>
+<p>If <code>meta</code> is missing and <code>head()</code> is also absent, Sordo emits a default HTML head for the current pathname.</p>
 </section>
 <section>
 <h2>Shell and response shape</h2>
@@ -38,15 +38,15 @@
 </section>
 <section>
 <h2>Islands</h2>
-<p>Client islands are discovered from <code>app/islands/</code> during the build. Patties generates a client entry, bundles the island graph for the browser, and writes a manifest that maps islands to emitted chunks.</p>
-<p>Projects with zero islands are still valid. In that case Patties keeps the client manifest empty and skips the browser bundle output.</p>
+<p>Client islands are discovered from <code>app/islands/</code> during the build. Sordo generates a client entry, bundles the island graph for the browser, and writes a manifest that maps islands to emitted chunks.</p>
+<p>Projects with zero islands are still valid. In that case Sordo keeps the client manifest empty and skips the browser bundle output.</p>
 </section>
 <section>
 <h2>Whole-tree hydration</h2>
-<p>Islands are the default. A page can instead hydrate its entire React subtree as one root with <code>export const hydrate = true</code>, or every page can by default with <code>render: { hydrate: "pages" }</code> in <code>patties.config.ts</code> (opt out with <code>hydrate = false</code>). Inside such a page, function props and context shared across components work freely — only the page's own props cross the wire.</p>
+<p>Islands are the default. A page can instead hydrate its entire React subtree as one root with <code>export const hydrate = true</code>, or every page can by default with <code>render: { hydrate: "pages" }</code> in <code>sordo.config.ts</code> (opt out with <code>hydrate = false</code>). Inside such a page, function props and context shared across components work freely — only the page's own props cross the wire.</p>
 <pre><code>export const hydrate = true;
 
-export async function loader(req: Request, ctx: PattiesContext) {
+export async function loader(req: Request, ctx: SordoContext) {
   return { user: await db.user(ctx.params.id), seen: new Date() };
 }
 // Optional: make non-JSON data survive the trip (server → client).
@@ -54,23 +54,23 @@ export const serialize = (d) =&gt; ({ ...d, seen: d.seen.toISOString() });
 export const deserialize = (j) =&gt; ({ ...j, seen: new Date(j.seen) });
 
 export default function User({ id, data }) { /* … */ }</code></pre>
-<p>The server serializes <code>{ params, data }</code> into a <code>&lt;script type="application/json" id="__patties_bootstrap"&gt;</code> outside <code>#root</code>, and the page's own chunk hydrates with exactly those props. <code>loader</code> and <code>serialize</code> — and any imports only they use — are stripped from the browser bundle at build time. Pages without <code>hydrate</code> still ship zero JS. See <a href="shadcn.html">Using upstream shadcn/ui</a> for the main use case.</p>
+<p>The server serializes <code>{ params, data }</code> into a <code>&lt;script type="application/json" id="__sordo_bootstrap"&gt;</code> outside <code>#root</code>, and the page's own chunk hydrates with exactly those props. <code>loader</code> and <code>serialize</code> — and any imports only they use — are stripped from the browser bundle at build time. Pages without <code>hydrate</code> still ship zero JS. See <a href="shadcn.html">Using upstream shadcn/ui</a> for the main use case.</p>
 </section>
 <section>
 <h2>Client-side navigation</h2>
-<p>Between hydrated pages, use <code>Link</code> from <code>patties/client</code>:</p>
-<pre><code>import { Link } from "patties/client";
+<p>Between hydrated pages, use <code>Link</code> from <code>sordo/client</code>:</p>
+<pre><code>import { Link } from "sordo/client";
 
 &lt;Link href="/realms/acme/clients"&gt;Clients&lt;/Link&gt;</code></pre>
-<p>A click fetches the target's bootstrap payload (middleware and <code>loader()</code> run as usual, answered as JSON via the <code>x-patties-nav</code> request header), loads its page chunk, pushes history, updates the title, and re-renders the existing React root. Back/forward work the same way. Hover or focus prefetches. When the target isn't a hydrated page — or anything goes wrong — it falls back to a normal page load, and on zero-JS or island pages <code>Link</code> is a plain <code>&lt;a&gt;</code>. <code>navigate(href)</code> and <code>prefetch(href)</code> are exported for programmatic use.</p>
+<p>A click fetches the target's bootstrap payload (middleware and <code>loader()</code> run as usual, answered as JSON via the <code>x-sordo-nav</code> request header), loads its page chunk, pushes history, updates the title, and re-renders the existing React root. Back/forward work the same way. Hover or focus prefetches. When the target isn't a hydrated page — or anything goes wrong — it falls back to a normal page load, and on zero-JS or island pages <code>Link</code> is a plain <code>&lt;a&gt;</code>. <code>navigate(href)</code> and <code>prefetch(href)</code> are exported for programmatic use.</p>
 </section>
 <section>
 <h2>Dev HMR injection</h2>
-<p>In development, Patties injects the HMR client script into the rendered HTML stream before <code>&lt;/body&gt;</code>.</p>
+<p>In development, Sordo injects the HMR client script into the rendered HTML stream before <code>&lt;/body&gt;</code>.</p>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

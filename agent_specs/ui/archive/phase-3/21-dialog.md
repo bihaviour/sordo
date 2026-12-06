@@ -39,7 +39,7 @@ export function DialogDescription(props: Radix.DialogDescriptionProps & { classN
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The whole `Dialog` tree is one island root. Triggers outside the island cannot open the dialog.
 - `DialogContent` always renders `DialogTitle` (visually hidden if not provided) to satisfy ARIA — Radix logs a warning otherwise.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet · Patties specs</title>
+<title>Sheet · Sordo specs</title>
 <meta name="description" content="Side-anchored dialog (left/right/top/bottom). Mirrors shadcn Sheet. Built on @radix-ui/react-dialog with a sliding-content variant.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -32,7 +32,7 @@
 export const island = true
 </code></pre>
 <p>The remaining exports — <code>Sheet</code>, <code>SheetTrigger</code>, <code>SheetPortal</code>, <code>SheetClose</code>, <code>SheetOverlay</code>, <code>SheetHeader</code>, <code>SheetFooter</code>, <code>SheetTitle</code>, <code>SheetDescription</code> — mirror Dialog.</p>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Side-specific slide animations use Tailwind <code>data-[state=open]:</code> selectors so transitions work without JS.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li><code>side="right"</code> slides in from the right.</li><li>Same focus/keyboard semantics as Dialog.</li><li>Background scroll lock while open.</li></ul>

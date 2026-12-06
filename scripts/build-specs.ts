@@ -371,7 +371,7 @@ function page(title: string, metaDesc: string, articleInner: string): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} · Patties specs</title>
+<title>${escapeHtml(title)} · Sordo specs</title>
 <meta name="description" content="${escapeAttr(metaDesc)}">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -552,12 +552,12 @@ ${manifestGroups.join("\n")}
 		.join("\n");
 	const indexArticle =
 		`<header class="page-header">\n<h1>Design specifications</h1>\n` +
-		`<p class="lede">The complete <code>agent_specs/</code> archive — ${docs.length} documents across framework, CLI, UI, RFCs, and research. These are the design source of truth behind Patties; the <a href="../index.html">Release page</a> tracks the status of the live ones.</p>\n</header>\n${cards}\n<nav class="doc-footer" id="page-nav"></nav>`;
+		`<p class="lede">The complete <code>agent_specs/</code> archive — ${docs.length} documents across framework, CLI, UI, RFCs, and research. These are the design source of truth behind Sordo; the <a href="../index.html">Release page</a> tracks the status of the live ones.</p>\n</header>\n${cards}\n<nav class="doc-footer" id="page-nav"></nav>`;
 	await Bun.write(
 		`${OUT}/index.html`,
 		page(
 			"Design specifications",
-			"The complete agent_specs archive behind Patties.",
+			"The complete agent_specs archive behind Sordo.",
 			indexArticle,
 		),
 	);

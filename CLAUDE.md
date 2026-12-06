@@ -2,16 +2,16 @@
 
 ## What this project is
 
-`patties` is a Bun-native full-stack meta-framework. The runtime is Bun (not
+`sordo` is a Bun-native full-stack meta-framework. The runtime is Bun (not
 Node), HTTP comes from `Bun.serve`, bundling from `Bun.build`, filesystem
 discovery from `Bun.Glob`. UI is React 19 via `renderToReadableStream`. Build
 targets are `bun` and `edge`.
 
 This repo is a Bun workspace monorepo with three packages:
 
-- [`packages/patties`](packages/patties/CLAUDE.md) — the framework itself
-- [`packages/create-patties`](packages/create-patties/CLAUDE.md) — the official scaffolder
-- `packages/patties-ui` — the shadcn-compatible, copy-in component catalog (`src/registry.ts` is the source of truth; `templates/` holds the stamped source). All 60 components ship; `patties add <component>` stamps them. See `.claude/rules/ui-catalog.md`.
+- [`packages/sordo`](packages/sordo/CLAUDE.md) — the framework itself
+- [`packages/create-sordo`](packages/create-sordo/CLAUDE.md) — the official scaffolder
+- `packages/patties-ui` — the shadcn-compatible, copy-in component catalog (`src/registry.ts` is the source of truth; `templates/` holds the stamped source). All 60 components ship; `sordo add <component>` stamps them. See `.claude/rules/ui-catalog.md`.
 
 Read the package-level `CLAUDE.md` for the package you're touching. The notes
 below apply to the whole repo.
@@ -40,23 +40,23 @@ When you touch a file, leave it cleaner than you found it:
 ## Architectural rules
 
 - **Bun-native first.** Do not pull in `chokidar`, a Node `http` server, Webpack, or Vite. Prefer `Bun.serve`, `Bun.Glob`, `Bun.build`, `bun --hot` / `bun --watch`.
-- **Standards at the boundary.** Handlers receive standard `Request` and return standard `Response`. The framework adds `PattiesContext` (params, cookies, env, vars, `json/html/redirect`) — keep it thin.
+- **Standards at the boundary.** Handlers receive standard `Request` and return standard `Response`. The framework adds `SordoContext` (params, cookies, env, vars, `json/html/redirect`) — keep it thin.
 - **Do expensive thinking at build time.** Route + island discovery happens during `build`; the production server bundle must not re-scan the filesystem at runtime. Tests assert this — don't regress it.
 - **Adapters, not vendor lock-in.** Deployment targets (`bun`, `edge`) live in `src/adapters/`. Keep platform specifics out of the framework core.
 - **AI features are optional.** `@anthropic-ai/sdk` is an optional peer dep — code under `src/ai/` must not be required to import or instantiate it at module load for non-AI users.
-- **Single React copy.** `patties dev` re-execs with `--preserve-symlinks` and prefers the user-project bin path, because linked installs can otherwise resolve a second React from the framework's `node_modules` and crash SSR hooks.
+- **Single React copy.** `sordo dev` re-execs with `--preserve-symlinks` and prefers the user-project bin path, because linked installs can otherwise resolve a second React from the framework's `node_modules` and crash SSR hooks.
 
 ## Agent manifest (`CLAUDE.md` / `AGENTS.md`)
 
-`patties dev` and `patties build` regenerate an inventory of routes,
+`sordo dev` and `sordo build` regenerate an inventory of routes,
 islands, agents, tools, jobs, middleware, and env vars from the user's app.
 By default the inventory is written to `CLAUDE.md`, fenced between
-`<!-- patties:manifest-start -->` … `<!-- patties:manifest-end -->`. Anything
+`<!-- sordo:manifest-start -->` … `<!-- sordo:manifest-end -->`. Anything
 outside the markers is preserved across regenerations — so rules and notes
 above the section survive. Users override the target via
-`config.agentsMd.path` (string or `string[]`) in `patties.config.ts`.
+`config.agentsMd.path` (string or `string[]`) in `sordo.config.ts`.
 
 In this repo, the framework workspace's manifest lives in
-[`packages/patties/CLAUDE.md`](packages/patties/CLAUDE.md), generated from
+[`packages/sordo/CLAUDE.md`](packages/sordo/CLAUDE.md), generated from
 `tests/fixtures/ai-app`. CI fails on drift; regenerate with
-`bun --filter patties generate:agents-md`.
+`bun --filter sordo generate:agents-md`.

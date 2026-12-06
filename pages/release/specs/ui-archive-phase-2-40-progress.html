@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Progress · Patties specs</title>
+<title>Progress · Sordo specs</title>
 <meta name="description" content="Linear progress bar. Mirrors shadcn Progress. Built on @radix-ui/react-progress.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Progress(props: Radix.ProgressProps &amp; { className?: string; indicatorClassName?: string }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>A static-progress variant is exported as a class helper for non-island use.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Renders <code>role="progressbar"</code> with <code>aria-valuenow</code>, <code>aria-valuemax</code>.</li><li>Indicator translates correctly across all values 0–100.</li><li>Indeterminate state animates a stripe (CSS-only).</li></ul>

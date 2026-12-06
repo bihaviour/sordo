@@ -9,15 +9,15 @@ last_reviewed: 2026-05-27
 
 # Spec 17 — Dev-time island bundling
 
-This spec exists to **decide** how Patties produces hydrated islands during
-`patties dev`. It is not yet an implementation plan. The recommendation
+This spec exists to **decide** how Sordo produces hydrated islands during
+`sordo dev`. It is not yet an implementation plan. The recommendation
 section at the end is the proposal to argue with.
 
 ## Problem
 
-`patties dev` today only does SSR. Islands render to HTML but ship no
+`sordo dev` today only does SSR. Islands render to HTML but ship no
 client JS, so a `useState` / `useEffect` in `app/islands/*.tsx` is dead
-until the user runs `patties build`. The first impression for a new user
+until the user runs `sordo build`. The first impression for a new user
 is "the framework is broken" — Counter prints to the page but the button
 doesn't do anything.
 
@@ -46,10 +46,10 @@ but each axis can be argued on its own.
 
 | Option | Description | Pros | Cons |
 |---|---|---|---|
-| **A1. Startup only** | Bundle every island once at `patties dev` boot. Rely on `bun --hot` re-running the dev entry to pick up changes. | Simple. Browser always gets a chunk URL that is valid for the life of the process. | Adding a new island file mid-session does nothing until restart. Worst case for cold-start time. |
+| **A1. Startup only** | Bundle every island once at `sordo dev` boot. Rely on `bun --hot` re-running the dev entry to pick up changes. | Simple. Browser always gets a chunk URL that is valid for the life of the process. | Adding a new island file mid-session does nothing until restart. Worst case for cold-start time. |
 | **A2. Startup + eager on-change rebuild** | Bundle once at boot; on every island file save, immediately rebuild that island and publish the HMR message. | Matches user expectation of HMR. Build errors surface at save time. | Wastes CPU when the user does a sweep edit across many island files but isn't currently looking at the page. |
 | **A2′. Startup + lazy rebuild (chosen)** | Bundle once at boot. On save, mark the island _dirty_ and publish the HMR message but do **not** rebuild yet. The browser, on receiving HMR, re-fetches the chunk URL; that GET triggers the rebuild for any dirty island. | Pre-built so first page load is instant. Edits to files the user never views never trigger a build. Naturally throttles to "rebuild what's actually viewed". | Build errors from saved-but-not-viewed files surface only when the user navigates to a page that uses them (acceptable — overlay still shows them then). |
-| **A3. Fully lazy per-request** | No upfront bundle. First request for `/_patties/client/Counter.js` triggers a build for that island. Cache result, mark dirty on change. | Zero cold-start cost. | First page load is slow (must compile every island the page uses). |
+| **A3. Fully lazy per-request** | No upfront bundle. First request for `/_sordo/client/Counter.js` triggers a build for that island. Cache result, mark dirty on change. | Zero cold-start cost. | First page load is slow (must compile every island the page uses). |
 
 **Decision:** **A2′**. The eager startup pre-bundle keeps first page load
 fast; the lazy rebuild keeps the inner loop cheap when the user is editing
@@ -61,11 +61,11 @@ nothing in the watcher contract changes.
 
 | Option | Description | Pros | Cons |
 |---|---|---|---|
-| **B1. On disk under appDir** (e.g. `.patties-dev/client/`) | Bun.build writes to disk; static route serves them with `Bun.file()`. | Native `Bun.build` output path; browser gets `Content-Length`, sourcemap URLs work without extra glue; survives a Bun crash for inspection. | Requires gitignore entry. Temp dir cleanup on dispose. |
+| **B1. On disk under appDir** (e.g. `.sordo-dev/client/`) | Bun.build writes to disk; static route serves them with `Bun.file()`. | Native `Bun.build` output path; browser gets `Content-Length`, sourcemap URLs work without extra glue; survives a Bun crash for inspection. | Requires gitignore entry. Temp dir cleanup on dispose. |
 | **B2. On disk under OS temp** | Same as B1 but under `os.tmpdir()`. | No gitignore entry needed. | Less inspectable. OS temp cleanup quirks across platforms. |
 | **B3. In memory** | Capture `Bun.build` output as `Blob`s; serve from a `Map<url, Response>`. | Zero disk footprint. No cleanup. | Have to wire sourcemap URLs manually. Restart loses chunks. Memory grows with rebuild churn unless we GC old chunks. |
 
-**Decision:** **B1**. `create-patties` adds `.patties-dev/` to the
+**Decision:** **B1**. `create-sordo` adds `.sordo-dev/` to the
 template `.gitignore` (see CLI spec 09).
 
 ### Axis C — Who owns the bundler lifecycle?
@@ -73,17 +73,17 @@ template `.gitignore` (see CLI spec 09).
 | Option | Description | Pros | Cons |
 |---|---|---|---|
 | **C1. CLI owns it** | `src/cli/dev.ts` starts the bundler before importing user's `app/server.ts`, passes the handle to `start({ bundler })`. | Users get bundling for free with the default template. Easy to disable for advanced users (they just don't read `opts.bundler`). | Extends the `start(opts)` contract (a new required field). Existing scaffolded `server.ts` files break unless we make it optional. |
-| **C2. User entry owns it** | `app/server.ts` imports `startDevBundler` from `patties/dev` and wires it itself. CLI knows nothing about it. | No contract change. Maximum user control. | Every scaffolded `server.ts` has eight extra lines of boilerplate. Easy to forget — and forgetting reproduces today's bug. |
+| **C2. User entry owns it** | `app/server.ts` imports `startDevBundler` from `sordo/dev` and wires it itself. CLI knows nothing about it. | No contract change. Maximum user control. | Every scaffolded `server.ts` has eight extra lines of boilerplate. Easy to forget — and forgetting reproduces today's bug. |
 | **C3. Renderer owns it** | `createRenderer({ dev: true })` lazily starts a bundler when it sees its first island reference. | Zero wiring for the user. | Magic. The renderer suddenly has filesystem and bundler responsibilities; violates "renderer just renders". Hardest to test. |
 
 **Decision:** **C1**. CLI owns the bundler; passes it into `start({
 ..., bundler })` as an optional field so user-authored `server.ts` files
-written before this spec keep working. The `create-patties` template
+written before this spec keep working. The `create-sordo` template
 (CLI spec 09) consumes it.
 
 ### Axis D — Chunk URL prefix and cache headers
 
-**Decision:** prefix `/_patties/client/` (identical to production build
+**Decision:** prefix `/_sordo/client/` (identical to production build
 output, so DevTools inspection feels the same in both modes).
 `Cache-Control: no-store`, stable (non-hashed) filenames. Dev rebuilds
 are frequent; chunk names stay stable so HMR notifications don't have to
@@ -92,7 +92,7 @@ strategy is unchanged and lives in `src/build/`.
 
 ## Risks worth naming
 
-- **Startup latency.** Option A2 + B1 adds bundle time to `patties dev`
+- **Startup latency.** Option A2 + B1 adds bundle time to `sordo dev`
   cold start. For a Counter-sized island this is sub-second on an M-series
   Mac; we have no number for "20 islands". Mitigation: instrument
   `startDevBundler` from day one (log `[dev] islands bundled in Xms`) so
@@ -118,12 +118,12 @@ strategy is unchanged and lives in `src/build/`.
 - **Axis A: A2′** — eager pre-bundle at startup; on file save mark
   dirty and publish the HMR message; rebuild lazily when the browser
   re-fetches the chunk.
-- **Axis B: B1** — on disk under `<appDir>/.patties-dev/client/`. Added
-  to the `create-patties` `.gitignore` template.
+- **Axis B: B1** — on disk under `<appDir>/.sordo-dev/client/`. Added
+  to the `create-sordo` `.gitignore` template.
 - **Axis C: C1** — CLI owns the bundler lifecycle; passes the handle in
   via `start({ ..., bundler })`. Field is optional so user-authored
   `server.ts` files written before this spec keep working.
-- **Axis D:** prefix `/_patties/client/`, stable filenames,
+- **Axis D:** prefix `/_sordo/client/`, stable filenames,
   `Cache-Control: no-store`.
 
 ## Implementation outline (handed off to spec 18)
@@ -138,7 +138,7 @@ The follow-up implementation spec covers:
 2. Lazy-rebuild behavior:
    - Internal `dirty: Set<islandName>`.
    - `markDirty(name)` adds to the set; cheap.
-   - The static-route handler for `/_patties/client/<name>.js` checks the
+   - The static-route handler for `/_sordo/client/<name>.js` checks the
      set on each GET. If dirty, runs `Bun.build` for that island,
      atomically swaps the disk artifact, removes the name from the set,
      then serves.
@@ -159,7 +159,7 @@ The follow-up implementation spec covers:
      startup pre-builds; assert `markDirty` does not rebuild; assert the
      next GET to the chunk URL rebuilds.
    - Extend `tests/integration/dev-hmr.test.ts`: assert the served HTML
-     has a `<script src="/_patties/client/…">` that returns 200 with the
+     has a `<script src="/_sordo/client/…">` that returns 200 with the
      island source.
    - Keep `tests/integration/build.test.ts` green; add a CI grep test
      asserting `src/server/**` never imports `src/dev/**`.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Native Select · Patties specs</title>
+<title>Native Select · Sordo specs</title>
 <meta name="description" content="Styled native &lt;select&gt; element — accessible and tiny. Mirrors shadcn NativeSelect.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function NativeSelect(props: React.SelectHTMLAttributes&lt;HTMLSelectElement&gt; &amp; { className?: string }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>This is the recommended select for server forms; 44-select is for richer client-only UX.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Native form submission carries the selected value with no JS.</li><li>Renders a chevron icon on the trailing edge via background-image (no extra DOM).</li><li>Disabled state styles match the design system.</li></ul>

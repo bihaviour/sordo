@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Routing · Patties</title>
+<title>Routing · Sordo</title>
 <meta name="description" content="Filesystem routing and server bootstrap.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,7 +18,7 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-review">Guide</span></div>
 <h1>Routing</h1>
-<p class="lede">Patties uses filesystem routing compiled into Bun route patterns.</p>
+<p class="lede">Sordo uses filesystem routing compiled into Bun route patterns.</p>
 </header>
 <section>
 <h2>Expected app structure</h2>
@@ -37,7 +37,7 @@
 <section>
 <h2>Runtime flow</h2>
 <p>Typical server bootstrap code looks like this:</p>
-<pre data-lang="ts"><code>import { createRenderer, createRouter, startServer } from "patties";
+<pre data-lang="ts"><code>import { createRenderer, createRouter, startServer } from "sordo";
 
 const renderer = createRenderer({ dev: true });
 const { routes, fallback } = await createRouter({
@@ -50,7 +50,7 @@ startServer({ routes, fallback, dev: true });</code></pre>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

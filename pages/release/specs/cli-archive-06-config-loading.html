@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Config Loading · Patties specs</title>
-<meta name="description" content="A single shared routine every CLI command calls to find, load, and validate patties.config.ts. The framework spec 08-config defines the file's shape; this sp…">
+<title>Config Loading · Sordo specs</title>
+<meta name="description" content="A single shared routine every CLI command calls to find, load, and validate sordo.config.ts. The framework spec 08-config defines the file's shape; this sp…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -18,10 +18,10 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-approved">Archived</span> <span class="badge badge-id">cli/archive/06-config-loading.md</span></div>
 <h1>Config Loading</h1>
-<p class="lede">A single shared routine every CLI command calls to find, load, and validate patties.config.ts. The framework spec 08-config defines the file's shape; this sp…</p>
+<p class="lede">A single shared routine every CLI command calls to find, load, and validate sordo.config.ts. The framework spec 08-config defines the file's shape; this sp…</p>
 </header>
 <h2>Purpose</h2>
-<p>A single shared routine every CLI command calls to find, load, and validate <code>patties.config.ts</code>. The framework spec 08-config defines the file's <em>shape</em>; this spec defines the CLI's <em>resolution</em> behavior.</p>
+<p>A single shared routine every CLI command calls to find, load, and validate <code>sordo.config.ts</code>. The framework spec 08-config defines the file's <em>shape</em>; this spec defines the CLI's <em>resolution</em> behavior.</p>
 <h2>Public surface</h2>
 <pre data-lang="ts"><code>export interface ResolvedConfig { /* see framework spec 08 */ }
 export interface LoadOptions {
@@ -33,7 +33,7 @@ export interface LoadOptions {
 export async function loadConfig(opts: LoadOptions): Promise&lt;ResolvedConfig&gt;
 </code></pre>
 <h2>Resolution order</h2>
-<ol><li>If <code>configPath</code> is set, use it. Error if the file does not exist.</li><li>Otherwise look in <code>cwd</code> for <code>patties.config.ts</code>, then <code>.js</code>, then <code>.mjs</code>. First hit wins.</li><li>If nothing is found, return defaults — Patties must run with zero config.</li></ol>
+<ol><li>If <code>configPath</code> is set, use it. Error if the file does not exist.</li><li>Otherwise look in <code>cwd</code> for <code>sordo.config.ts</code>, then <code>.js</code>, then <code>.mjs</code>. First hit wins.</li><li>If nothing is found, return defaults — Sordo must run with zero config.</li></ol>
 <h2>Load</h2>
 <ul><li>Import the file via Bun's native TS support.</li><li>The default export must be the object (or the result of <code>defineConfig(...)</code>).</li><li>Validate with Zod; produce a normalized config.</li><li>Apply <code>overrides</code> after validation, validating again (so <code>--target node</code> still rejects).</li></ul>
 <h2>Caching</h2>

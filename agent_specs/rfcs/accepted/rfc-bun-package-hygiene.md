@@ -11,7 +11,7 @@ encoded_on: 2026-05-31
 target_phase: 0.1.x (pre-publish)
 affects_specs: [cli/10-scaffold-probes, framework/24-bun-builtin-policy]
 bun_unique: Bun-builtin
-host_subsystem: cli/20-doctor (the `patties doctor` surface this RFC was waiting for)
+host_subsystem: cli/20-doctor (the `sordo doctor` surface this RFC was waiting for)
 comparable_elsewhere: `npm audit` / `npm outdated`; `patch-package` (community lib). Standard hygiene tooling exists in every package manager.
 ---
 
@@ -19,7 +19,7 @@ comparable_elsewhere: `npm audit` / `npm outdated`; `patch-package` (community l
 
 **Accept — encoded as [[cli/20-doctor]].** Pulled forward from post-1.0 to the
 **0.1.x pre-publish** window: shipping a package with no project-hygiene story is
-poor practice for a published framework, and the integrated `patties doctor` UX
+poor practice for a published framework, and the integrated `sordo doctor` UX
 the original verdict was waiting for is exactly what spec 20 defines. The cluster
 lands together as that verdict required — spec 20 reuses the `Bun.which` probe
 helper from [[rfc-bun-which]] (extending the scaffold's 2-probe set to a
@@ -36,11 +36,11 @@ preserved below.
 dedicated CLI surface for project hygiene yet. The scaffold spec
 ends at "init"; nothing covers "keep this project healthy over
 time." Users today reach for `bun audit` / `bun outdated`
-directly — patties doesn't need to wrap these without a clear
+directly — sordo doesn't need to wrap these without a clear
 value-add.
 
 Revisit when:
-- A `patties doctor` or `patties upgrade` command is being
+- A `sordo doctor` or `sordo upgrade` command is being
   drafted (this is also the trigger for [[rfc-bun-which]]'s
   extended scope and [[rfc-bun-cli-ansi]]'s richer probe output),
   OR
@@ -50,7 +50,7 @@ Revisit when:
 **Re-evaluation trigger:** The cluster of "doctor" RFCs (which,
 this one, possibly cli-ansi extensions) revisits together when a
 doctor spec opens. Don't accept this one in isolation — the
-value is the integrated `patties doctor` UX, not the wrapper
+value is the integrated `sordo doctor` UX, not the wrapper
 around `bun audit`.
 
 No spec changes. File preserved as `status: deferred`.
@@ -61,26 +61,26 @@ No spec changes. File preserved as `status: deferred`.
 
 ## Summary
 
-Bun's built-in package management hygiene commands. Patties could
-wrap them in a `patties doctor` / `patties upgrade` flow.
+Bun's built-in package management hygiene commands. Sordo could
+wrap them in a `sordo doctor` / `sordo upgrade` flow.
 
 ## Motivation
 
-Hygiene tooling is standard in every package manager. Patties
-could thread these into a single `patties doctor` UX. Without
+Hygiene tooling is standard in every package manager. Sordo
+could thread these into a single `sordo doctor` UX. Without
 that UX, wrapping individual commands adds nothing over calling
 `bun audit` directly.
 
 ## Trade-offs
 
 - **Wrapping for the sake of wrapping is friction.** The pattern
-  only pays off when `patties doctor` aggregates multiple checks
+  only pays off when `sordo doctor` aggregates multiple checks
   into one command — security advisories, outdated deps,
   lockfile health, biome config validity, etc.
 
 ## Open questions
 
-- **What does `patties doctor` actually check** vs delegate to
+- **What does `sordo doctor` actually check** vs delegate to
   `bun audit`?
 - **Should we surface security-advisory severity** to the user,
   or pass through Bun's output verbatim?

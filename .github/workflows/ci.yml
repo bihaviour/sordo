@@ -50,7 +50,7 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
-      - run: bun --filter patties generate:agents-md
+      - run: bun --filter sordo generate:agents-md
       - name: Build
         run: |
           mkdir -p dist
@@ -60,7 +60,7 @@ jobs:
           name: build-output
           path: |
             dist/
-            packages/patties/CLAUDE.md
+            packages/sordo/CLAUDE.md
           retention-days: 1
           if-no-files-found: error
 
@@ -108,7 +108,7 @@ jobs:
           fetch-depth: 2
       - uses: ./.github/actions/setup
       - name: Run unit tests
-        working-directory: packages/patties
+        working-directory: packages/sordo
         run: |
           bun test \
             tests/filesystem.test.ts \
@@ -122,8 +122,8 @@ jobs:
             tests/config \
             tests/plugin \
             tests/router
-      - name: Run create-patties tests
-        working-directory: packages/create-patties
+      - name: Run create-sordo tests
+        working-directory: packages/create-sordo
         run: bun test
       - name: Run patties-ui tests
         working-directory: packages/patties-ui
@@ -140,7 +140,7 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
-      - working-directory: packages/patties
+      - working-directory: packages/sordo
         run: bun test tests/integration tests/dev
 
   test-adapters:
@@ -171,7 +171,7 @@ jobs:
         if: matrix.adapter == 'deno' || matrix.adapter == 'netlify-edge'
         run: bun run scripts/install-runtime-deno.ts
       - name: Smoke
-        working-directory: packages/patties
+        working-directory: packages/sordo
         env:
           ADAPTER: ${{ matrix.adapter }}
         run: bun test "tests/adapters/$ADAPTER"
@@ -189,7 +189,7 @@ jobs:
           fetch-depth: 2
       - uses: ./.github/actions/setup
       - name: Plugin smoke
-        working-directory: packages/patties
+        working-directory: packages/sordo
         run: bun test tests/plugin
 
   # ---------------------------------------------------------------------------
@@ -206,10 +206,10 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
-      - run: bun --filter patties generate:agents-md
-      - run: git diff --exit-code packages/patties/CLAUDE.md
-      - run: bun --filter create-patties generate:patties-skill
-      - run: git diff --exit-code packages/create-patties/templates/_claude/.claude/skills/patties/SKILL.md packages/create-patties/templates/_codex/.codex/rules/patties-patterns.md
+      - run: bun --filter sordo generate:agents-md
+      - run: git diff --exit-code packages/sordo/CLAUDE.md
+      - run: bun --filter create-sordo generate:sordo-skill
+      - run: git diff --exit-code packages/create-sordo/templates/_claude/.claude/skills/sordo/SKILL.md packages/create-sordo/templates/_codex/.codex/rules/sordo-patterns.md
 
   docs-link-check:
     name: docs / link-check

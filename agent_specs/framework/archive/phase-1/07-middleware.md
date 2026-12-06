@@ -16,7 +16,7 @@ Allow users to wire one global middleware in front of every route. This is also 
 ## Types
 
 ```ts
-export interface PattiesContext {
+export interface SordoContext {
   params: Record<string, string>            // populated by Bun.serve's native matcher
   cookies: Bun.CookieMap                    // from req.cookies (see rfc-bun-cookies)
   env: EnvLookup                            // adapter-aware env reader; see 08-config
@@ -29,11 +29,11 @@ export interface PattiesContext {
   redirect(to: string, status?: 301 | 302 | 303 | 307 | 308): Response
 }
 
-export type Handler = (req: Request, ctx: PattiesContext) => Response | Promise<Response>
+export type Handler = (req: Request, ctx: SordoContext) => Response | Promise<Response>
 
 export type Middleware = (
   req: Request,
-  ctx: PattiesContext,
+  ctx: SordoContext,
   next: () => Promise<Response>,
 ) => Promise<Response>
 
@@ -47,7 +47,7 @@ export function compose(middlewares: Middleware[], handler: Handler): Handler
 
 ```ts
 // app/middleware.ts
-import { defineMiddleware } from "patties/middleware"
+import { defineMiddleware } from "sordo/middleware"
 
 export default defineMiddleware(async (req, ctx, next) => {
   const start = performance.now()
@@ -60,7 +60,7 @@ export default defineMiddleware(async (req, ctx, next) => {
 Composing multiple middlewares in a single export:
 
 ```ts
-import { defineMiddleware, compose } from "patties/middleware"
+import { defineMiddleware, compose } from "sordo/middleware"
 
 const logger: Middleware = async (req, ctx, next) => { /* ... */ }
 const auth:   Middleware = async (req, ctx, next) => { /* ... */ }
@@ -86,7 +86,7 @@ Populated from `request.cookies` (provided natively by `Bun.serve`). Mutations a
 
 ## `ctx.csrf` (Phase 1 minimal, Phase 2 auto-injection)
 
-When CSRF is enabled in `patties.config.ts`, `ctx.csrf` exposes:
+When CSRF is enabled in `sordo.config.ts`, `ctx.csrf` exposes:
 - `token()` — generates a token via `Bun.CSRF.generate(secret)`, sets the `_csrf` cookie if absent, returns the token for embedding in forms.
 - `verify(submitted)` — checks `Bun.CSRF.verify(submitted, secret)`.
 

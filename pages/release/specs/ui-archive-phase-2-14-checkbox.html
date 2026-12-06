@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Checkbox · Patties specs</title>
+<title>Checkbox · Sordo specs</title>
 <meta name="description" content="Tri-state checkbox. Mirrors shadcn Checkbox. Built on @radix-ui/react-checkbox.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -29,12 +29,12 @@
 <h2>Public API</h2>
 <pre data-lang="ts"><code>export function Checkbox(props: Radix.CheckboxProps &amp; {
   className?: string
-  nativeForm?: boolean   // Patties-specific: render as native &lt;input&gt; for no-JS forms
+  nativeForm?: boolean   // Sordo-specific: render as native &lt;input&gt; for no-JS forms
 }): JSX.Element
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>nativeForm</code> toggle lets server forms work without JS.</li><li>Removes <code>forwardRef</code>.</li><li>Indeterminate state uses <code>checked="indeterminate"</code> (Radix convention).</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Native form submission with <code>nativeForm</code> works without hydration.</li><li>Controlled mode: clicking flips checked state and dispatches <code>onCheckedChange</code> in-island.</li><li>Indeterminate state renders the <code>Minus</code> icon.</li><li>Keyboard: <code>Space</code> toggles; <code>Tab</code> moves focus.</li></ul>

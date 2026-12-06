@@ -30,7 +30,7 @@ Same shape as [24-dropdown-menu](./24-dropdown-menu.md) and [18-context-menu](./
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The whole menubar is a single island root.
 - Removes `forwardRef`.

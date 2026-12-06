@@ -11,7 +11,7 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Themed charting wrapper around `recharts`. Mirrors shadcn `Chart`. Provides a config-driven theme + tooltip + legend that align with the Patties token system.
+Themed charting wrapper around `recharts`. Mirrors shadcn `Chart`. Provides a config-driven theme + tooltip + legend that align with the Sordo token system.
 
 ## Island model
 
@@ -46,7 +46,7 @@ export function ChartLegendContent(props: ChartLegendContentProps): JSX.Element
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `ChartContainer` injects per-chart CSS variables (`--color-<key>`) scoped by id so light/dark themes Just Work.
 - The chart's underlying `ResponsiveContainer` is wrapped in a `ClientOnly`-equivalent — SSR renders an empty `<svg>` with the configured aspect ratio to prevent layout shift; recharts hydrates.

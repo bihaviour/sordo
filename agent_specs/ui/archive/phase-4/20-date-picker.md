@@ -47,7 +47,7 @@ export function DateRangePicker(props: {
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - All dates cross the island boundary as ISO strings. `Date` objects are parsed in-island only.
 - A hidden `<input type="hidden">` carries the ISO value so the picker works inside server forms.

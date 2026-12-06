@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Server · Patties</title>
+<title>Server · Sordo</title>
 <meta name="description" content="In-process server handles and Bun.serve startup.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,7 +18,7 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-review">Guide</span></div>
 <h1>Server</h1>
-<p class="lede">Patties exposes two server entrypoints: <code>createServer()</code> for an in-process fetchable server handle, and <code>startServer()</code> for a real <code>Bun.serve</code> listener.</p>
+<p class="lede">Sordo exposes two server entrypoints: <code>createServer()</code> for an in-process fetchable server handle, and <code>startServer()</code> for a real <code>Bun.serve</code> listener.</p>
 </header>
 <section>
 <h2><code>createServer</code></h2>
@@ -42,32 +42,32 @@
 </section>
 <section>
 <h2 id="embedding">Embedding in another server</h2>
-<p><code>createRouter()</code> returns <code>{ routes, fallback, entries }</code>: a <code>Bun.serve</code> route table, a fallback handler, and the compiled route list. A host app can keep its own routes and mount Patties next to them:</p>
-<pre><code>const patties = await createRouter({ appDir: "./app", renderer: createRenderer({ manifest }) });
+<p><code>createRouter()</code> returns <code>{ routes, fallback, entries }</code>: a <code>Bun.serve</code> route table, a fallback handler, and the compiled route list. A host app can keep its own routes and mount Sordo next to them:</p>
+<pre><code>const sordo = await createRouter({ appDir: "./app", renderer: createRenderer({ manifest }) });
 
 Bun.serve({
-  routes: { ...hostRoutes, ...patties.routes },
-  fetch: patties.fallback, // or your own 404
+  routes: { ...hostRoutes, ...sordo.routes },
+  fetch: sordo.fallback, // or your own 404
 });</code></pre>
 <p>Collision and precedence rules — these come from <code>Bun.serve</code>'s router and are covered by <code>tests/integration/embedding.test.ts</code>:</p>
 <ul>
-<li><strong>Different patterns:</strong> the more specific one wins, whichever table defines it — an exact path beats <code>:param</code>, which beats <code>*</code>. A host <code>/users/me</code> wins over a Patties <code>/users/:id</code> page, and a Patties <code>/api/ping</code> wins over a host <code>/api/*</code>.</li>
-<li><strong>Identical patterns:</strong> the table spread <em>last</em> replaces the whole entry, including every HTTP method. Method maps are not merged, so a host <code>POST /about</code> disappears when Patties also defines <code>/about</code>.</li>
-<li>Patties registers only the files under <code>app/routes/</code>; check <code>patties.entries</code> (each has <code>bunPattern</code>) at boot if you need to assert there are no overlaps.</li>
+<li><strong>Different patterns:</strong> the more specific one wins, whichever table defines it — an exact path beats <code>:param</code>, which beats <code>*</code>. A host <code>/users/me</code> wins over a Sordo <code>/users/:id</code> page, and a Sordo <code>/api/ping</code> wins over a host <code>/api/*</code>.</li>
+<li><strong>Identical patterns:</strong> the table spread <em>last</em> replaces the whole entry, including every HTTP method. Method maps are not merged, so a host <code>POST /about</code> disappears when Sordo also defines <code>/about</code>.</li>
+<li>Sordo registers only the files under <code>app/routes/</code>; check <code>sordo.entries</code> (each has <code>bunPattern</code>) at boot if you need to assert there are no overlaps.</li>
 <li>Unmatched requests go to whatever you pass as <code>fetch</code>.</li>
 </ul>
 </section>
 <section>
 <h2>Dev-only routes</h2>
-<p>When <code>dev: true</code>, Patties injects internal routes for:</p>
+<p>When <code>dev: true</code>, Sordo injects internal routes for:</p>
 <ul>
-<li><code>__patties_open</code> to open files in an editor</li>
-<li><code>__patties_hmr</code> for hot-module reload websocket traffic</li>
+<li><code>__sordo_open</code> to open files in an editor</li>
+<li><code>__sordo_hmr</code> for hot-module reload websocket traffic</li>
 </ul>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
+<footer class="doc-footer">Sordo documentation · Licensed under MIT. · <a href="../specs/index.html">Design specs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

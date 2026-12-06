@@ -8,9 +8,9 @@ verdict: accept
 opened: 2026-05-27
 reviewed: 2026-05-27
 target_phase: 0
-affects_specs: [cli/05-create-patties, cli/09-create-patties-dx, cli/10-scaffold-probes]
+affects_specs: [cli/05-create-sordo, cli/09-create-sordo-dx, cli/10-scaffold-probes]
 bun_unique: Bun-builtin
-host_subsystem: cli/archive/05-create-patties (scaffold) — additive
+host_subsystem: cli/archive/05-create-sordo (scaffold) — additive
 comparable_elsewhere: Node uses `which` npm package. Next CLI / Astro CLI use it via deps. POSIX shells have the `which` / `command -v` builtins.
 ---
 
@@ -33,9 +33,9 @@ Scope pins:
   today.
 
 Out of scope for this RFC:
-- **`patties doctor` command.** Richer probes (claude, docker,
+- **`sordo doctor` command.** Richer probes (claude, docker,
   lockfile freshness, biome config) belong in a future doctor spec,
-  not in `create-patties`.
+  not in `create-sordo`.
 - **Cross-platform `which` quirks.** Bun's implementation handles
   `.exe` on Windows; this RFC trusts that.
 - **Bun version-floor enforcement.** Out of scope for this RFC.
@@ -47,12 +47,12 @@ Out of scope for this RFC:
 ## Summary
 
 `Bun.which("git")` returns the absolute path of the executable in
-`PATH`, or `null`. Use it in `create-patties` to (a) fail fast if
+`PATH`, or `null`. Use it in `create-sordo` to (a) fail fast if
 `bun` is missing and (b) warn + skip git init if `git` is missing.
 
 ## Motivation
 
-`create-patties` today runs `bun install` and `git init` blind: if
+`create-sordo` today runs `bun install` and `git init` blind: if
 either binary is missing, the user gets a confusing mid-pipeline
 failure with half a project on disk. A pre-flight probe takes ~5
 lines to write and makes the failure mode either
@@ -68,11 +68,11 @@ without throwing.
 ### Probe module
 
 ```ts
-// packages/create-patties/src/probes.ts
+// packages/create-sordo/src/probes.ts
 export function probeTools(): void {
   if (!Bun.which("bun")) {
     console.error(
-      "create-patties: `bun` not found in PATH. " +
+      "create-sordo: `bun` not found in PATH. " +
       "Install Bun from https://bun.sh and re-run.",
     )
     process.exit(1)

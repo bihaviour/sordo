@@ -342,7 +342,7 @@ describe("Table", () => {
 				</TableHeader>
 				<TableBody>
 					<TableRow>
-						<TableCell>Patties</TableCell>
+						<TableCell>Sordo</TableCell>
 					</TableRow>
 				</TableBody>
 			</Table>,

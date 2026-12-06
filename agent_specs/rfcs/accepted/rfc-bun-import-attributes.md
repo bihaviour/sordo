@@ -44,15 +44,15 @@ Macros are unit-tested by importing them in a build-time test harness (`bun test
 # RFC — `with { type: ... }` import attributes
 
 ## Summary
-Bun supports five import attribute types: `macro` (build-time function evaluation), `text` (string literal), `toml` (parsed object), `json` (parsed object), `file` (path/URL after bundling), and `sqlite` (embedded DB). 00-overview already promises "Bun macros" but no Patties spec actually says *where* macros are allowed, what counts as a macro, or how the other import attributes fit. This RFC closes that gap.
+Bun supports five import attribute types: `macro` (build-time function evaluation), `text` (string literal), `toml` (parsed object), `json` (parsed object), `file` (path/URL after bundling), and `sqlite` (embedded DB). 00-overview already promises "Bun macros" but no Sordo spec actually says *where* macros are allowed, what counts as a macro, or how the other import attributes fit. This RFC closes that gap.
 
 ## Motivation
 - Macros let route metadata, manifest generation, and AGENTS.md scaffolding (11) run at build time instead of boot. Concrete win: turn `scanRoutes()` into a macro so the route table literally inlines, satisfying 08-config's "no `Bun.Glob` calls in production bundle" guarantee with compiler-enforced certainty.
 - `with { type: "text" }` for SQL files (09-plugins) and email templates beats `Bun.file().text()` because it's tree-shakeable.
-- `with { type: "toml" }` for `patties.toml` style config beats parsing at runtime.
+- `with { type: "toml" }` for `sordo.toml` style config beats parsing at runtime.
 
 ## Proposal
-- 04-build: document the supported import attribute types and require Patties' macros to be pure (no I/O at module top level besides FS reads in the macro file itself).
+- 04-build: document the supported import attribute types and require Sordo' macros to be pure (no I/O at module top level besides FS reads in the macro file itself).
 - 09-plugins: macros may be authored by plugin packages; plugin docs must list which macros they export.
 - 13-conventions: ban runtime JSON/TOML reads when a static import attribute can replace them.
 - 11-agents-md-generator: convert the generator's filesystem scan into a macro so AGENTS.md is regenerated on every build, not via a separate CLI step.
@@ -61,7 +61,7 @@ Sample:
 ```ts
 import routes from "./_scanRoutes.ts" with { type: "macro" };
 import schema from "./schema.sql"   with { type: "text"  };
-import config from "./patties.toml" with { type: "toml"  };
+import config from "./sordo.toml" with { type: "toml"  };
 ```
 
 ## Trade-offs

@@ -28,7 +28,7 @@ export function Separator(props: Radix.SeparatorProps & { className?: string }):
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - `orientation` defaults to `"horizontal"`; `decorative` defaults to `true`.

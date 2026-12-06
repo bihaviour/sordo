@@ -8,9 +8,9 @@ reviewed: 2026-05-31
 deferred_on: 2026-05-27
 promoted_to_backlog_on: 2026-05-31
 target_phase: post-launch (monorepo)
-affects_specs: [cli/18-create-patties-redesign]
+affects_specs: [cli/18-create-sordo-redesign]
 bun_unique: Bun-faster
-host_subsystem: monorepo scaffold ([[cli/18-create-patties-redesign]]) + a future catalog-management surface
+host_subsystem: monorepo scaffold ([[cli/18-create-sordo-redesign]]) + a future catalog-management surface
 trigger_to_pickup: Spec 18's `--monorepo` scaffold + spec 27's task runner now exercise Bun workspaces/`--filter`/catalogs directly. Pick up the unencoded `bun pm` surface (pack / version / catalog *management* ergonomics in the scaffold) when the monorepo story moves from scaffold-time to lifecycle management.
 comparable_elsewhere: pnpm workspaces + catalogs (pnpm 9.5+); Turborepo (build orchestration); Nx (build orchestration + generators). Next.js works inside any of these.
 ---
@@ -19,7 +19,7 @@ comparable_elsewhere: pnpm workspaces + catalogs (pnpm 9.5+); Turborepo (build o
 
 **Moved deferred → backlog — the named trigger fired.** The 2026-05-27 deferral
 rested entirely on "no monorepo spec exists." That is now stale:
-[[cli/18-create-patties-redesign]] (reviewed 2026-05-31) added a `--monorepo`
+[[cli/18-create-sordo-redesign]] (reviewed 2026-05-31) added a `--monorepo`
 flag scaffolding a Bun workspace (`apps/*` + `packages/*`) on `bun --filter` +
 catalogs, and [[framework/26-monorepo-react-resolution]] + the just-encoded
 [[framework/27-task-runner-cache]] build on it. The trigger the RFC named — "the
@@ -34,17 +34,17 @@ needs lifecycle management beyond scaffolding. Original deferral verdict below.
 ## Review verdict (2026-05-27)
 
 **Reject for v1; keep as future-work RFC.** No monorepo spec
-exists in patties. Templates are single-package by design (spec
-05). Real demand for multi-package patties projects hasn't
+exists in sordo. Templates are single-package by design (spec
+05). Real demand for multi-package sordo projects hasn't
 materialized, and the pnpm + Turborepo combination is mature
 enough that users who need it today can use those directly
 without framework involvement.
 
 Revisit when:
-- The scaffold spec ([[cli/draft/09-create-patties-dx]]) grows a
+- The scaffold spec ([[cli/draft/09-create-sordo-dx]]) grows a
   `--monorepo` flag, OR
-- A real patties monorepo emerges (multiple apps in one repo,
-  shared `patties.config.ts` snippets, shared design-system
+- A real sordo monorepo emerges (multiple apps in one repo,
+  shared `sordo.config.ts` snippets, shared design-system
   package).
 
 **Re-evaluation trigger:** A user opening an issue asking
@@ -65,7 +65,7 @@ Turborepo.
 
 ## Motivation
 
-Bun ships workspaces and catalogs as a CLI surface. A patties
+Bun ships workspaces and catalogs as a CLI surface. A sordo
 monorepo story would naturally lean on these rather than pulling
 in pnpm + Turborepo. Hypothetical until a real monorepo
 materializes.
@@ -73,7 +73,7 @@ materializes.
 ## Trade-offs
 
 - **Speccing without a user means designing the wrong API.**
-  Multi-app patties projects could take many shapes (multi-app
+  Multi-app sordo projects could take many shapes (multi-app
   with shared config, app + shared UI package, app + shared
   agent-platform, etc.). Without a real use case, we'd pick the
   wrong default.
@@ -82,7 +82,7 @@ materializes.
 
 - **Does the scaffold know about workspaces, or do users wire
   them manually?**
-- **How do shared `patties/config` files get loaded across
+- **How do shared `sordo/config` files get loaded across
   packages?**
-- **Build orchestration** — does patties need Turborepo-style
+- **Build orchestration** — does sordo need Turborepo-style
   caching, or is `bun run --filter` enough?

@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Patties is pre-1.0 and under active development. Security fixes land on the
-latest published release of each package (`patties`, `create-patties`,
+Sordo is pre-1.0 and under active development. Security fixes land on the
+latest published release of each package (`sordo`, `create-sordo`,
 `patties-ui`). Older versions are not patched — please upgrade to the latest
 before reporting.
 
@@ -20,7 +20,7 @@ Instead, report privately via either:
 
 Please include as much of the following as you can:
 
-- The package and version affected (`bun --version` and the patties version).
+- The package and version affected (`bun --version` and the sordo version).
 - A description of the issue and its impact.
 - Steps to reproduce, ideally a minimal proof of concept.
 - Any suggested remediation.
@@ -34,5 +34,5 @@ Please include as much of the following as you can:
 - Credit for the reporter in the release notes, unless you prefer to remain
   anonymous.
 
-We appreciate responsible disclosure and the time you take to make Patties
+We appreciate responsible disclosure and the time you take to make Sordo
 safer for everyone.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Features · Patties</title>
+<title>Features · Sordo</title>
 <meta name="description" content="The three things the framework actually adds — a module convention with a public-API boundary, an explicit data-ownership model, and a dependency-graph checker — plus the frontend / UI stack.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -23,7 +23,7 @@
 
 <section>
 <h2>Modules &amp; the public-API boundary</h2>
-<p>A module is a folder with a public <code>index.ts</code>. Other modules may import that, and nothing deeper — the build enforces it. There is no DI container and no bespoke request lifecycle: wiring is a plain <code>import</code>, and a handler runs inside the <code>compose()</code> middleware patties already ships.</p>
+<p>A module is a folder with a public <code>index.ts</code>. Other modules may import that, and nothing deeper — the build enforces it. There is no DI container and no bespoke request lifecycle: wiring is a plain <code>import</code>, and a handler runs inside the <code>compose()</code> middleware sordo already ships.</p>
 
 <h3>Module anatomy</h3>
 <p>Convention over configuration. The folder name is the module name; <code>index.ts</code> is its contract; <code>routes.ts</code> is its HTTP surface; everything else is private.</p>
@@ -103,11 +103,11 @@ flowchart LR
     classDef bad fill:#fee2e2,stroke:#ef4444,color:#7f1d1d,stroke-width:2px;
     class BAD,C2 bad;
 </pre>
-<div class="cap">Left: any number of dependencies is fine as long as there's no loop. Right: three hops is all it takes to create spaghetti. <a href="#graph"><code>patties graph</code></a> reports the full chain with the closing edge highlighted.</div>
+<div class="cap">Left: any number of dependencies is fine as long as there's no loop. Right: three hops is all it takes to create spaghetti. <a href="#graph"><code>sordo graph</code></a> reports the full chain with the closing edge highlighted.</div>
 </div>
 
 <h3>Request flow is the existing middleware</h3>
-<p>There are no guards, pipes, interceptors, or filters to map. A request flows through patties' <code>compose()</code> chain to the matched module handler and back. Cross-cutting concerns are middleware — exactly as today.</p>
+<p>There are no guards, pipes, interceptors, or filters to map. A request flows through sordo' <code>compose()</code> chain to the matched module handler and back. Cross-cutting concerns are middleware — exactly as today.</p>
 <div class="diagram">
 <pre class="mermaid">
 flowchart LR
@@ -125,7 +125,7 @@ flowchart LR
 <p>Things many modules need — a db pool, a cron scheduler — live in a small shared module (e.g. <code>app/_platform/</code>) that exposes them through its own public <code>index.ts</code>. The same boundary rule applies.</p>
 <pre data-lang="ts"><code>// app/_platform/index.ts
 export { db } from "./db";          // bun:sqlite / Bun.SQL — one pool, imported everywhere
-export { scheduler } from "./cron"; // patties' existing job primitives
+export { scheduler } from "./cron"; // sordo' existing job primitives
 
 // app/billing/invoice.service.ts
 import { db } from "../_platform";  // ✅ public API of the platform module</code></pre>
@@ -234,10 +234,10 @@ flowchart LR
 </dl>
 
 <h3>Request-scoped state</h3>
-<p><code>PattiesContext</code> and <code>AiContext</code> are created fresh per request and destroyed when the response is returned. They must never be stored outside the synchronous handler chain.</p>
+<p><code>SordoContext</code> and <code>AiContext</code> are created fresh per request and destroyed when the response is returned. They must never be stored outside the synchronous handler chain.</p>
 <div class="feature-grid">
 <div class="feature">
-<h3>PattiesContext</h3>
+<h3>SordoContext</h3>
 <ul>
 <li>Created by <code>server/</code> at the start of each request.</li>
 <li><code>ctx.vars</code> is the only mutable slot — for middleware to pass typed values downstream within the same request, not across requests.</li>
@@ -248,17 +248,17 @@ flowchart LR
 <div class="feature">
 <h3>AiContext</h3>
 <ul>
-<li>Created by <code>ai/</code> per AI-enabled request, wrapping <code>PattiesContext</code>.</li>
+<li>Created by <code>ai/</code> per AI-enabled request, wrapping <code>SordoContext</code>.</li>
 <li>Conversation history is scoped to this context — it must not be stored in a module-level variable.</li>
 <li>Destroyed when the streaming response completes.</li>
-<li>Never passed to middleware. Middleware receives only <code>PattiesContext</code>.</li>
+<li>Never passed to middleware. Middleware receives only <code>SordoContext</code>.</li>
 <li>Persistence (session-backed history) is a user concern via a storage adapter, not a framework concern.</li>
 </ul>
 </div>
 </div>
 <div class="callout warning">
 <p class="callout-title">Don't close over context</p>
-<p>Storing a <code>PattiesContext</code> or <code>AiContext</code> in a variable outside the handler (e.g., for logging or caching) leaks request state across requests and breaks the ownership model. Extract the data you need (<code>ctx.params.id</code>, a header value) — not the context object itself.</p>
+<p>Storing a <code>SordoContext</code> or <code>AiContext</code> in a variable outside the handler (e.g., for logging or caching) leaks request state across requests and breaks the ownership model. Extract the data you need (<code>ctx.params.id</code>, a header value) — not the context object itself.</p>
 </div>
 
 <h3>Mutation windows at a glance</h3>
@@ -304,7 +304,7 @@ flowchart LR
 <td><code>ai/getTool()</code> (read-only)</td>
 </tr>
 <tr>
-<td><code>PattiesContext</code></td>
+<td><code>SordoContext</code></td>
 <td>Request handler</td>
 <td>Single request cycle (<code>ctx.vars</code> only)</td>
 <td>Response returned</td>
@@ -322,16 +322,16 @@ flowchart LR
 </div>
 <div class="callout note">
 <p class="callout-title">Note</p>
-<p>The <a href="#graph">dependency graph checker</a> (<code>patties graph --strict</code>) detects module-level variables of type <code>PattiesContext</code> or <code>AiContext</code> declared outside <code>src/server/</code> and <code>src/ai/</code> respectively, and reports them as ownership violations.</p>
+<p>The <a href="#graph">dependency graph checker</a> (<code>sordo graph --strict</code>) detects module-level variables of type <code>SordoContext</code> or <code>AiContext</code> declared outside <code>src/server/</code> and <code>src/ai/</code> respectively, and reports them as ownership violations.</p>
 </div>
 </section>
 
 <section>
-<h2 id="graph"><code>patties graph</code> — no cycles, no spaghetti</h2>
+<h2 id="graph"><code>sordo graph</code> — no cycles, no spaghetti</h2>
 <p>A static import-graph analyser that enforces two invariants: every cross-module import goes through a public <code>index.ts</code>, and the module dependency graph is a DAG — no A&thinsp;→&thinsp;B&thinsp;→&thinsp;C&thinsp;→&thinsp;A. Build errors catch the obvious cases; this command catches the subtle ones and acts as the CI gate.</p>
 
 <h3>Why a dedicated checker</h3>
-<p>The build-time boundary check (in the route-merge macro) catches deep imports. But it runs only during <code>patties build</code>, only for module roots, and only for cross-module paths it can resolve at that point. A cycle spanning three modules, a private import inside a test helper, or a deep import introduced via a re-export barrel — these all need a second pass.</p>
+<p>The build-time boundary check (in the route-merge macro) catches deep imports. But it runs only during <code>sordo build</code>, only for module roots, and only for cross-module paths it can resolve at that point. A cycle spanning three modules, a private import inside a test helper, or a deep import introduced via a re-export barrel — these all need a second pass.</p>
 <div class="feature-grid">
 <div class="feature">
 <h3>Similar to <code>bun typecheck</code></h3>
@@ -339,11 +339,11 @@ flowchart LR
 </div>
 <div class="feature">
 <h3>Not a linter</h3>
-<p>Biome owns style and code-quality rules. <code>patties graph</code> only knows about module boundaries and import direction. No overlap.</p>
+<p>Biome owns style and code-quality rules. <code>sordo graph</code> only knows about module boundaries and import direction. No overlap.</p>
 </div>
 <div class="feature">
 <h3>Works on user apps too</h3>
-<p>Runs on <code>app/modules/</code> by default. Use <code>--framework</code> to check the framework source tree itself (useful when contributing to patties).</p>
+<p>Runs on <code>app/modules/</code> by default. Use <code>--framework</code> to check the framework source tree itself (useful when contributing to sordo).</p>
 </div>
 <div class="feature">
 <h3>Bun-native</h3>
@@ -396,7 +396,7 @@ flowchart LR
 <h3>Output &amp; exit codes</h3>
 <p>One aligned report grouped by check type. Each finding includes the file, line, and a one-line fix hint. <code>--json</code> for CI consumption.</p>
 <h4>Clean project</h4>
-<pre data-lang="text"><code>patties graph
+<pre data-lang="text"><code>sordo graph
 
   Module graph (app/modules/ — 8 modules, 47 files)
     ✓ No circular dependencies
@@ -405,7 +405,7 @@ flowchart LR
 
   0 failed, 0 warnings, 3 passed</code></pre>
 <h4>With violations</h4>
-<pre data-lang="text"><code>patties graph
+<pre data-lang="text"><code>sordo graph
 
   Module graph (app/modules/ — 8 modules, 47 files)
     ✗ Circular dependency
@@ -424,8 +424,8 @@ flowchart LR
         Fix: move shared types to a dedicated types.ts with no imports.
 
   2 failed, 1 warning, 1 passed</code></pre>
-<h4><code>patties graph --json</code></h4>
-<pre data-lang="json"><code>// patties graph --json
+<h4><code>sordo graph --json</code></h4>
+<pre data-lang="json"><code>// sordo graph --json
 {
   "summary": { "failed": 2, "warnings": 1, "passed": 1 },
   "checks": [
@@ -449,7 +449,7 @@ flowchart LR
 <dl class="fields">
 <dt>Exit 0</dt><dd>All checks passed (warnings allowed unless <code>--strict</code>)</dd>
 <dt>Exit 1</dt><dd>One or more checks failed</dd>
-<dt>Exit 2</dt><dd>Could not run — not inside a patties project, or <code>bun</code> missing</dd>
+<dt>Exit 2</dt><dd>Could not run — not inside a sordo project, or <code>bun</code> missing</dd>
 </dl>
 
 <h3>How it works</h3>
@@ -491,17 +491,17 @@ function dfs(node, stack, color) {
 }</code></pre>
 
 <h3>CI integration</h3>
-<p><code>patties graph</code> is part of the full validation gate alongside <code>bun typecheck</code> and <code>bun test</code>. Run it as a required check on every PR.</p>
+<p><code>sordo graph</code> is part of the full validation gate alongside <code>bun typecheck</code> and <code>bun test</code>. Run it as a required check on every PR.</p>
 <pre data-lang="ts"><code># package.json scripts
 {
   "scripts": {
     "check":    "biome check &amp;&amp; tsc --noEmit",
-    "graph":    "patties graph --strict",
+    "graph":    "sordo graph --strict",
     "validate": "bun run check &amp;&amp; bun run graph &amp;&amp; bun test &amp;&amp; knip"
   }
 }
 
-# patties.config.ts — optional per-project module root override
+# sordo.config.ts — optional per-project module root override
 export default defineConfig({
   modules: {
     root: "app/modules",          // default
@@ -535,8 +535,8 @@ export default defineConfig({
 <p>A copy-in catalog (buttons, dialogs, inputs) is the primitive layer. A modular monolith needs three more that shadcn-style catalogs deliberately don't ship. A DataTable, not a styled <code>&lt;Input&gt;</code>, is what a back-office app lives or dies on.</p>
 <dl class="fields">
 <dt><span class="pill green">Ships</span> ① Primitives</dt><dd><code>patties-ui</code> — 60 copy-in components, <code>radix-ui</code> + Tailwind v4, SSR-first with <code>island: true | false | "subtree"</code>. This layer is done.</dd>
-<dt><span class="pill amber">Draft</span> ② Forms &amp; mutations</dt><dd>Form state + <code>zod</code> validation + a server-action mutation primitive. Touches <code>PattiesContext</code> and the standards boundary → belongs in <strong>patties core</strong>.</dd>
-<dt><span class="pill amber">Draft</span> ③ Composed blocks</dt><dd>DataTable, dashboard shell, command palette, auth screens — a "blocks" tier in the <code>patties-ui</code> registry, built on the 60 primitives and stamped by <code>patties add</code>.</dd>
+<dt><span class="pill amber">Draft</span> ② Forms &amp; mutations</dt><dd>Form state + <code>zod</code> validation + a server-action mutation primitive. Touches <code>SordoContext</code> and the standards boundary → belongs in <strong>sordo core</strong>.</dd>
+<dt><span class="pill amber">Draft</span> ③ Composed blocks</dt><dd>DataTable, dashboard shell, command palette, auth screens — a "blocks" tier in the <code>patties-ui</code> registry, built on the 60 primitives and stamped by <code>sordo add</code>.</dd>
 <dt><span class="pill">Opt-in</span> ④ Client data cache</dt><dd>TanStack Query per interactive island only — not framework-mandated, keeping the zero-JS-by-default story for the static majority.</dd>
 </dl>
 <div class="callout success">
@@ -548,7 +548,7 @@ export default defineConfig({
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="../docs/index.html">User docs</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

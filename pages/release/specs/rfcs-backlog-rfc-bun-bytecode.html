@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>--bytecode flag — pre-compile JS to JSC bytecode at build · Patties specs</title>
+<title>--bytecode flag — pre-compile JS to JSC bytecode at build · Sordo specs</title>
 <meta name="description" content="bun build --bytecode pre-compiles JS to JavaScriptCore bytecode and embeds it in the bundle. Cuts parse time at startup.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -23,7 +23,7 @@
 <h2>Summary</h2>
 <p><code>bun build --bytecode</code> pre-compiles JS to JavaScriptCore bytecode and embeds it in the bundle. Cuts parse time at startup.</p>
 <h2>Why backlog</h2>
-<p>Patties build spec doesn't expose <code>--bytecode</code> today. There's no measured cold-start issue that justifies the added pipeline complexity.</p>
+<p>Sordo build spec doesn't expose <code>--bytecode</code> today. There's no measured cold-start issue that justifies the added pipeline complexity.</p>
 <h2>Trigger to promote to draft</h2>
 <ul><li>Edge adapter cold-start benchmarks show JS parse time as ≥ 20% of startup, OR</li><li>Single-binary deploy (<code>--compile</code>) latency-sensitive use case.</li></ul>
 <h2>Bun-unique classification</h2>

@@ -32,9 +32,9 @@ export function DirectionProvider(props: {
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
-- Recommended placement: in the root layout, around the page tree, with `dir` driven by the request locale (read from a Patties middleware).
+- Recommended placement: in the root layout, around the page tree, with `dir` driven by the request locale (read from a Sordo middleware).
 - Also sets `dir` on the nearest `<html>` element via a server-side prop so CSS `:dir()` selectors work without JS.
 
 ## Acceptance criteria

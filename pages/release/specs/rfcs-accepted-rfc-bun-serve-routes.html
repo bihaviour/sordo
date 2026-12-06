@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.serve routes — adopt native routes map (Hono removed) · Patties specs</title>
+<title>Bun.serve routes — adopt native routes map (Hono removed) · Sordo specs</title>
 <meta name="description" content="Accept — and promote to the primary routing mechanism. Originally rejected because Hono's middleware model would diverge from Bun.serve({ routes }). With the…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -27,7 +27,7 @@
 <p>The "two code paths kept in sync" concern from the original draft is real but bounded: the edge adapter implements a tiny JS matcher (~30 lines) that walks the same <code>RouteEntry[]</code>. Conformance is enforced by running the integration fixture set against both targets.</p>
 <hr>
 <h2>Summary</h2>
-<p>Modern <code>Bun.serve</code> accepts a <code>routes:</code> object alongside <code>fetch:</code> — keys are path patterns (<code>/users/:id</code>), values are either method-keyed handler objects or <code>Response</code> instances. Bun matches the route in C++ before calling JS, with typed <code>req.params</code>. Patties should mount its compiled route table through <code>routes:</code> instead of routing entirely in JS inside <code>fetch:</code>.</p>
+<p>Modern <code>Bun.serve</code> accepts a <code>routes:</code> object alongside <code>fetch:</code> — keys are path patterns (<code>/users/:id</code>), values are either method-keyed handler objects or <code>Response</code> instances. Bun matches the route in C++ before calling JS, with typed <code>req.params</code>. Sordo should mount its compiled route table through <code>routes:</code> instead of routing entirely in JS inside <code>fetch:</code>.</p>
 <h2>Motivation</h2>
 <p>01-server today wires <code>fetch</code> to call <code>router.fetch</code> which iterates the compiled table. That's correct and fast, but loses Bun's native route matcher, native param parsing, and the static-html-import shortcut. Pages and <code>static:</code> already use the native fast path; API routes should too.</p>
 <h2>Proposal</h2>
@@ -45,9 +45,9 @@
 });
 </code></pre>
 <h2>Trade-offs</h2>
-<ul><li>Two route-dispatch implementations (Bun-native <code>routes:</code> vs. edge JS matcher). Bounded by a shared <code>RouteEntry[]</code> and conformance tests.</li><li>Removing Hono means losing the Hono middleware ecosystem (<code>hono/jwt</code>, <code>hono/cors</code>, etc.). Trade-off accepted — equivalents land as <code>@patties/*</code> plugins.</li></ul>
+<ul><li>Two route-dispatch implementations (Bun-native <code>routes:</code> vs. edge JS matcher). Bounded by a shared <code>RouteEntry[]</code> and conformance tests.</li><li>Removing Hono means losing the Hono middleware ecosystem (<code>hono/jwt</code>, <code>hono/cors</code>, etc.). Trade-off accepted — equivalents land as <code>@sordo/*</code> plugins.</li></ul>
 <h2>Open questions</h2>
-<ul><li>Param typing — generate <code>.d.ts</code> from the route table at build time, or rely on Bun's inferred <code>req.params</code>? Leaning generated, for editor go-to-def.</li><li>How does the middleware composer surface in user code? Likely <code>defineMiddleware(handler)</code> from <code>patties/middleware</code>.</li></ul>
+<ul><li>Param typing — generate <code>.d.ts</code> from the route table at build time, or rely on Bun's inferred <code>req.params</code>? Leaning generated, for editor go-to-def.</li><li>How does the middleware composer surface in user code? Likely <code>defineMiddleware(handler)</code> from <code>sordo/middleware</code>.</li></ul>
 
 <nav class="doc-footer" id="page-nav"></nav>
 </article>

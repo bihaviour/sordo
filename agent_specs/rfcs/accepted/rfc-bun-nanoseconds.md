@@ -21,7 +21,7 @@ mutates outgoing-response headers (X-Request-Id, Set-Cookie flush).
 Adding `Server-Timing: total;dur=<ms>` is a two-line addition that
 turns the existing finalizer code path into the standard
 browser-Network-tab perf indicator. Cost: ~50 lines of new spec,
-~10 lines of code. Value: every patties user sees server-side
+~10 lines of code. Value: every sordo user sees server-side
 request duration in their dev tools with no setup.
 
 Scope pins:
@@ -56,7 +56,7 @@ adds `X-Request-Id` (spec 19) to emit
 
 ## Motivation
 
-Patties dev users currently get no built-in server-timing signal in
+Sordo dev users currently get no built-in server-timing signal in
 their browser dev tools. They have to wire middleware that calls
 `performance.now()` and sets the header themselves. Spec 19 opened
 the right code path — the outer composer's response finalizer — for
@@ -73,7 +73,7 @@ and is available in every WHATWG-class runtime.
 
 ### Capture timestamps
 
-In the outer composer (the same module that builds `PattiesContext`):
+In the outer composer (the same module that builds `SordoContext`):
 
 ```ts
 // Bun adapter

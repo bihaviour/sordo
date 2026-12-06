@@ -30,7 +30,7 @@ export function ToggleGroupItem(props: Radix.ToggleGroupItemProps & { variant?: 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - Children inherit `variant`/`size` via React Context — items can override.

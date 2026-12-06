@@ -17,13 +17,13 @@ Render page route modules to HTML using React (`react-dom/server`). Stream the r
 
 ```ts
 export interface Renderer {
-  renderPage(entry: RouteEntry, req: Request, ctx: PattiesContext): Promise<Response>
+  renderPage(entry: RouteEntry, req: Request, ctx: SordoContext): Promise<Response>
 }
 
 export function createRenderer(options: RenderOptions): Renderer
 ```
 
-`PattiesContext` is defined in [07-middleware](../phase-1/07-middleware.md). The renderer never sees a Hono `Context` — the framework has no HTTP framework dependency.
+`SordoContext` is defined in [07-middleware](../phase-1/07-middleware.md). The renderer never sees a Hono `Context` — the framework has no HTTP framework dependency.
 
 `RenderOptions`:
 - `manifest?: ClientManifest` — produced by [04-build](../phase-1/04-build.md); maps island name → bundled URL. Optional in pure-SSR contexts.
@@ -37,7 +37,7 @@ export function createRenderer(options: RenderOptions): Renderer
 4. Call `renderToReadableStream` from `react-dom/server` (the Web Streams variant — never `renderToPipeableStream`, which is Node-only) wrapped in an `<html>` shell that:
    - Includes the document `<head>` (title, meta, viewport, plus user-provided `head`/`meta`).
    - Mounts `<div id="root">` containing the rendered tree.
-   - Always injects `<script type="module" src="/_patties/client/<entry>.js">` referencing the client entry from [04-build](../phase-1/04-build.md). The entry is a no-op at runtime when the page rendered no `data-island` markers, so pages with zero islands ship the script tag but it short-circuits.
+   - Always injects `<script type="module" src="/_sordo/client/<entry>.js">` referencing the client entry from [04-build](../phase-1/04-build.md). The entry is a no-op at runtime when the page rendered no `data-island` markers, so pages with zero islands ship the script tag but it short-circuits.
    - If `dev`, injects an inline `<script>` that opens the HMR WebSocket from [05-dev-hmr](../phase-1/05-dev-hmr.md). **Implementation note:** React 19's `renderToReadableStream` already emits `<!DOCTYPE html>` when the rendered root is `<html>` — framework code MUST NOT prepend its own DOCTYPE (doing so produces `<!DOCTYPE html><!DOCTYPE html>...`). The dev HMR `<script>` should be spliced in by a downstream `TransformStream` that inserts the snippet immediately before `</body>`, rather than through React's raw-HTML escape hatch — this keeps a fixed framework string out of the React tree and side-steps the lint/safety rules that flag that escape hatch. Phase 2 will replace the splice with the HTMLRewriter pipeline ([[rfc-bun-htmlrewriter]]).
 5. Return `new Response(stream, { headers: { "Content-Type": "text/html; charset=utf-8" } })`. Crawler/SEO routes may `await stream.allReady` first to emit fully-buffered HTML; the default path streams as soon as the shell is ready.
 
@@ -81,7 +81,7 @@ When `dev: true` and a page module fails to import or render (syntax error, runt
 
 - **Error formatting**: `Bun.inspect(error, { colors: false })` produces a clean text rendering of the error and its `.cause` chain. The renderer wraps it in `<pre>` for the page.
 - **Source snippets**: read via `Bun.file(stackFrame.file).text()`, then 5 lines of context around the failing line. The snippet is escaped with **`Bun.escapeHTML`** before injection — error messages and source can contain `<script>` and must not become an XSS hole on the dev page.
-- **Open in editor**: each stack frame renders as a clickable link to a `/__patties_open?file=...&line=...` route. That route calls `Bun.openInEditor(file, { line })` and returns `204`. One-click jump from the error page to the offending line in VS Code / Cursor / etc.
+- **Open in editor**: each stack frame renders as a clickable link to a `/__sordo_open?file=...&line=...` route. That route calls `Bun.openInEditor(file, { line })` and returns `204`. One-click jump from the error page to the offending line in VS Code / Cursor / etc.
 - **Reload hint**: a footer line tells the user the page is HMR-connected and will refresh when the file is fixed.
 
 In production (`dev: false`) the same failure returns a minimal `500 Internal Server Error` with no stack content and no source.

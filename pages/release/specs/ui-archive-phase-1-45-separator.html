@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Separator · Patties specs</title>
+<title>Separator · Sordo specs</title>
 <meta name="description" content="Visual or semantic divider. Mirrors shadcn Separator. Built on @radix-ui/react-separator.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Separator(props: Radix.SeparatorProps &amp; { className?: string }): JSX.Element
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li><code>orientation</code> defaults to <code>"horizontal"</code>; <code>decorative</code> defaults to <code>true</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Decorative separator renders without <code>role="separator"</code>.</li><li>Non-decorative separator renders <code>role="separator"</code> with <code>aria-orientation</code>.</li><li>Bundle audit: zero JS.</li></ul>

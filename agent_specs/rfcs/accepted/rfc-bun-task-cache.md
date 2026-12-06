@@ -8,7 +8,7 @@ reviewed: 2026-05-31
 encoded_in: ["framework/27-task-runner-cache"]
 encoded_on: 2026-05-31
 target_phase: post-launch (dev-dx)
-affects_specs: [cli/18-create-patties-redesign]
+affects_specs: [cli/18-create-sordo-redesign]
 bun_unique: Bun-builtin (composes CryptoHasher + Archive + bun:sqlite + Bun.s3 + bun --filter)
 host_subsystem: framework/27-task-runner-cache
 comparable_elsewhere: Turborepo (local+remote cache, JS-only; clean self-host). Nx (cache + affected, heavier; official free self-host cache deprecated May 2026 after CVE-2025-36852). Bazel/Pants (polyglot, heavy). Node has no built-in equivalent.
@@ -22,40 +22,40 @@ rather than adopt Turborepo/Nx — consistent with the Bun-builtin policy
 ([[framework/24-bun-builtin-policy]]) and the framework's value framing.
 **Deferred priority:** ships *after* the single-React prerequisite
 ([[framework/26-monorepo-react-resolution]]) and the scaffolder
-([[cli/18-create-patties-redesign]]); not required until a real monorepo hits
+([[cli/18-create-sordo-redesign]]); not required until a real monorepo hits
 CI-scale build times. Parking it costs nothing — a third-party orchestrator (or
 this) layers onto the same `package.json` scripts later with no migration.
 
 Resolved open questions (scope pins):
 
-- **Runner home** — a new framework subsystem, `patties run` (spec 27), **not**
+- **Runner home** — a new framework subsystem, `sordo run` (spec 27), **not**
   an extension of the dispatch entry. CLI dispatch ([[cli/01-entry]]) gains only
   a `run` verb row; all cache logic lives in spec 27.
 - **Phasing** — **Phase 1 = local cache + affected detection.** Phase 2 = remote
   cache via `Bun.s3`. No remote in v1.
-- **Config home** — a `tasks` block in `patties.config.ts` (consistent with the
+- **Config home** — a `tasks` block in `sordo.config.ts` (consistent with the
   `ui` / `agentsMd` blocks), validated by the config Zod schema. No separate
   file.
 - **Cache-key global-input set** — pinned in spec 27 § "Cache key": command +
   declared inputs (content) + this package's resolved deps from `bun.lock` +
-  internal-dep keys + root `patties.config.ts`/`tsconfig.json` + the package's
-  own `package.json` + env-allowlist values + Bun & patties versions + platform
+  internal-dep keys + root `sordo.config.ts`/`tsconfig.json` + the package's
+  own `package.json` + env-allowlist values + Bun & sordo versions + platform
   (os/arch) + a cache-format version. **Conservative by design — over-invalidate
   before ever risking a stale hit.**
 
 Out of scope:
 
-- Caching long-running `patties dev` processes — build/test tasks only.
+- Caching long-running `sordo dev` processes — build/test tasks only.
 - A general dependency-dedup or polyglot task model — JS/Bun packages only;
-  polyglot stays deferred ([[cli/18-create-patties-redesign]]).
+  polyglot stays deferred ([[cli/18-create-sordo-redesign]]).
 - Remote-cache GC/quota beyond a basic size/age prune (a Phase 2 detail).
 
 ---
 
 # RFC — Bun-native task-output cache + affected detection
 
-> Continuation of [[cli/18-create-patties-redesign]] (monorepo option) and
-> [[cli/19-patties-agent-skill]]. Spec 18 scaffolds a **Bun-workspace**
+> Continuation of [[cli/18-create-sordo-redesign]] (monorepo option) and
+> [[cli/19-sordo-agent-skill]]. Spec 18 scaffolds a **Bun-workspace**
 > monorepo and defers third-party orchestrators (Turborepo / Nx). Bun
 > workspaces already give topological `bun --filter` execution and catalogs;
 > the one gap at scale is **task-output caching** and **affected detection**.
@@ -65,7 +65,7 @@ Out of scope:
 
 ## Summary
 
-A `patties` task runner that wraps `bun --filter` with a content-addressed
+A `sordo` task runner that wraps `bun --filter` with a content-addressed
 cache: hash a task's inputs (source, deps, config, internal-dep cache keys,
 tool versions) into a key; on a hit, restore the task's declared outputs and
 replay its log instead of running; on a miss, run it and store the outputs.
@@ -111,12 +111,12 @@ self-host cache plugins were deprecated in May 2026).
 ### Command surface
 
 ```
-patties run <task> [--filter <pattern>] [--affected] [--since <ref>]
+sordo run <task> [--filter <pattern>] [--affected] [--since <ref>]
                    [--no-cache] [--force] [--dry-run] [--remote]
 ```
 
-`patties run` wraps `bun --filter` (preserving its topological order and TUI)
-and adds the cache layer around each `(package, task)` unit. Bare `patties
+`sordo run` wraps `bun --filter` (preserving its topological order and TUI)
+and adds the cache layer around each `(package, task)` unit. Bare `sordo
 build` / `dev` are unchanged; the runner is opt-in for monorepo orchestration.
 
 ### Cache key
@@ -128,14 +128,14 @@ key = sha256(
   + externalDeps    // this package's resolved versions from bun.lock
   + Σ dep.cacheKey  // internal workspace deps' keys  ← propagates invalidation
   + globalInputs    // root config, tsconfig, env allowlist values
-  + toolVersions    // bun + patties versions
+  + toolVersions    // bun + sordo versions
 )
 ```
 
 The `Σ dep.cacheKey` term is load-bearing: folding each internal dependency's
 key into its dependents' keys gives **affected-correctness for free** — change
 a leaf package and every transitive dependent's key changes (so they rebuild),
-while everything else stays a cache hit. This means a plain `patties run build`
+while everything else stays a cache hit. This means a plain `sordo run build`
 across all packages is already correct; affected detection is purely an
 optimization on top.
 
@@ -166,15 +166,15 @@ affected = reverseGraphClosure(changed)            // graph from workspace: deps
 $`bun --filter ${affected.map(p => p.name)} ${task}`   // or run all + let cache skip
 ```
 
-### Config shape (the `turbo.json` equivalent, in patties)
+### Config shape (the `turbo.json` equivalent, in sordo)
 
 ```ts
-// patties.config.ts
+// sordo.config.ts
 tasks: {
   build: {
-    inputs:  ["src/**", "app/**", "patties.config.ts", "tsconfig.json"],
-    outputs: ["dist/**", ".patties/build/**"],
-    env:     ["NODE_ENV", "PATTIES_*"],   // env values that affect output → into the key
+    inputs:  ["src/**", "app/**", "sordo.config.ts", "tsconfig.json"],
+    outputs: ["dist/**", ".sordo/build/**"],
+    env:     ["NODE_ENV", "SORDO_*"],   // env values that affect output → into the key
     // ordering is already handled by `bun --filter`; no `dependsOn` needed for it
   }
 }
@@ -183,7 +183,7 @@ tasks: {
 ### Cache store
 
 ```
-.patties/cache/
+.sordo/cache/
   index.sqlite          // bun:sqlite: key → { outputs, exitCode, logRef, createdAt, size }
   <key>.tar.gz          // Bun.Archive of the task's declared outputs
   <key>.log             // captured stdout/stderr
@@ -197,7 +197,7 @@ self-hosted — all just buckets.
 
 ### Phased rollout
 
-- **Phase 1 (local):** `patties run`, content-addressed local cache
+- **Phase 1 (local):** `sordo run`, content-addressed local cache
   (`CryptoHasher` + git SHAs + `bun:sqlite` + `Bun.Archive`), `--affected
   --since`, `--no-cache` / `--force` / `--dry-run`.
 - **Phase 2 (remote):** `--remote` via `Bun.s3`, byte-deterministic archives,
@@ -211,12 +211,12 @@ self-hosted — all just buckets.
   build — the worst failure mode. Mitigations: conservative default inputs,
   a `--no-cache` / `--force` escape hatch, and `--dry-run` that prints each
   unit's hit/miss **and why** (which input changed the key).
-- **Determinism becomes load-bearing.** Caching is only sound if `patties
+- **Determinism becomes load-bearing.** Caching is only sound if `sordo
   build` is deterministic. The build-time-discovery rule already mandates
   this, but it graduates from "nice" to "required."
 - **Scope.** This is a real sub-project, not a flag. It earns its keep only
   for users who actually hit CI-scale monorepos; small repos see no benefit
-  and should not be forced onto `patties run`.
+  and should not be forced onto `sordo run`.
 - **Adopting Turborepo would be less work** and offload correctness — at the
   cost of a Node-ecosystem dependency and a surfaced exception to the
   bun-native rule. This RFC trades that for purity + a vendor-neutral remote

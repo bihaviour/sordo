@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Label · Patties specs</title>
+<title>Label · Sordo specs</title>
 <meta name="description" content="Form label that pairs with htmlFor. Mirrors shadcn Label. Built on @radix-ui/react-label.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Label(props: React.ComponentProps&lt;typeof LabelPrimitive.Root&gt;): JSX.Element
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li><code>htmlFor</code> correctly associates label with control.</li><li>Clicking the label focuses the control (native browser behavior — no JS needed).</li><li>Bundle audit: zero JS when used standalone (Radix Label compiles away if its event handler is unused).</li></ul>

@@ -21,7 +21,7 @@ Toast notifications via `sonner`. Mirrors shadcn `Sonner`. Recommended over [56-
 
 - `sonner@^1.5`
 
-> Upstream shadcn pairs Sonner with `next-themes`; Patties does not. Theme is read from the `class="dark"` attribute on `<html>` via a tiny DOM observer.
+> Upstream shadcn pairs Sonner with `next-themes`; Sordo does not. Theme is read from the `class="dark"` attribute on `<html>` via a tiny DOM observer.
 
 ## Public API
 
@@ -32,7 +32,7 @@ export { toast } from "sonner"
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `theme` is read from a small DOM observer on `<html class="dark">`, not `next-themes`.
 - Mount `<Toaster />` in a root island; only one per app.

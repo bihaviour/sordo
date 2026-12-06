@@ -34,7 +34,7 @@ export function EmptyContent(props: React.ComponentProps<"div">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 None beyond drop of `forwardRef`.
 

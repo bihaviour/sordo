@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTMLRewriter — streaming HTML transforms for SSR + edge · Patties specs</title>
+<title>HTMLRewriter — streaming HTML transforms for SSR + edge · Sordo specs</title>
 <meta name="description" content="Accept, Phase 2 — not blocking Phase 0/1. Architecturally correct (same API on Bun and Workers). The &quot;unlocks streaming SSR&quot; framing in the summary is overst…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -25,7 +25,7 @@
 <p>Phase 0/1 spec 03 stays with the documented string-injection approach until this lands.</p>
 <hr>
 <h2>Summary</h2>
-<p><code>HTMLRewriter</code> is Bun's (and Cloudflare's) streaming HTML rewriter. It transforms HTML as a <code>Response</code> body streams through it, without buffering. Patties should use it for the dev HMR script injection, island bootstrap markup, and any user-defined response transforms — replacing today's string-concat injection.</p>
+<p><code>HTMLRewriter</code> is Bun's (and Cloudflare's) streaming HTML rewriter. It transforms HTML as a <code>Response</code> body streams through it, without buffering. Sordo should use it for the dev HMR script injection, island bootstrap markup, and any user-defined response transforms — replacing today's string-concat injection.</p>
 <h2>Motivation</h2>
 <p>03-render currently concatenates <code>&lt;script&gt;</code> tags onto the rendered HTML string before returning a Response. That:</p>
 <ol><li>forces full buffering (defeats React streaming SSR),</li><li>requires careful <code>&lt;/body&gt;</code> matching that breaks on minified shells,</li><li>duplicates work for the edge adapter (12).</li></ol>

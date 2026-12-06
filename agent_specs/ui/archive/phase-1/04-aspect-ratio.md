@@ -11,7 +11,7 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Holds a child at a fixed width:height ratio. Mirrors shadcn `AspectRatio`. Upstream uses `@radix-ui/react-aspect-ratio`; Patties ships a tiny CSS-only equivalent since modern browsers support `aspect-ratio`.
+Holds a child at a fixed width:height ratio. Mirrors shadcn `AspectRatio`. Upstream uses `@radix-ui/react-aspect-ratio`; Sordo ships a tiny CSS-only equivalent since modern browsers support `aspect-ratio`.
 
 ## Island model
 
@@ -36,7 +36,7 @@ export const island = false
 
 Implementation: a `<div>` with `style={{ aspectRatio: String(ratio) }}` and `position: relative`. Children are absolutely positioned via a wrapper.
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes the Radix dependency.
 - `ratio` accepts any positive number; an invalid `ratio` falls back to `1`.

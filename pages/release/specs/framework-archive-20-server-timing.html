@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Server-Timing — dev-only response duration header · Patties specs</title>
+<title>Server-Timing — dev-only response duration header · Sordo specs</title>
 <meta name="description" content="This spec encodes [[rfc-bun-nanoseconds]]. It extends the response">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -22,7 +22,7 @@
 </header>
 <p>This spec encodes [[rfc-bun-nanoseconds]]. It extends the response finalizer introduced in [[framework/archive/19-request-id|spec 19]] so that every response in dev carries <code>Server-Timing: total;dur=&lt;ms&gt;</code> alongside <code>X-Request-Id</code>. Production responses are unchanged.</p>
 <h2>Goal</h2>
-<p>Give the framework a wall-clock duration that shows up in browser dev-tools without configuration: open the Network panel, look at any response, see how long the server took. No middleware to install, no manual instrumentation, no setup in <code>patties.config.ts</code>.</p>
+<p>Give the framework a wall-clock duration that shows up in browser dev-tools without configuration: open the Network panel, look at any response, see how long the server took. No middleware to install, no manual instrumentation, no setup in <code>sordo.config.ts</code>.</p>
 <h2>Surface</h2>
 <p>No new user-facing API. The framework adds one outgoing header in dev:</p>
 <pre><code>Server-Timing: total;dur=&lt;ms&gt;

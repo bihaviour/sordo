@@ -38,7 +38,7 @@ export const navigationMenuTriggerStyle: () => string
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Bare links (without a content panel) render as plain `<a>` so navigation works without JS.
 - Removes `forwardRef`.

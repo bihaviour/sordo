@@ -32,7 +32,7 @@ export function ScrollBar(props: Radix.ScrollAreaScrollbarProps & { orientation?
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The viewport has `overflow:auto` in the static SSR HTML so users see native scrollbars before hydration; Radix removes them by setting `overflow:hidden` post-mount.
 - Removes `forwardRef`.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Input · Patties specs</title>
+<title>Input · Sordo specs</title>
 <meta name="description" content="Styled &lt;input&gt;. Mirrors shadcn Input.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Input(props: React.InputHTMLAttributes&lt;HTMLInputElement&gt; &amp; { className?: string }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Drops <code>forwardRef</code>.</li><li>No special wrapper — it's literally <code>&lt;input class={...} {...props} /&gt;</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Native form submission carries the input value when no JS is present.</li><li>All <code>type</code> values (text, email, number, file, etc.) render with consistent styling.</li><li><code>disabled</code> and <code>aria-invalid</code> produce the documented styles.</li></ul>

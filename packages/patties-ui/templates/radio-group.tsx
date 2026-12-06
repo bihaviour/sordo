@@ -13,7 +13,7 @@ interface NativeForm {
 const NativeFormContext = createContext<NativeForm>({ native: false });
 
 type RadioGroupProps = ComponentProps<typeof Root> & {
-	// Patties-specific: render native <input type="radio"> items for no-JS forms.
+	// Sordo-specific: render native <input type="radio"> items for no-JS forms.
 	nativeForm?: boolean;
 };
 

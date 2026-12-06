@@ -17,7 +17,7 @@ trigger_to_pickup: Cold-start benchmarks on the edge / standalone-binary adapter
 `bun build --bytecode` pre-compiles JS to JavaScriptCore bytecode and embeds it in the bundle. Cuts parse time at startup.
 
 ## Why backlog
-Patties build spec doesn't expose `--bytecode` today. There's no measured cold-start issue that justifies the added pipeline complexity.
+Sordo build spec doesn't expose `--bytecode` today. There's no measured cold-start issue that justifies the added pipeline complexity.
 
 ## Trigger to promote to draft
 - Edge adapter cold-start benchmarks show JS parse time as ≥ 20% of startup, OR

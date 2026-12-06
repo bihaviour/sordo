@@ -40,7 +40,7 @@ export const AlertDialogCancel: typeof Primitive.Cancel
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - The portal target defaults to `document.body` on the client; on the server it is a no-op (Radix already handles this).
 - `onOpenChange` is in-island only; never crosses the SSR boundary.

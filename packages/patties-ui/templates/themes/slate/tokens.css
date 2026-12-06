@@ -1,4 +1,4 @@
-/* @patties:tokens base */
+/* @sordo:tokens base */
 :root {
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.129 0.042 264.695);
@@ -43,4 +43,4 @@
 	--input: oklch(0.279 0.041 260.031);
 	--ring: oklch(0.551 0.027 264.364);
 }
-/* @patties:end base */
+/* @sordo:end base */

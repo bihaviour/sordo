@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alert · Patties specs</title>
+<title>Alert · Sordo specs</title>
 <meta name="description" content="A static callout — info / warning / destructive. Mirrors shadcn Alert. No interactivity, no dismiss button by default.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -40,8 +40,8 @@ export function AlertDescription(props: { className?: string; children?: React.R
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
-<ul><li>Drops <code>forwardRef</code>.</li><li>Uses <code>role="alert"</code> on the root.</li><li>A <code>dismissible</code> variant exists upstream; in Patties it is provided by 03-alert-dialog instead, since "dismissible" implies state.</li></ul>
+<h2>Sordo adjustments</h2>
+<ul><li>Drops <code>forwardRef</code>.</li><li>Uses <code>role="alert"</code> on the root.</li><li>A <code>dismissible</code> variant exists upstream; in Sordo it is provided by 03-alert-dialog instead, since "dismissible" implies state.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Renders <code>role="alert"</code> with correct ARIA semantics under SSR.</li><li><code>variant="destructive"</code> applies destructive tokens (<code>--destructive</code>, <code>--destructive-foreground</code>).</li><li>Bundle audit: page using only <code>Alert</code> ships zero JS.</li></ul>
 

@@ -1,6 +1,6 @@
 ---
 rfc: patties-ui-add-path
-title: patties add --path — per-invocation stamp destination
+title: sordo add --path — per-invocation stamp destination
 status: encoded
 encoded_in: ["cli/14-add-path"]
 encoded_on: 2026-05-28
@@ -9,7 +9,7 @@ opened: 2026-05-28
 reviewed: 2026-05-28
 upstream_shadcn: "shadcn `add --path <dir>`"
 comparable_elsewhere: "shadcn `--path` redirects per-invocation. No Next/Remix analog (no copy-in)."
-host_subsystem: "cli — packages/patties/src/cli/commands/add.ts (parseArgs + stamper)"
+host_subsystem: "cli — packages/sordo/src/cli/commands/add.ts (parseArgs + stamper)"
 depends_on: [patties-ui-config-block]
 ---
 
@@ -30,10 +30,10 @@ Encoded into `cli/14-add-path`.
 
 ---
 
-# RFC — `patties add --path <dir>`
+# RFC — `sordo add --path <dir>`
 
 ## Summary
-A `--path <dir>` flag that redirects where `patties add` stamps component source and
+A `--path <dir>` flag that redirects where `sordo add` stamps component source and
 helpers, for one invocation.
 
 ## Motivation

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Switch · Patties specs</title>
+<title>Switch · Sordo specs</title>
 <meta name="description" content="On/off toggle. Mirrors shadcn Switch. Built on @radix-ui/react-switch.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Switch(props: Radix.SwitchProps &amp; { className?: string; nativeForm?: boolean }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>nativeForm</code> enables the CSS-only static variant.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Controlled mode toggles via click and <code>Space</code>.</li><li>Native mode submits <code>on</code> or absent in form data per HTML semantics.</li><li><code>aria-checked</code> reflects state.</li></ul>

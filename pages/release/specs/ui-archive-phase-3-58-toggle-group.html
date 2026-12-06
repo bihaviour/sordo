@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toggle Group · Patties specs</title>
+<title>Toggle Group · Sordo specs</title>
 <meta name="description" content="A group of toggles in single- or multi-select mode. Mirrors shadcn ToggleGroup. Built on @radix-ui/react-toggle-group.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -32,7 +32,7 @@ export function ToggleGroupItem(props: Radix.ToggleGroupItemProps &amp; { varian
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>Children inherit <code>variant</code>/<code>size</code> via React Context — items can override.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Single mode: only one item pressed at a time.</li><li>Multi mode: independent toggles.</li><li>Arrow keys move focus between items per WAI-ARIA pattern.</li></ul>

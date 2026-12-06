@@ -17,7 +17,7 @@ comparable_elsewhere: `node:timers/promises.setTimeout(ms)` on Node; `new Promis
 ## Out-of-scope (2026-05-31)
 
 **Moved deferred → out-of-scope.** There is no realistic future in which
-patties owns a named sleep helper: `new Promise(r => setTimeout(r, ms))` is the
+sordo owns a named sleep helper: `new Promise(r => setTimeout(r, ms))` is the
 universal one-liner and `node:timers/promises` covers the rest. The only trigger
 the deferral named (a first-party `test-helpers`/`dev-utils` surface) does not
 justify wrapping `setTimeout`. Kept as a discovered-and-dismissed record so the
@@ -32,7 +32,7 @@ this, and reaching for it would just add a Bun-coupling where
 none is necessary.
 
 Revisit when:
-- A first-party `patties/test-helpers` or `patties/dev-utils`
+- A first-party `sordo/test-helpers` or `sordo/dev-utils`
   surface is being designed that wants named primitives, OR
 - A test fixture pattern emerges where `Bun.sleep` is
   meaningfully clearer than the inline alternative.
@@ -61,7 +61,7 @@ framework has no slot for a named sleep helper today.
 ## Trade-offs
 
 - **Bun-coupling for trivial gain.** Adopting in framework code
-  ties patties slightly closer to Bun without meaningful
+  ties sordo slightly closer to Bun without meaningful
   capability gain — the inline `setTimeout`-promise wrapper
   works everywhere.
 

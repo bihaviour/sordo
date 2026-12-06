@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markdown pages — .md/.mdx routes with islands-in-markdown · Patties specs</title>
+<title>Markdown pages — .md/.mdx routes with islands-in-markdown · Sordo specs</title>
 <meta name="description" content="This spec encodes [[rfc-bun-markdown]]. Mount .md and .mdx files">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -20,8 +20,8 @@
 <h1>Markdown pages — .md/.mdx routes with islands-in-markdown</h1>
 <p class="lede">This spec encodes [[rfc-bun-markdown]]. Mount .md and .mdx files</p>
 </header>
-<p>This spec encodes [[rfc-bun-markdown]]. Mount <code>.md</code> and <code>.mdx</code> files in <code>app/routes/</code> as React-rendered pages. Frontmatter parses to a typed object; markdown body renders via <code>Bun.markdown</code>; a constrained MDX dialect supports embedding patties islands inline.</p>
-<p>The patties value: <strong>first-class content pages without @next/mdx + remark + rehype + unified + ~12 plugin deps.</strong> Bun ships the CommonMark parser in core; the islands-in-markdown layer is a hundred-line transformer.</p>
+<p>This spec encodes [[rfc-bun-markdown]]. Mount <code>.md</code> and <code>.mdx</code> files in <code>app/routes/</code> as React-rendered pages. Frontmatter parses to a typed object; markdown body renders via <code>Bun.markdown</code>; a constrained MDX dialect supports embedding sordo islands inline.</p>
+<p>The sordo value: <strong>first-class content pages without @next/mdx + remark + rehype + unified + ~12 plugin deps.</strong> Bun ships the CommonMark parser in core; the islands-in-markdown layer is a hundred-line transformer.</p>
 <h2>Goal</h2>
 <p>A user creates <code>app/routes/about.md</code> with frontmatter, writes markdown, and <code>GET /about</code> renders a fully-SSRed page wrapped in their layout. Switching to <code>.mdx</code> lets them embed island components (<code>&lt;Counter client:load /&gt;</code>) in the body without any other change.</p>
 <h2>Surface</h2>
@@ -36,7 +36,7 @@ app/_markdown-layout.tsx # default layout for all .md / .mdx routes
 </code></pre>
 <h3>Frontmatter</h3>
 <pre data-lang="markdown"><code>---
-title: About patties
+title: About sordo
 description: Why we built this
 date: 2026-05-27
 draft: false
@@ -44,14 +44,14 @@ draft: false
 
 # About
 
-Patties is a Bun-native meta-framework...
+Sordo is a Bun-native meta-framework...
 </code></pre>
-<p>Frontmatter is parsed as YAML via <code>Bun.YAML</code> (internal use; this is distinct from the deferred [[rfc-bun-config-formats]] which concerns user-facing <code>patties.config.*</code> files). Required fields:</p>
+<p>Frontmatter is parsed as YAML via <code>Bun.YAML</code> (internal use; this is distinct from the deferred [[rfc-bun-config-formats]] which concerns user-facing <code>sordo.config.*</code> files). Required fields:</p>
 <ul><li><code>title: string</code></li></ul>
 <p>All other fields are user-defined and flow through to the layout as typed props. Type safety via an opt-in Zod schema at <code>app/_markdown-schema.ts</code> if present.</p>
 <h3>Layout component</h3>
 <pre data-lang="tsx"><code>// app/_markdown-layout.tsx
-import type { MarkdownPageProps } from "patties/render"
+import type { MarkdownPageProps } from "sordo/render"
 
 export default function MarkdownLayout({ frontmatter, children, slug }: MarkdownPageProps) {
   return (
@@ -77,7 +77,7 @@ export type MarkdownPageProps = {
 <h3>Discovery</h3>
 <p>Filesystem-router scan ([[framework/archive/phase-0/02b-filesystem-router|spec 02b]]) is extended to recognize <code>.md</code> and <code>.mdx</code> files. Resolution priority: <code>.tsx</code> &gt; <code>.ts</code> &gt; <code>.mdx</code> &gt; <code>.md</code> when multiple files would match the same route.</p>
 <h3>Markdown transform (<code>.md</code>)</h3>
-<ol><li>Split file at the first <code>---</code> block boundary: frontmatter + body.</li><li>Parse frontmatter via <code>Bun.YAML</code>.</li><li>Render body via <code>Bun.markdown(body, { gfm: true })</code> → HTML string.</li><li>Validate frontmatter against <code>app/_markdown-schema.ts</code> if present.</li><li>Emit a synthetic route module <code>.patties/routes/markdown/&lt;slug&gt;.tsx</code>:</li></ol>
+<ol><li>Split file at the first <code>---</code> block boundary: frontmatter + body.</li><li>Parse frontmatter via <code>Bun.YAML</code>.</li><li>Render body via <code>Bun.markdown(body, { gfm: true })</code> → HTML string.</li><li>Validate frontmatter against <code>app/_markdown-schema.ts</code> if present.</li><li>Emit a synthetic route module <code>.sordo/routes/markdown/&lt;slug&gt;.tsx</code>:</li></ol>
 <pre data-lang="tsx"><code>// generated
 import Layout from "&lt;resolved layout&gt;"
 import { Fragment } from "react"
@@ -128,7 +128,7 @@ export default function Page() {
 <h2>Runtime behaviour</h2>
 <p>Once the synthetic route is generated, runtime is identical to a hand-written <code>.tsx</code> route. SSR, islands hydration, HMR all use existing spec-04/05/06 paths.</p>
 <h2>Dev mode (HMR)</h2>
-<p>The filesystem watcher already picks up <code>.tsx</code> changes (spec 05). Add <code>.md</code> / <code>.mdx</code> to the watched extensions: on change, re-run the transform pass for the single file and notify the HMR socket. The synthetic <code>.patties/routes/markdown/&lt;slug&gt;.tsx</code> updates; the existing HMR system picks it up like a route file change.</p>
+<p>The filesystem watcher already picks up <code>.tsx</code> changes (spec 05). Add <code>.md</code> / <code>.mdx</code> to the watched extensions: on change, re-run the transform pass for the single file and notify the HMR socket. The synthetic <code>.sordo/routes/markdown/&lt;slug&gt;.tsx</code> updates; the existing HMR system picks it up like a route file change.</p>
 <h2>Frontmatter typing</h2>
 <p>Without a schema file, <code>frontmatter</code> is typed as <code>{ title: string; [key: string]: unknown }</code> — users cast or check at the layout level.</p>
 <p>With <code>app/_markdown-schema.ts</code>:</p>

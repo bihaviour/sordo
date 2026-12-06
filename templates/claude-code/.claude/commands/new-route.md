@@ -1,4 +1,4 @@
-Create a new Patties route.
+Create a new Sordo route.
 
 Rules from CLAUDE.md:
 - Page routes live in app/routes/ as .tsx files.

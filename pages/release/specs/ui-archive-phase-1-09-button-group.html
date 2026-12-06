@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Button Group · Patties specs</title>
+<title>Button Group · Sordo specs</title>
 <meta name="description" content="Horizontal cluster of buttons that share borders. Mirrors shadcn ButtonGroup.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -37,7 +37,7 @@ export function ButtonGroupSeparator(props: { className?: string }): JSX.Element
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Uses <code>role="group"</code> on the root with <code>aria-orientation</code>.</li><li>Pure flex container — no JS-driven first/last detection. Uses Tailwind <code>[&amp;&gt;*:first-child]:rounded-l-md</code> style selectors.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Horizontal and vertical orientations produce the correct rounded-corner pattern.</li><li>Nested buttons retain their variant classes; only borders are merged via group selectors.</li><li>Bundle audit: zero JS contributed by this component.</li></ul>

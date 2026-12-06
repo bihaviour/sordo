@@ -10,7 +10,7 @@
 			"Bash(bun test)",
 			"Bash(bun test:*)",
 			"Bash(bun build)",
-			"Bash(bunx patties:*)",
+			"Bash(bunx sordo:*)",
 			"Bash(git status)",
 			"Bash(git diff:*)",
 			"Bash(git log:*)"

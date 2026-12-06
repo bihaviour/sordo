@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toast (deprecated; prefer Sonner) · Patties specs</title>
+<title>Toast (deprecated; prefer Sonner) · Sordo specs</title>
 <meta name="description" content="Radix-based toast primitives. Mirrors shadcn Toast. Marked deprecated by upstream in favor of 50-sonner; kept for parity and for users who want first-party R…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -43,7 +43,7 @@ export function useToast(): {
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>useToast</code> is exported from a single island module that owns a small in-memory store.</li><li>The <code>ToastProvider</code>/<code>ToastViewport</code> must be mounted once at the root island.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li><code>toast({ title, description })</code> shows the toast and auto-dismisses after timeout.</li><li>Multiple toasts stack in the viewport.</li><li>Keyboard <code>F8</code> focuses the toast region (Radix default).</li></ul>

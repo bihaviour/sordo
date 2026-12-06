@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plugins · Patties specs</title>
-<meta name="description" content="Allow third parties to extend Patties without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…">
+<title>Plugins · Sordo specs</title>
+<meta name="description" content="Allow third parties to extend Sordo without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -18,10 +18,10 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-approved">Archived</span> <span class="badge badge-id">framework/archive/phase-4/09-plugins.md</span></div>
 <h1>Plugins</h1>
-<p class="lede">Allow third parties to extend Patties without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…</p>
+<p class="lede">Allow third parties to extend Sordo without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…</p>
 </header>
 <h2>Purpose</h2>
-<p>Allow third parties to extend Patties without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; they cannot redefine the runtime.</p>
+<p>Allow third parties to extend Sordo without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; they cannot redefine the runtime.</p>
 <h2>Public surface</h2>
 <pre data-lang="ts"><code>export interface PluginServer {
   /** Register a route into the framework's compiled routes map. Wrapped by user middleware. */
@@ -54,11 +54,11 @@ export function definePlugin(p: Plugin): Plugin
 <ol><li>The framework iterates <code>config.plugins</code> in declared order.</li><li>For each plugin, call <code>setup(server, ctx)</code> <strong>after user middleware is wired and before filesystem routes are registered</strong>. This is the fixed wiring order from <a href="framework-archive-phase-0-02-router.html">02-router</a>: <code>user middleware → plugins → routes</code>. Consequences:<ul><li>Plugin-mounted routes are wrapped by user middleware (auth, logging, etc.) just like filesystem routes.</li><li>A plugin that registers <code>server.route("/__health", { GET: ... })</code> will be hit by user middleware. Plugins wanting to opt out should mount under a reserved path the user's middleware excludes.</li></ul></li><li>Hooks fire at the documented points. Errors abort the operation with the plugin name in the trace.</li></ol>
 <h2>Official plugins (roadmap)</h2>
 <p>Capability plugins (vendor-agnostic, sit above storage / auth / email APIs). Where Bun ships a built-in, the official plugin uses it by default to avoid peer-dep weight on the edge bundle:</p>
-<ul><li><code>@patties/auth</code> — password hashing via <strong><code>Bun.password</code></strong> (argon2id by default; bcrypt opt-in). No <code>bcryptjs</code> / <code>argon2</code> peer dep.</li><li><code>@patties/database</code> — default driver is <strong><code>bun:sqlite</code></strong> for local/SQLite, <strong><code>Bun.sql</code></strong> for Postgres. Drivers for other engines are opt-in subpackages.</li><li><code>@patties/cache</code> — sessions and cache via <strong><code>Bun.RedisClient</code></strong>. No <code>ioredis</code> peer dep.</li><li><code>@patties/storage</code> — object storage via <strong><code>Bun.S3Client</code></strong> (works with AWS S3, Cloudflare R2, MinIO, Backblaze B2 — anything S3-compatible). No <code>@aws-sdk/client-s3</code> peer dep.</li><li><code>@patties/analytics</code></li><li><code>@patties/email</code></li><li><code>@patties/shadcn</code> — Tailwind + shadcn/ui preset for the React island stack.</li></ul>
+<ul><li><code>@sordo/auth</code> — password hashing via <strong><code>Bun.password</code></strong> (argon2id by default; bcrypt opt-in). No <code>bcryptjs</code> / <code>argon2</code> peer dep.</li><li><code>@sordo/database</code> — default driver is <strong><code>bun:sqlite</code></strong> for local/SQLite, <strong><code>Bun.sql</code></strong> for Postgres. Drivers for other engines are opt-in subpackages.</li><li><code>@sordo/cache</code> — sessions and cache via <strong><code>Bun.RedisClient</code></strong>. No <code>ioredis</code> peer dep.</li><li><code>@sordo/storage</code> — object storage via <strong><code>Bun.S3Client</code></strong> (works with AWS S3, Cloudflare R2, MinIO, Backblaze B2 — anything S3-compatible). No <code>@aws-sdk/client-s3</code> peer dep.</li><li><code>@sordo/analytics</code></li><li><code>@sordo/email</code></li><li><code>@sordo/shadcn</code> — Tailwind + shadcn/ui preset for the React island stack.</li></ul>
 <p>Choosing Bun built-ins isn't dogma — it's bundle size. Each peer-dep avoided is bytes shaved off cold start on the <code>edge</code> target.</p>
 <p>Deploy plugins (one per edge host — own their own vendor config, the framework core stays neutral):</p>
-<ul><li><code>@patties/deploy-cloudflare</code> — emits <code>wrangler.toml</code>, runs <code>wrangler deploy</code>.</li><li><code>@patties/deploy-vercel</code> — emits <code>vercel.json</code> for Vercel Edge Functions.</li><li><code>@patties/deploy-deno</code> — emits config for Deno Deploy.</li><li><code>@patties/deploy-netlify</code> — emits <code>netlify.toml</code> for Netlify Edge.</li><li><code>@patties/deploy-bun</code> — packages a Bun-target build for a self-hosted VPS.</li></ul>
-<p>A deploy plugin's job is to consume the portable Worker module from <a href="framework-archive-phase-2-12-edge-adapters.html">12-edge-adapters</a> and produce vendor-specific artifacts + a <code>patties deploy</code> action. Anyone can write a new deploy plugin without touching the framework.</p>
+<ul><li><code>@sordo/deploy-cloudflare</code> — emits <code>wrangler.toml</code>, runs <code>wrangler deploy</code>.</li><li><code>@sordo/deploy-vercel</code> — emits <code>vercel.json</code> for Vercel Edge Functions.</li><li><code>@sordo/deploy-deno</code> — emits config for Deno Deploy.</li><li><code>@sordo/deploy-netlify</code> — emits <code>netlify.toml</code> for Netlify Edge.</li><li><code>@sordo/deploy-bun</code> — packages a Bun-target build for a self-hosted VPS.</li></ul>
+<p>A deploy plugin's job is to consume the portable Worker module from <a href="framework-archive-phase-2-12-edge-adapters.html">12-edge-adapters</a> and produce vendor-specific artifacts + a <code>sordo deploy</code> action. Anyone can write a new deploy plugin without touching the framework.</p>
 <p>Deploy plugins shell out via <strong><code>Bun.$</code></strong> (Bun Shell) — typed, cross-platform, no <code>node:child_process</code>. Example: <code>await Bun.$\</code>bunx wrangler deploy ${file}\<code>.cwd(outDir)</code>.</p>
 <h2>Non-goals</h2>
 <ul><li>Loader/transformer plugins (<code>Bun.build</code> plugins handle that domain — re-exposed if needed via RFC).</li><li>Plugin-to-plugin dependency resolution.</li></ul>

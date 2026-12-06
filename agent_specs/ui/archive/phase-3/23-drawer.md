@@ -38,7 +38,7 @@ export function DrawerDescription(props: Vaul.DescriptionProps & { className?: s
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Vaul references `window` in module body; the import is dynamically loaded inside the island file via a top-level import that is dead-code-eliminated for the server build.
 - Removes `forwardRef`.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data Table · Patties specs</title>
+<title>Data Table · Sordo specs</title>
 <meta name="description" content="Composed table pattern (sort, filter, paginate, row-select) built on @tanstack/react-table and 53-table. Mirrors shadcn Data Table recipe.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -39,7 +39,7 @@
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>data</code> and <code>columns</code> must be JSON-serializable when this is mounted as a top-level island. <code>columns</code> with custom <code>cell</code> renderers should be defined inside the island module — not passed as props.</li><li>An SSR-first variant: server renders the first page statically (no sort), the island upgrades on hydration. Documented as <code>&lt;DataTable mode="progressive"&gt;</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Sort, filter, pagination, and row-select work after hydration.</li><li>Server pre-renders the first page so users see data before JS loads.</li><li>Bundle: <code>@tanstack/react-table</code> is code-split per page that imports it.</li></ul>

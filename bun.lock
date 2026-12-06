@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "patties",
+      "name": "sordo",
       "devDependencies": {
         "@biomejs/biome": "2.4.15",
         "@changesets/cli": "^2.31.0",
@@ -13,18 +13,18 @@
         "typescript": "^5.5.0",
       },
     },
-    "packages/create-patties": {
-      "name": "create-patties",
+    "packages/create-sordo": {
+      "name": "create-sordo",
       "version": "0.0.13",
       "bin": {
-        "create-patties": "./bin/create-patties.ts",
+        "create-sordo": "./bin/create-sordo.ts",
       },
     },
-    "packages/patties": {
-      "name": "patties",
+    "packages/sordo": {
+      "name": "sordo",
       "version": "0.1.0",
       "bin": {
-        "patties": "./bin/patties.ts",
+        "sordo": "./bin/sordo.ts",
       },
       "dependencies": {
         "zod": "^4.4.3",
@@ -454,7 +454,7 @@
 
     "cn": ["cn@0.5.0", "", { "bin": { "cn": "bin/cn.mjs" } }, "sha512-JGEixZEpfFXm1P5uXwvEobOFLlHwIWi5v4tjd1ZwfiYmcEilkuD2l+054rvJcYCR1B+uVThHeUbgmNz1FwuxuA=="],
 
-    "create-patties": ["create-patties@workspace:packages/create-patties"],
+    "create-sordo": ["create-sordo@workspace:packages/create-sordo"],
 
     "cross-spawn": ["cross-spawn@7.0.6", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA=="],
 
@@ -620,7 +620,7 @@
 
     "path-type": ["path-type@4.0.0", "", {}, "sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw=="],
 
-    "patties": ["patties@workspace:packages/patties"],
+    "sordo": ["sordo@workspace:packages/sordo"],
 
     "patties-ui": ["patties-ui@workspace:packages/patties-ui"],
 

@@ -3,7 +3,7 @@ spec: framework/11-agents-md-generator
 title: AGENTS.md Generator
 status: draft
 phase: 3
-file: runs during `patties build` and on `patties dev` boot
+file: runs during `sordo build` and on `sordo dev` boot
 last_reviewed: 2026-05-23
 ---
 
@@ -20,7 +20,7 @@ Emit `AGENTS.md` at the project root on every build. The file tells any AI agent
 3. **Agent directory** — agent name → tools available → trigger conditions.
 4. **Tool directory** — tool name → input schema (Zod → JSON Schema) → output description.
 5. **Middleware chain** — order of execution + a one-line summary parsed from a doc comment.
-6. **Environment variables** — name, required?, what it configures (from `patties.config.ts`).
+6. **Environment variables** — name, required?, what it configures (from `sordo.config.ts`).
 
 ## Public surface
 
@@ -56,6 +56,6 @@ The string is the rendered Markdown; the caller writes it to `AGENTS.md`.
 
 ## Acceptance criteria
 
-- A fresh `bunx create-patties` app produces an `AGENTS.md` listing the seed route and no agents.
+- A fresh `bunx create-sordo` app produces an `AGENTS.md` listing the seed route and no agents.
 - Adding a tool and rebuilding adds exactly one row to the tool table.
 - Two consecutive builds with no source change produce byte-identical files.

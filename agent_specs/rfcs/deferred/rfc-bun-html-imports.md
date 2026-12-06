@@ -11,10 +11,10 @@ affects_specs: [04-build, 06-client-islands, 05-dev-hmr]
 
 ## Review verdict (2026-05-24)
 
-**Reject for v1; keep as future-work RFC.** The RFC itself frames the right question — "is there any phase 0–4 use case that needs this?" — and answers it correctly: the custom pipeline is sufficient. Two HMR systems in dev (Bun's HTML-import HMR plus Patties' WebSocket-based HMR) would create confusing failure modes during the v1 stabilization window.
+**Reject for v1; keep as future-work RFC.** The RFC itself frames the right question — "is there any phase 0–4 use case that needs this?" — and answers it correctly: the custom pipeline is sufficient. Two HMR systems in dev (Bun's HTML-import HMR plus Sordo' WebSocket-based HMR) would create confusing failure modes during the v1 stabilization window.
 
 Revisit when:
-- The Patties pipeline is stable and the team has bandwidth to support a second rendering mode.
+- The Sordo pipeline is stable and the team has bandwidth to support a second rendering mode.
 - A concrete use case appears that the SSR+islands pipeline doesn't cover (likely candidate: developer marketing pages bundled as static-with-islands shipped via the same project).
 
 **Re-evaluation trigger (added 2026-05-27):** [[framework/17-dev-island-bundler]] and [[framework/18-dev-island-bundler-impl]] introduce a hand-rolled dev-time `Bun.build` invocation in `src/dev/bundler.ts`. HTML imports could replace that module with effectively a one-liner. After spec 18 has been in users' hands for one release cycle without major bug reports, re-open this RFC and compare maintenance cost of `src/dev/bundler.ts` vs. running Bun's HTML-import HMR alongside the existing WebSocket HMR.

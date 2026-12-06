@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Middleware · Patties specs</title>
+<title>Middleware · Sordo specs</title>
 <meta name="description" content="Allow users to wire one global middleware in front of every route. This is also the answer to &quot;where do I do auth / logging / headers?&quot; — replacing Next-styl…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -23,7 +23,7 @@
 <h2>Purpose</h2>
 <p>Allow users to wire one global middleware in front of every route. This is also the answer to "where do I do auth / logging / headers?" — replacing Next-style <code>getServerSideProps</code>. The framework owns a small linear composer (~50 lines) and a <code>ctx</code> shape; there is no HTTP framework underneath.</p>
 <h2>Types</h2>
-<pre data-lang="ts"><code>export interface PattiesContext {
+<pre data-lang="ts"><code>export interface SordoContext {
   params: Record&lt;string, string&gt;            // populated by Bun.serve's native matcher
   cookies: Bun.CookieMap                    // from req.cookies (see rfc-bun-cookies)
   env: EnvLookup                            // adapter-aware env reader; see 08-config
@@ -36,11 +36,11 @@
   redirect(to: string, status?: 301 | 302 | 303 | 307 | 308): Response
 }
 
-export type Handler = (req: Request, ctx: PattiesContext) =&gt; Response | Promise&lt;Response&gt;
+export type Handler = (req: Request, ctx: SordoContext) =&gt; Response | Promise&lt;Response&gt;
 
 export type Middleware = (
   req: Request,
-  ctx: PattiesContext,
+  ctx: SordoContext,
   next: () =&gt; Promise&lt;Response&gt;,
 ) =&gt; Promise&lt;Response&gt;
 
@@ -50,7 +50,7 @@ export function compose(middlewares: Middleware[], handler: Handler): Handler
 <p><code>compose</code> is the framework's full middleware abstraction — no <code>app.use</code>, no Hono <code>every</code>/<code>some</code>, no <code>MiddlewareHandler</code>. Users assemble their own chains inside <code>app/middleware.ts</code> if they want multiple middlewares.</p>
 <h2>User contract</h2>
 <pre data-lang="ts"><code>// app/middleware.ts
-import { defineMiddleware } from "patties/middleware"
+import { defineMiddleware } from "sordo/middleware"
 
 export default defineMiddleware(async (req, ctx, next) =&gt; {
   const start = performance.now()
@@ -60,7 +60,7 @@ export default defineMiddleware(async (req, ctx, next) =&gt; {
 })
 </code></pre>
 <p>Composing multiple middlewares in a single export:</p>
-<pre data-lang="ts"><code>import { defineMiddleware, compose } from "patties/middleware"
+<pre data-lang="ts"><code>import { defineMiddleware, compose } from "sordo/middleware"
 
 const logger: Middleware = async (req, ctx, next) =&gt; { /* ... */ }
 const auth:   Middleware = async (req, ctx, next) =&gt; { /* ... */ }
@@ -75,7 +75,7 @@ export default defineMiddleware(async (req, ctx, next) =&gt;
 <h2><code>ctx.cookies</code></h2>
 <p>Populated from <code>request.cookies</code> (provided natively by <code>Bun.serve</code>). Mutations are flushed to <code>Set-Cookie</code> headers by the framework's response finalizer — middleware/handlers never call <code>cookies.toSetCookieHeaders()</code> directly. See [[rfc-bun-cookies]].</p>
 <h2><code>ctx.csrf</code> (Phase 1 minimal, Phase 2 auto-injection)</h2>
-<p>When CSRF is enabled in <code>patties.config.ts</code>, <code>ctx.csrf</code> exposes:</p>
+<p>When CSRF is enabled in <code>sordo.config.ts</code>, <code>ctx.csrf</code> exposes:</p>
 <ul><li><code>token()</code> — generates a token via <code>Bun.CSRF.generate(secret)</code>, sets the <code>_csrf</code> cookie if absent, returns the token for embedding in forms.</li><li><code>verify(submitted)</code> — checks <code>Bun.CSRF.verify(submitted, secret)</code>.</li></ul>
 <p>Phase 1: users render <code>&lt;input type="hidden" name="_csrf" value={ctx.csrf!.token()}&gt;</code> themselves. Phase 2 (depends on [[rfc-bun-htmlrewriter]]): the renderer auto-injects the input into every POST <code>&lt;form&gt;</code> unless tagged <code>data-no-csrf</code>.</p>
 <p>On non-Bun targets, the adapter substitutes a WebCrypto HMAC implementation of the same scheme. See [[rfc-bun-csrf]].</p>

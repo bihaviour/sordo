@@ -33,7 +33,7 @@ export const island = true
 
 The remaining exports — `Sheet`, `SheetTrigger`, `SheetPortal`, `SheetClose`, `SheetOverlay`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription` — mirror Dialog.
 
-## Patties adjustments
+## Sordo adjustments
 
 - Side-specific slide animations use Tailwind `data-[state=open]:` selectors so transitions work without JS.
 - Removes `forwardRef`.

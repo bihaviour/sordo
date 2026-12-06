@@ -34,7 +34,7 @@ export const island = true as const;
 
 // Server reads this cookie to render the correct collapsed/expanded shell with
 // no flash; SidebarTrigger writes it. The CLI stamps a middleware example.
-const SIDEBAR_COOKIE_NAME = "patties_sidebar_state";
+const SIDEBAR_COOKIE_NAME = "sordo_sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";

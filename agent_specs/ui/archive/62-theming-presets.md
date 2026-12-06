@@ -16,7 +16,7 @@ depends_on: [framework/25-ui-config-block, cli/11-ui-init]
 This spec consolidates the theming-row parity items the matrix §5 leaves open:
 CSS-variable tokens are **shipped**, `@theme inline` wiring is **specced**, dark
 mode is a deliberate **divergence**, and base-color presets + a theme editor are
-**gaps**. It defines the patties theming model end-to-end and the narrow preset
+**gaps**. It defines the sordo theming model end-to-end and the narrow preset
 surface worth adding, while ratifying what stays userland.
 
 ## Shipped baseline (recorded, unchanged)
@@ -28,7 +28,7 @@ not change it; it builds on it.
 ## `@theme inline` wiring — specced → defined
 
 Tailwind v4 consumes the tokens via `@theme inline` in the user's `app.css`
-(matrix §5 — **specced**; overview "Pillars"). patties does **not** own `app.css`;
+(matrix §5 — **specced**; overview "Pillars"). sordo does **not** own `app.css`;
 the wiring is a snippet the user adds once. [[cli/11-ui-init]] is the surface that
 *prints* (never edits) that snippet:
 
@@ -49,25 +49,25 @@ boundary is intentional and matches the build-time/userland split.
 
 ## Dark mode — divergent (zero-JS)
 
-shadcn toggles a `.dark` class, commonly via `next-themes`. patties keeps `.dark`
+shadcn toggles a `.dark` class, commonly via `next-themes`. sordo keeps `.dark`
 on `<html>` but ships **no JS theming dependency** (matrix §5 — **divergent**;
 overview cross-cutting AC). Every component is authored so dark mode is pure CSS-
 variable cascade under `.dark`; nothing in the catalog imports a theme hook.
 
 - The class can be set server-side (SSR, from a cookie/header) or by a tiny inline
-  `<script>` the user owns — patties does not bundle a provider. This keeps the
+  `<script>` the user owns — sordo does not bundle a provider. This keeps the
   zero-JS-by-default promise and avoids a hydration-flash dependency.
 - This divergence is deliberate and stays: no `next-themes`, no `useTheme` in
   stamped source.
 
 ## Base-color presets — gap → narrow design
 
-shadcn offers base-color presets and a `baseColor`/preset system. patties has none
-(matrix §5 — **gap**). The patties-native form, consistent with copy-in + no-config:
+shadcn offers base-color presets and a `baseColor`/preset system. sordo has none
+(matrix §5 — **gap**). The sordo-native form, consistent with copy-in + no-config:
 
 1. Ship a small set of named token presets (e.g. `neutral`, `slate`, `stone`,
    `zinc`) as alternate `tokens.css` payloads in `patties-ui/templates/themes/`.
-2. `patties add --theme <name>` (or `patties ui init --theme <name>`) merges the
+2. `sordo add --theme <name>` (or `sordo ui init --theme <name>`) merges the
    chosen preset's variables instead of the default set, via the existing
    idempotent token merge. No new runtime; it only changes which CSS-variable values
    land in `tokensFile`.
@@ -84,10 +84,10 @@ intentionally just "pick which token values to stamp," not a live editor.
 shadcn's theme editor and `preset decode/url/open` codes are **out of scope**
 (matrix §5 marks the theming editor a "userland concern"; overview agrees). A live
 visual editor that round-trips preset URLs is an app-level tool, not a scaffolder
-feature. patties' contribution stops at stamping token sets the user then edits.
+feature. sordo' contribution stops at stamping token sets the user then edits.
 
-- **Reconsider when:** a community asks for shareable preset codes across patties
-  projects — at which point a `patties ui theme <code>` could decode a preset into a
+- **Reconsider when:** a community asks for shareable preset codes across sordo
+  projects — at which point a `sordo ui theme <code>` could decode a preset into a
   `tokens.css` merge. Tracked, not built.
 
 ## Acceptance criteria
@@ -96,7 +96,7 @@ feature. patties' contribution stops at stamping token sets the user then edits.
   and is documented here as the canonical wiring; the CLI never edits `app.css`.
 - Dark mode works by `.dark` on `<html>` with no JS dependency in any stamped
   component; no catalog file imports a theme hook or `next-themes`.
-- `patties add --theme slate` (or `ui init --theme slate`) merges the `slate` preset
+- `sordo add --theme slate` (or `ui init --theme slate`) merges the `slate` preset
   token values idempotently into `tokensFile`; an unknown theme name exits
   `EXIT.USAGE`.
 - No `baseColor` config key exists; preset choice is a stamp-time flag only

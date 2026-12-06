@@ -36,7 +36,7 @@ export function Badge(props: {
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Drops `forwardRef`.
 - `asChild` uses `_internal/slot.tsx` (a tiny React-19-friendly Slot).

@@ -2,7 +2,7 @@
 	"name": "patties-ui",
 	"version": "0.0.2",
 	"type": "module",
-	"description": "Patties UI catalog — copy-in component source, registry, and shared helpers stamped by `patties add`.",
+	"description": "Patties UI catalog — copy-in component source, registry, and shared helpers stamped by `sordo add`.",
 	"license": "MIT",
 	"exports": {
 		".": "./src/index.ts",

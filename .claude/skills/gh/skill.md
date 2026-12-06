@@ -199,9 +199,9 @@ write the file directly:
 ```bash
 cat > ".changeset/pr-<n>-<short-slug>.md" <<'EOF'
 ---
-"patties": <patch|minor|major>
+"sordo": <patch|minor|major>
 EOF
-# add more lines like   "create-patties": <patch|minor|major>   for each
+# add more lines like   "create-sordo": <patch|minor|major>   for each
 # additional public package this PR actually changes, then close the front
 # matter and add the summary:
 cat >> ".changeset/pr-<n>-<short-slug>.md" <<'EOF'
@@ -211,7 +211,7 @@ cat >> ".changeset/pr-<n>-<short-slug>.md" <<'EOF'
 EOF
 ```
 
-List only the public packages actually affected (`patties`, `create-patties`,
+List only the public packages actually affected (`sordo`, `create-sordo`,
 `patties-ui`), each at its chosen bump level. If a changeset already exists,
 reuse it — do not author a second one.
 
@@ -384,13 +384,13 @@ Derive from the message. Common scopes for this repo:
 
 | Label | Applies to |
 |---|---|
-| `scope: framework` | `packages/patties` core |
+| `scope: framework` | `packages/sordo` core |
 | `scope: ui` | `packages/patties-ui` component catalog |
-| `scope: cli` | `patties` CLI, `create-patties` |
+| `scope: cli` | `sordo` CLI, `create-sordo` |
 | `scope: build` | build system, bundler, adapters |
 | `scope: dev-server` | HMR, dev mode, file watching |
 | `scope: ai` | `src/ai/`, agents-md, optional AI deps |
-| `scope: docs` | `bun-patties-docs`, spec files |
+| `scope: docs` | `sordo-docs`, spec files |
 
 ---
 
@@ -427,7 +427,7 @@ Then watch it and verify on the registry (a green run is not proof of publish):
 
 ```bash
 gh run list --workflow Release --limit 1
-npm view patties dist-tags          # latest should be the new version
+npm view sordo dist-tags          # latest should be the new version
 ```
 
 `changeset publish` is idempotent — it only publishes packages whose version is

@@ -1,22 +1,22 @@
 ---
 spec: cli/03-build-command
-title: patties build
+title: sordo build
 status: completed
 phase: 1
 file: cli/commands/build.ts
 last_reviewed: 2026-05-23
 ---
 
-# CLI Spec 03 — `patties build`
+# CLI Spec 03 — `sordo build`
 
 ## Purpose
 
-Produce a production artifact in `outDir` (default `.patties/` → `dist/` for the deploy adapter), tailored to the configured target.
+Produce a production artifact in `outDir` (default `.sordo/` → `dist/` for the deploy adapter), tailored to the configured target.
 
 ## Usage
 
 ```
-patties build [--target bun|edge] [--out <dir>] [--cwd <path>] [--config <path>]
+sordo build [--target bun|edge] [--out <dir>] [--cwd <path>] [--config <path>]
 ```
 
 ## Behavior
@@ -40,8 +40,8 @@ patties build [--target bun|edge] [--out <dir>] [--cwd <path>] [--config <path>]
 
 ## Acceptance criteria
 
-- `patties build --target edge` produces `dist/worker.js`, `dist/assets/`, and `AGENTS.md`.
-- With `@patties/deploy-cloudflare` installed, the same command also produces `dist/wrangler.toml`.
+- `sordo build --target edge` produces `dist/worker.js`, `dist/assets/`, and `AGENTS.md`.
+- With `@sordo/deploy-cloudflare` installed, the same command also produces `dist/wrangler.toml`.
 - A failed user route compile yields a non-zero exit and a diagnostic naming the file and line.
 - The summary always prints, even on partial failure (best-effort).
-- `patties build --target node` is rejected at config-validation time (Node is not a target).
+- `sordo build --target node` is rejected at config-validation time (Node is not a target).

@@ -8,7 +8,7 @@ verdict: accept
 opened: 2026-05-28
 reviewed: 2026-05-28
 upstream_shadcn: "shadcn `baseColor` presets + `@theme inline` token wiring"
-comparable_elsewhere: "shadcn ships base-color presets + a theme editor. Tailwind v4 `@theme inline` is the upstream-shared mechanism. next-themes for dark mode (patties avoids it)."
+comparable_elsewhere: "shadcn ships base-color presets + a theme editor. Tailwind v4 `@theme inline` is the upstream-shared mechanism. next-themes for dark mode (sordo avoids it)."
 host_subsystem: "ui catalog (templates/themes/*) + cli add/init token merge"
 ---
 
@@ -19,8 +19,8 @@ host_subsystem: "ui catalog (templates/themes/*) + cli add/init token merge"
 
 Scope pins:
 - **`@theme inline` wiring** is the canonical Tailwind v4 mechanism (matrix had it
-  "specced"). patties does **not** own `app.css`; the wiring is a snippet the CLI
-  *prints* (via `patties ui init`), never auto-edits.
+  "specced"). sordo does **not** own `app.css`; the wiring is a snippet the CLI
+  *prints* (via `sordo ui init`), never auto-edits.
 - **Base-color presets** ship as alternate `tokens.css` payloads under
   `patties-ui/templates/themes/` (e.g. `neutral`/`slate`/`stone`/`zinc`), selected at
   stamp time via `--theme <name>` (on `add` or `ui init`). **No persisted `baseColor`
@@ -36,17 +36,17 @@ Encoded into `ui/62-theming-presets`.
 # RFC — theming: `@theme inline` wiring + base-color presets
 
 ## Summary
-Define the canonical Tailwind v4 `@theme inline` wiring snippet patties prints, and add
+Define the canonical Tailwind v4 `@theme inline` wiring snippet sordo prints, and add
 stamp-time base-color token presets via `--theme <name>`.
 
 ## Motivation
-shadcn offers a base-color/preset system and documents `@theme inline`. patties shipped
+shadcn offers a base-color/preset system and documents `@theme inline`. sordo shipped
 the default token set but had no preset choice and no canonical wiring doc.
 
 ## Proposal
 - Ship `templates/themes/<name>/tokens.css` preset payloads; `--theme <name>` merges
   the chosen values via the existing idempotent token merge (`tokens.ts`).
-- `patties ui init` prints the `@theme inline` mapping for the shipped tokens.
+- `sordo ui init` prints the `@theme inline` mapping for the shipped tokens.
 
 ## Trade-offs
 - A preset is stamp-time only (not reconfigurable later) — but the user owns

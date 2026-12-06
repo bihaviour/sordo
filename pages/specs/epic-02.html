@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Epic 2 — Route discovery &amp; merge macro · Patties</title>
+<title>Epic 2 — Route discovery &amp; merge macro · Sordo</title>
 <meta name="description" content="A Bun.build macro discovers each module's routes.ts with Bun.Glob, merges the maps into one route table (detecting path collisions), and inlines it as a literal — the production server scans nothing.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -18,7 +18,7 @@
 <header class="page-header">
 <div class="spec-meta"><span class="badge badge-status status-draft">Roadmap</span></div>
 <h1>Epic 2 — Route discovery &amp; merge macro</h1>
-<p class="lede">A <code>Bun.build</code> macro — a sibling of patties' existing route/island/agent macros — discovers each module's <code>routes.ts</code> with <code>Bun.Glob</code>, merges the maps into one route table (detecting path collisions), and inlines it as a literal. The production server is <code>Bun.serve({ routes })</code> and scans nothing. See <a href="architecture.html#discovery">Architecture · build-time discovery</a>.</p>
+<p class="lede">A <code>Bun.build</code> macro — a sibling of sordo' existing route/island/agent macros — discovers each module's <code>routes.ts</code> with <code>Bun.Glob</code>, merges the maps into one route table (detecting path collisions), and inlines it as a literal. The production server is <code>Bun.serve({ routes })</code> and scans nothing. See <a href="architecture.html#discovery">Architecture · build-time discovery</a>.</p>
 </header>
 
 <div class="callout note">
@@ -47,7 +47,7 @@ export async function MODULE_ROUTES(appDir: string) {
 }</code></pre>
 <div class="callout note">
 <p class="callout-title">Reuses directly</p>
-<p>Nothing here is a new runtime. The macro is a sibling of the existing <code>src/build/macros/*.macro.ts</code> pipeline; it leans on <code>Bun.Glob</code> discovery, the <code>Bun.serve</code> route table (<code>BunRoutes</code>), the <code>compose()</code> middleware + <code>PattiesContext</code>, the <code>bun --hot</code> dev loop, and the existing deploy adapters. The only net-new code is the merge + collision step. The deliberate non-goals (no DI, no decorators) are recorded in <a href="adr-009.html">ADR-009</a>.</p>
+<p>Nothing here is a new runtime. The macro is a sibling of the existing <code>src/build/macros/*.macro.ts</code> pipeline; it leans on <code>Bun.Glob</code> discovery, the <code>Bun.serve</code> route table (<code>BunRoutes</code>), the <code>compose()</code> middleware + <code>SordoContext</code>, the <code>bun --hot</code> dev loop, and the existing deploy adapters. The only net-new code is the merge + collision step. The deliberate non-goals (no DI, no decorators) are recorded in <a href="adr-009.html">ADR-009</a>.</p>
 </div>
 </section>
 
@@ -68,8 +68,8 @@ export async function MODULE_ROUTES(appDir: string) {
 
 <section>
 <h2>Verify</h2>
-<pre data-lang="bash"><code>bun --filter patties test modules   # discovery + merge + collision error
-bun --filter patties test build     # assert: no Bun.Glob / scan at runtime</code></pre>
+<pre data-lang="bash"><code>bun --filter sordo test modules   # discovery + merge + collision error
+bun --filter sordo test build     # assert: no Bun.Glob / scan at runtime</code></pre>
 </section>
 
 <section>
@@ -82,7 +82,7 @@ bun --filter patties test build     # assert: no Bun.Glob / scan at runtime</cod
 
 <nav class="page-nav" id="page-nav"></nav>
 </article>
-<footer class="doc-footer">Patties design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
+<footer class="doc-footer">Sordo design specifications · a design exploration · <a href="roadmap.html">Delivery tracker</a></footer>
 </main>
 <aside class="toc"><div class="toc-inner"><p class="toc-title">On this page</p><nav id="toc"></nav></div></aside>
 </div>

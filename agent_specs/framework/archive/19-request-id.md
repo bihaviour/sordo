@@ -13,7 +13,7 @@ rfc: rfc-bun-random-uuidv7
 
 This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant
 slices of the archived phase-1 middleware spec and phase-3 agents spec —
-specifically the `PattiesContext` shape and the `AiContext.requestId`
+specifically the `SordoContext` shape and the `AiContext.requestId`
 source. Everything else in those archived specs remains the spec of
 record.
 
@@ -30,10 +30,10 @@ Give every request a single, framework-generated correlation id that:
 
 ## Surface
 
-### `PattiesContext.requestId`
+### `SordoContext.requestId`
 
 ```ts
-export interface PattiesContext {
+export interface SordoContext {
   // ...all existing fields from framework/archive/phase-1/07-middleware
   requestId: string
 }
@@ -166,6 +166,6 @@ the returned `Response` — the finalizer leaves it alone.
 
 ## Out of this spec
 
-The CLI side (`patties dev` log formatting that may want to prefix lines
+The CLI side (`sordo dev` log formatting that may want to prefix lines
 with the request id) is unchanged by this spec and remains in
 `cli/archive/07-logging-errors.md`.

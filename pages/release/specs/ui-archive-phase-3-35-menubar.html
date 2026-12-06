@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Menubar · Patties specs</title>
+<title>Menubar · Sordo specs</title>
 <meta name="description" content="Application-style top menubar (File / Edit / View …). Mirrors shadcn Menubar. Built on @radix-ui/react-menubar.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <p>Same shape as <a href="ui-archive-phase-3-24-dropdown-menu.html">24-dropdown-menu</a> and <a href="ui-archive-phase-3-18-context-menu.html">18-context-menu</a> — <code>Menubar</code>, <code>MenubarMenu</code>, <code>MenubarTrigger</code>, <code>MenubarContent</code>, <code>MenubarItem</code>, <code>MenubarCheckboxItem</code>, <code>MenubarRadioGroup</code>, <code>MenubarRadioItem</code>, <code>MenubarLabel</code>, <code>MenubarSeparator</code>, <code>MenubarShortcut</code>, <code>MenubarSub</code>, <code>MenubarSubTrigger</code>, <code>MenubarSubContent</code>, <code>MenubarPortal</code>, <code>MenubarGroup</code>.</p>
 <pre data-lang="ts"><code>export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>The whole menubar is a single island root.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Arrow keys move focus across top-level triggers.</li><li>Opening one menu and hovering another auto-opens the next (Radix default).</li><li>Shortcut text aligns to the right within items.</li></ul>

@@ -33,7 +33,7 @@ export function InputGroupButton(props: ButtonProps): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Uses logical CSS properties (`inline-start`/`inline-end`) so RTL just works without JS.
 

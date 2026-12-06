@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.Cookie signing — HMAC-signed cookies for sessions / auth · Patties specs</title>
+<title>Bun.Cookie signing — HMAC-signed cookies for sessions / auth · Sordo specs</title>
 <meta name="description" content="Stays deferred — not promoted, not dismissed. The blessed auth story is">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,7 +21,7 @@
 <p class="lede">Stays deferred — not promoted, not dismissed. The blessed auth story is</p>
 </header>
 <h2>Reaffirmed deferred (2026-05-31)</h2>
-<p><strong>Stays deferred — not promoted, not dismissed.</strong> The blessed auth story is bring-your-own backend (spec 19 scaffolds auth as a UI+mock-data <em>pattern</em> and puts the real backend out of scope), with <strong>better-auth</strong> the likely choice. better-auth owns its own session cookies, signing, and CSRF — so a first-party <code>ctx.cookies.sign()</code> is <strong>not needed for auth</strong> and would duplicate it. Kept in <code>deferred/</code> (not out-of-scope) for the one residual case it could still serve: <strong>non-auth</strong> signed cookies — flash messages, signed preferences — independent of any auth library. Revisit if that concrete need appears, or if patties ever ships a first-party auth/session spec. Original deferral verdict below.</p>
+<p><strong>Stays deferred — not promoted, not dismissed.</strong> The blessed auth story is bring-your-own backend (spec 19 scaffolds auth as a UI+mock-data <em>pattern</em> and puts the real backend out of scope), with <strong>better-auth</strong> the likely choice. better-auth owns its own session cookies, signing, and CSRF — so a first-party <code>ctx.cookies.sign()</code> is <strong>not needed for auth</strong> and would duplicate it. Kept in <code>deferred/</code> (not out-of-scope) for the one residual case it could still serve: <strong>non-auth</strong> signed cookies — flash messages, signed preferences — independent of any auth library. Revisit if that concrete need appears, or if sordo ever ships a first-party auth/session spec. Original deferral verdict below.</p>
 <h2>Review verdict (2026-05-27)</h2>
 <p><strong>Reject for v1; keep as future-work RFC.</strong> Building a signed-cookies API without a real auth/session consumer in the codebase risks shipping API surface that no one actually uses — exactly what the project conventions warn against ("Don't add features ... beyond what the task requires"). The basic cookies surface ([[rfc-bun-cookies]]) already shipped; users who need signing today can compose <code>Bun.CryptoHasher</code> + <code>ctx.cookies</code> themselves in ~10 lines of middleware. The cost of that workaround is low; the cost of shipping the wrong signing API and walking it back is high.</p>
 <p>Revisit when:</p>

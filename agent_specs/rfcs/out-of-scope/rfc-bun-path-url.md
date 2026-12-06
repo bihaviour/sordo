@@ -9,14 +9,14 @@ moved_to_oos_on: 2026-05-31
 bun_unique: Standard
 host_subsystem: none — framework currently uses string paths
 comparable_elsewhere: `node:url.fileURLToPath` / `node:url.pathToFileURL` — same surface, standardized.
-trigger_to_pickup: None — identical to `node:url`, so even if a future spec needs a file-URL round-trip it would `import { fileURLToPath } from "node:url"` at the use site. Nothing for patties to own or wrap.
+trigger_to_pickup: None — identical to `node:url`, so even if a future spec needs a file-URL round-trip it would `import { fileURLToPath } from "node:url"` at the use site. Nothing for sordo to own or wrap.
 ---
 
 # RFC — Bun.fileURLToPath / pathToFileURL (out-of-scope)
 
 ## Out-of-scope (2026-05-31)
 **Moved backlog → out-of-scope.** Identical surface to `node:url` with no
-Bun-specific advantage — there is nothing for patties to own. If a future spec
+Bun-specific advantage — there is nothing for sordo to own. If a future spec
 ever needs a `file://` ↔ path round-trip, it inlines `node:url` at that one call
 site. Permanent no.
 

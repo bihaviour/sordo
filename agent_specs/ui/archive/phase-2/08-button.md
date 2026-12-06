@@ -43,7 +43,7 @@ export const buttonVariants: (opts: { variant?: ButtonVariant; size?: ButtonSize
 export const island = "subtree"
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `buttonVariants` is exported so other components (e.g. `AlertDialogAction`) can compose classes without depending on `Button`.
 - `asChild` uses `_internal/slot.tsx`.

@@ -28,7 +28,7 @@ export function Switch(props: Radix.SwitchProps & { className?: string; nativeFo
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `nativeForm` enables the CSS-only static variant.
 - Removes `forwardRef`.

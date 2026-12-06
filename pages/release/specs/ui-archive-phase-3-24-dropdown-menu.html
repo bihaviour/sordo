@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dropdown Menu · Patties specs</title>
+<title>Dropdown Menu · Sordo specs</title>
 <meta name="description" content="Popover-style menu triggered by a button. Mirrors shadcn DropdownMenu. Built on @radix-ui/react-dropdown-menu.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -34,7 +34,7 @@ export const DropdownMenuTrigger: typeof Radix.Trigger
 //     CheckboxItem, RadioItem, Label, Separator, Shortcut)
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li><code>Trigger</code> defaults to <code>asChild</code> semantics so a <code>&lt;Button&gt;</code> child receives the correct ARIA.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR renders only the trigger.</li><li>Opening the menu after hydration focuses the first item (or <code>defaultFocus</code> target).</li><li><code>Esc</code> closes; outside-click closes; submenus open on hover and <code>→</code> key.</li><li>Radio and checkbox items reflect controlled state.</li></ul>

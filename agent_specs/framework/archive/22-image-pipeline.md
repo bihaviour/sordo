@@ -5,7 +5,7 @@ status: accepted (implementation pending)
 phase: 2
 file: src/build/, src/render/, src/server/, src/adapters/{bun,edge}/, src/client/
 last_reviewed: 2026-05-27
-supersedes: framework/archive/phase-1/04-build (extends — adds image-variant generation step), framework/archive/phase-2/12-edge-adapters (extends — adds /_patties/image endpoint)
+supersedes: framework/archive/phase-1/04-build (extends — adds image-variant generation step), framework/archive/phase-2/12-edge-adapters (extends — adds /_sordo/image endpoint)
 rfc: rfc-bun-image
 ---
 
@@ -17,7 +17,7 @@ known assets, a `<Image>` React component, a signed runtime endpoint
 for on-demand transforms, and an on-disk LRU cache shared between
 both paths.
 
-The patties value: **same capability `next/image` ships, without
+The sordo value: **same capability `next/image` ships, without
 the 30+MB Sharp native addon.** Bun ships image decode/encode in
 core.
 
@@ -34,7 +34,7 @@ runtime endpoint that resizes on demand and caches to disk.
 ### `<Image>` component
 
 ```tsx
-import { Image } from "patties/render"
+import { Image } from "sordo/render"
 
 <Image
   src="/photo.jpg"           // static asset path OR external URL
@@ -52,7 +52,7 @@ Renders to:
 
 ```html
 <img
-  src="/_patties/images/photo.<hash>.640.jpeg"
+  src="/_sordo/images/photo.<hash>.640.jpeg"
   srcset="...320.avif 320w, ...640.avif 640w, ...1280.avif 1280w"
   sizes="..."
   loading="lazy"
@@ -63,14 +63,14 @@ Renders to:
 ```
 
 For static assets known to the build, all URLs in the srcset point
-to pre-generated files in `.patties/images/`. For unknown URLs (e.g.
+to pre-generated files in `.sordo/images/`. For unknown URLs (e.g.
 a user-uploaded path like `/uploads/123.jpg`), srcset URLs point at
 the signed runtime endpoint.
 
 ### Runtime endpoint
 
 ```
-GET /_patties/image?src=<path>&w=<width>&fmt=<format>&q=<quality>&sig=<hmac>
+GET /_sordo/image?src=<path>&w=<width>&fmt=<format>&q=<quality>&sig=<hmac>
 ```
 
 - `src` — URL-encoded path. Allowed sources: project-relative paths
@@ -89,14 +89,14 @@ caller enumerates a billion (src, w) combos to exhaust the cache.
 ## Configuration
 
 ```ts
-// patties.config.ts
+// sordo.config.ts
 export default defineConfig({
   images: {
     domains: ["cdn.example.com"],     // external origin allowlist
     formats: ["avif", "webp"],         // preferred output formats
     qualities: [50, 75, 90],           // allowed q values
     widths: [320, 640, 1280, 2560],    // srcset breakpoints
-    cacheDir: ".patties/image-cache",  // disk cache location
+    cacheDir: ".sordo/image-cache",  // disk cache location
     cacheMaxBytes: 1024 * 1024 * 1024, // 1 GiB default
     signingSecret: undefined,          // resolved from Bun.secrets → env → here
   },
@@ -116,17 +116,17 @@ below), the build (`src/build/images.ts`) walks
 1. Decode via `Bun.Image.from(file)` to get intrinsic dimensions.
 2. For each `(width, format)` pair from config, encode a variant.
 3. Hash the source bytes via `Bun.CryptoHasher("xxh64")`.
-4. Write to `.patties/images/<basename>.<hash>.<w>.<fmt>`.
+4. Write to `.sordo/images/<basename>.<hash>.<w>.<fmt>`.
 5. Record in `IMAGE_MANIFEST`.
 
 ```ts
-// .patties/image-manifest.ts (generated, inlined via macro per spec 04)
+// .sordo/image-manifest.ts (generated, inlined via macro per spec 04)
 export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
   "/photo.jpg": {
     intrinsic: { width: 2560, height: 1920 },
     variants: [
-      { w: 320,  fmt: "avif", url: "/_patties/images/photo.abc123.320.avif"  },
-      { w: 640,  fmt: "avif", url: "/_patties/images/photo.abc123.640.avif"  },
+      { w: 320,  fmt: "avif", url: "/_sordo/images/photo.abc123.320.avif"  },
+      { w: 640,  fmt: "avif", url: "/_sordo/images/photo.abc123.640.avif"  },
       // ...
     ],
     contentType: "image/jpeg",
@@ -139,7 +139,7 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
 `IMAGE_MANIFEST` rides the existing Bun-macro pattern (spec 04 §
 Server bundle): the server entry imports it `with { type: "macro" }`
 so the manifest is inlined into the production bundle. No
-runtime `Bun.Glob` of `.patties/images/`.
+runtime `Bun.Glob` of `.sordo/images/`.
 
 ## Runtime behaviour
 
@@ -185,7 +185,7 @@ async function serveImage(req: Request): Promise<Response> {
 }
 ```
 
-The endpoint is mounted at `/_patties/image` by the framework — it's
+The endpoint is mounted at `/_sordo/image` by the framework — it's
 a framework route, not user middleware.
 
 ### Cache eviction
@@ -204,9 +204,9 @@ Adapter behaviour below.
 
 Source precedence (first non-empty wins):
 
-1. `Bun.secrets.get("patties.images.signing")` (Bun adapter only).
-2. `process.env.PATTIES_IMAGE_SIGNING_SECRET`.
-3. `images.signingSecret` in `patties.config.ts`.
+1. `Bun.secrets.get("sordo.images.signing")` (Bun adapter only).
+2. `process.env.SORDO_IMAGE_SIGNING_SECRET`.
+3. `images.signingSecret` in `sordo.config.ts`.
 
 If none found, the framework derives one at boot from a hash of
 `(projectName, buildHash)` and warns once per process. This keeps
@@ -241,12 +241,12 @@ spec'd as part of the deploy-plugin contract in
 
 ## Dev mode
 
-- Build-time variants run during `patties dev` boot and on file
+- Build-time variants run during `sordo dev` boot and on file
   change (via `bun --watch` triggering the build).
 - Runtime endpoint is enabled with a dev-only signing secret
   derived from a stable hash of the project path — no env var
   needed for first-run.
-- Cache writes happen in `.patties/image-cache/` exactly as in
+- Cache writes happen in `.sordo/image-cache/` exactly as in
   prod, so refreshes are fast after the first render.
 
 ## Non-goals
@@ -266,12 +266,12 @@ spec'd as part of the deploy-plugin contract in
 
 - A project with `app/public/photo.jpg` and `<Image src="/photo.jpg" />`
   produces a build that emits AVIF + WebP + JPEG variants at the
-  configured widths into `.patties/images/`.
+  configured widths into `.sordo/images/`.
 - The rendered `<img>` has a `srcset` with all variant URLs and
   `loading="lazy"` (unless `priority`).
-- `GET /_patties/image?src=/uploads/x.jpg&w=640&fmt=webp&sig=<correct>`
+- `GET /_sordo/image?src=/uploads/x.jpg&w=640&fmt=webp&sig=<correct>`
   returns a 640px WebP variant cached at
-  `.patties/image-cache/<hash>.webp`.
+  `.sordo/image-cache/<hash>.webp`.
 - Same request with a bad `sig` returns 400.
 - Cache grows up to `cacheMaxBytes` then evicts oldest by atime.
 - On the edge adapter, the runtime endpoint route returns 404 and
@@ -290,7 +290,7 @@ spec'd as part of the deploy-plugin contract in
   expected srcset shape.
 - Integration: `<Image>` SSR with unknown src → assert signed
   endpoint URLs in srcset.
-- Integration: `GET /_patties/image?...` correct flow → 200 +
+- Integration: `GET /_sordo/image?...` correct flow → 200 +
   cached file on disk.
 - Adapter: edge build → endpoint absent + warning path verified.
 

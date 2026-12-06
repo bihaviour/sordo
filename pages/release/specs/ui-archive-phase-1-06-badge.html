@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Badge · Patties specs</title>
+<title>Badge · Sordo specs</title>
 <meta name="description" content="Small status pill. Mirrors shadcn Badge.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -38,7 +38,7 @@ export function Badge(props: {
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Drops <code>forwardRef</code>.</li><li><code>asChild</code> uses <code>_internal/slot.tsx</code> (a tiny React-19-friendly Slot).</li><li>Renders as <code>&lt;span&gt;</code> by default, not <code>&lt;div&gt;</code>, to allow inline use without breaking flow.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>All four variants render the expected token classes.</li><li><code>asChild</code> correctly forwards classes to a single child element.</li><li>Bundle audit: zero JS.</li></ul>

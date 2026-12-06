@@ -11,11 +11,11 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Every framework feature is verified by a real Patties app that exercises it. Fixtures are the source of truth — unit tests support them, they do not replace them.
+Every framework feature is verified by a real Sordo app that exercises it. Fixtures are the source of truth — unit tests support them, they do not replace them.
 
 ## Workflow for adding a feature
 
-1. Create `tests/fixtures/<feature-name>/` containing a minimal Patties app.
+1. Create `tests/fixtures/<feature-name>/` containing a minimal Sordo app.
 2. Run it manually with `bun dev` inside the fixture. Confirm the behavior is what you want before you write framework code.
 3. Implement the framework code that makes the fixture work.
 4. Write an integration test that:
@@ -32,7 +32,7 @@ tests/fixtures/counter-island/
     routes/index.tsx
     islands/counter.tsx
   package.json   # bun-link to the framework
-  patties.config.ts
+  sordo.config.ts
 ```
 
 ## Test runner

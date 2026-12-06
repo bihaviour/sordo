@@ -32,7 +32,7 @@ export function InputOTPSeparator(props: React.ComponentProps<"div">): JSX.Eleme
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - A hidden `<input>` (provided by `input-otp`) carries the value into native form submission.

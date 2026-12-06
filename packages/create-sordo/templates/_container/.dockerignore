@@ -1,0 +1,7 @@
+node_modules
+.sordo
+.git
+*.log
+Dockerfile
+.dockerignore
+README.md

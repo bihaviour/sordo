@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toggle · Patties specs</title>
+<title>Toggle · Sordo specs</title>
 <meta name="description" content="Two-state button (pressed / unpressed). Mirrors shadcn Toggle. Built on @radix-ui/react-toggle.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -34,7 +34,7 @@ export function Toggle(props: Radix.ToggleProps &amp; { variant?: ToggleVariant;
 export const toggleVariants: (opts: { variant?: ToggleVariant; size?: ToggleSize }) =&gt; string
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li><code>toggleVariants</code> exported for use by 58-toggle-group.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Clicking flips <code>data-state</code> and <code>aria-pressed</code>.</li><li>Keyboard <code>Space</code> and <code>Enter</code> toggle.</li><li>Variants and sizes snapshot correctly.</li></ul>

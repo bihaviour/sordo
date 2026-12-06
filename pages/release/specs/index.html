@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design specifications · Patties specs</title>
-<meta name="description" content="The complete agent_specs archive behind Patties.">
+<title>Design specifications · Sordo specs</title>
+<meta name="description" content="The complete agent_specs archive behind Sordo.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -17,22 +17,22 @@
 <article>
 <header class="page-header">
 <h1>Design specifications</h1>
-<p class="lede">The complete <code>agent_specs/</code> archive — 161 documents across framework, CLI, UI, RFCs, and research. These are the design source of truth behind Patties; the <a href="../index.html">Release page</a> tracks the status of the live ones.</p>
+<p class="lede">The complete <code>agent_specs/</code> archive — 161 documents across framework, CLI, UI, RFCs, and research. These are the design source of truth behind Sordo; the <a href="../index.html">Release page</a> tracks the status of the live ones.</p>
 </header>
 <section>
 <h2>Framework · draft <span class="badge badge-id">2</span></h2>
 <div class="xref-grid">
-<a href="framework-draft-26-monorepo-react-resolution.html"><span class="xref-title">Monorepo React single-copy resolution</span><span class="xref-desc">The --monorepo scaffold option ([[cli/18-create-patties-redesign]]) puts each</span></a>
-<a href="framework-draft-27-task-runner-cache.html"><span class="xref-title">Task runner + output cache (patties run)</span><span class="xref-desc">Give Bun-workspace monorepos ([[cli/18-create-patties-redesign]]) the one thing</span></a>
+<a href="framework-draft-26-monorepo-react-resolution.html"><span class="xref-title">Monorepo React single-copy resolution</span><span class="xref-desc">The --monorepo scaffold option ([[cli/18-create-sordo-redesign]]) puts each</span></a>
+<a href="framework-draft-27-task-runner-cache.html"><span class="xref-title">Task runner + output cache (sordo run)</span><span class="xref-desc">Give Bun-workspace monorepos ([[cli/18-create-sordo-redesign]]) the one thing</span></a>
 </div>
 </section>
 <section>
 <h2>Framework · archive <span class="badge badge-id">27</span></h2>
 <div class="xref-grid">
-<a href="framework-archive-00-overview.html"><span class="xref-title">Patties Framework — Overview</span><span class="xref-desc">Patties is a Bun-native full-stack meta-framework with React for UI and Bun's own Bun.serve for HTTP, in a single bun dev command, deployable to the edge wit…</span></a>
+<a href="framework-archive-00-overview.html"><span class="xref-title">Sordo Framework — Overview</span><span class="xref-desc">Sordo is a Bun-native full-stack meta-framework with React for UI and Bun's own Bun.serve for HTTP, in a single bun dev command, deployable to the edge wit…</span></a>
 <a href="framework-archive-13-conventions.html"><span class="xref-title">Conventions &amp; Critical Rules</span><span class="xref-desc">These are the bright lines. An agent violating any of them is wrong, regardless of how reasonable the change looks.</span></a>
-<a href="framework-archive-16-ci-pipeline.html"><span class="xref-title">CI Pipeline</span><span class="xref-desc">Patties is Bun-native and edge-first (00-overview, pillars 1 and 4). The CI pipeline must defend both: it runs entirely on Bun (no Node toolchain in the inst…</span></a>
-<a href="framework-archive-17-dev-island-bundler.html"><span class="xref-title">Dev-time island bundling — design decision</span><span class="xref-desc">This spec exists to decide how Patties produces hydrated islands during</span></a>
+<a href="framework-archive-16-ci-pipeline.html"><span class="xref-title">CI Pipeline</span><span class="xref-desc">Sordo is Bun-native and edge-first (00-overview, pillars 1 and 4). The CI pipeline must defend both: it runs entirely on Bun (no Node toolchain in the inst…</span></a>
+<a href="framework-archive-17-dev-island-bundler.html"><span class="xref-title">Dev-time island bundling — design decision</span><span class="xref-desc">This spec exists to decide how Sordo produces hydrated islands during</span></a>
 <a href="framework-archive-18-dev-island-bundler-impl.html"><span class="xref-title">Dev island bundler — implementation</span><span class="xref-desc">Implements the design decided in spec 17:</span></a>
 <a href="framework-archive-19-request-id.html"><span class="xref-title">Request IDs — ctx.requestId + X-Request-Id echo</span><span class="xref-desc">This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant</span></a>
 <a href="framework-archive-20-server-timing.html"><span class="xref-title">Server-Timing — dev-only response duration header</span><span class="xref-desc">This spec encodes [[rfc-bun-nanoseconds]]. It extends the response</span></a>
@@ -40,62 +40,62 @@
 <a href="framework-archive-22-image-pipeline.html"><span class="xref-title">Image pipeline — build-time variants + runtime endpoint + signed cache</span><span class="xref-desc">This spec encodes [[rfc-bun-image]]. It introduces a next/image-class</span></a>
 <a href="framework-archive-23-markdown-pages.html"><span class="xref-title">Markdown pages — .md/.mdx routes with islands-in-markdown</span><span class="xref-desc">This spec encodes [[rfc-bun-markdown]]. Mount .md and .mdx files</span></a>
 <a href="framework-archive-24-bun-builtin-policy.html"><span class="xref-title">Bun-builtin policy — Archive, ANSI helpers, one-shot hashing</span><span class="xref-desc">This spec encodes three RFCs at once — [[rfc-bun-archive]],</span></a>
-<a href="framework-archive-25-ui-config-block.html"><span class="xref-title">patties.config.ts — optional `ui` block</span><span class="xref-desc">shadcn centralizes UI scaffolding config in components.json. patties replaces</span></a>
-<a href="framework-archive-phase-0-01-server.html"><span class="xref-title">Server</span><span class="xref-desc">Boot the HTTP server that hosts the user's Patties app. The framework wraps Bun.serve() and uses its native routes: map (introduced in Bun 1.2) as the dispat…</span></a>
+<a href="framework-archive-25-ui-config-block.html"><span class="xref-title">sordo.config.ts — optional `ui` block</span><span class="xref-desc">shadcn centralizes UI scaffolding config in components.json. sordo replaces</span></a>
+<a href="framework-archive-phase-0-01-server.html"><span class="xref-title">Server</span><span class="xref-desc">Boot the HTTP server that hosts the user's Sordo app. The framework wraps Bun.serve() and uses its native routes: map (introduced in Bun 1.2) as the dispat…</span></a>
 <a href="framework-archive-phase-0-02-router.html"><span class="xref-title">Router</span><span class="xref-desc">Compile the user's app/routes/ directory into the routes: object consumed by 01-server. This spec is the integration point between the filesystem layout and …</span></a>
 <a href="framework-archive-phase-0-02b-filesystem-router.html"><span class="xref-title">Filesystem Router</span><span class="xref-desc">Scan app/routes/ with Bun.Glob and produce a sorted, deterministic list of RouteEntry records consumed by 02-router.</span></a>
 <a href="framework-archive-phase-0-03-render.html"><span class="xref-title">Server Render</span><span class="xref-desc">Render page route modules to HTML using React (react-dom/server). Stream the response by default; the renderer always returns a ReadableStream-backed Response.</span></a>
-<a href="framework-archive-phase-0-15-claude-code-scaffold.html"><span class="xref-title">Claude Code Scaffold (CLAUDE.md + .claude/)</span><span class="xref-desc">Invoked by create-patties --agent claude-code (CLI 05).</span></a>
+<a href="framework-archive-phase-0-15-claude-code-scaffold.html"><span class="xref-title">Claude Code Scaffold (CLAUDE.md + .claude/)</span><span class="xref-desc">Invoked by create-sordo --agent claude-code (CLI 05).</span></a>
 <a href="framework-archive-phase-1-04-build.html"><span class="xref-title">Build</span><span class="xref-desc">Produce the client JavaScript bundle for islands and the deployable server bundle for the configured target. The only bundler is Bun.build.</span></a>
 <a href="framework-archive-phase-1-05-dev-hmr.html"><span class="xref-title">Dev / HMR</span><span class="xref-desc">Provide the dev-time feedback loop: reload changed modules in place and tell connected browsers to refresh. The dev runner is bun --hot by default (state-pre…</span></a>
 <a href="framework-archive-phase-1-06-client-islands.html"><span class="xref-title">Client Islands</span><span class="xref-desc">Hydrate interactive components in the browser using React (react-dom/client). Pages are static SSR HTML; islands are the only interactive units. Each island …</span></a>
 <a href="framework-archive-phase-1-07-middleware.html"><span class="xref-title">Middleware</span><span class="xref-desc">Allow users to wire one global middleware in front of every route. This is also the answer to "where do I do auth / logging / headers?" — replacing Next-styl…</span></a>
-<a href="framework-archive-phase-1-14-testing.html"><span class="xref-title">Testing (Fixture-Driven)</span><span class="xref-desc">Every framework feature is verified by a real Patties app that exercises it. Fixtures are the source of truth — unit tests support them, they do not replace …</span></a>
-<a href="framework-archive-phase-2-08-config.html"><span class="xref-title">Config</span><span class="xref-desc">Single configuration file for a Patties project. Optional — sensible defaults must work without it.</span></a>
+<a href="framework-archive-phase-1-14-testing.html"><span class="xref-title">Testing (Fixture-Driven)</span><span class="xref-desc">Every framework feature is verified by a real Sordo app that exercises it. Fixtures are the source of truth — unit tests support them, they do not replace …</span></a>
+<a href="framework-archive-phase-2-08-config.html"><span class="xref-title">Config</span><span class="xref-desc">Single configuration file for a Sordo project. Optional — sensible defaults must work without it.</span></a>
 <a href="framework-archive-phase-2-12-edge-adapters.html"><span class="xref-title">Edge Adapters</span><span class="xref-desc">Translate the framework's built server bundle into a form the target runtime can execute. The framework ships two built-in adapters — bun and edge — and stay…</span></a>
-<a href="framework-archive-phase-3-10-agents-and-tools.html"><span class="xref-title">Agents &amp; Tools (AI-Native Layer)</span><span class="xref-desc">This is the layer that separates Patties from HonoX. Agents and tools are first-class filesystem entries — not configuration, not plugins. The framework wire…</span></a>
+<a href="framework-archive-phase-3-10-agents-and-tools.html"><span class="xref-title">Agents &amp; Tools (AI-Native Layer)</span><span class="xref-desc">This is the layer that separates Sordo from HonoX. Agents and tools are first-class filesystem entries — not configuration, not plugins. The framework wire…</span></a>
 <a href="framework-archive-phase-3-11-agents-md-generator.html"><span class="xref-title">AGENTS.md Generator</span><span class="xref-desc">Emit AGENTS.md at the project root on every build. The file tells any AI agent (Claude Code, etc.) exactly how this specific app is structured, so it can add…</span></a>
-<a href="framework-archive-phase-4-09-plugins.html"><span class="xref-title">Plugins</span><span class="xref-desc">Allow third parties to extend Patties without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…</span></a>
+<a href="framework-archive-phase-4-09-plugins.html"><span class="xref-title">Plugins</span><span class="xref-desc">Allow third parties to extend Sordo without forking. The contract is small on purpose: plugins receive a small route-registration API and a set of hooks; t…</span></a>
 </div>
 </section>
 <section>
 <h2>CLI · draft <span class="badge badge-id">3</span></h2>
 <div class="xref-grid">
-<a href="cli-draft-18-create-patties-redesign.html"><span class="xref-title">create-patties redesign — guided scaffold + agent handoff</span><span class="xref-desc">Spec 09 turned the scaffolder into a real interactive prompt with a working</span></a>
-<a href="cli-draft-19-patties-agent-skill.html"><span class="xref-title">/patties skill + /patties-init flow — components &amp; pattern modules</span><span class="xref-desc">The redesigned scaffolder (spec 18) stops</span></a>
-<a href="cli-draft-20-doctor.html"><span class="xref-title">patties doctor — project hygiene checks</span><span class="xref-desc">Give a patties project a single "is this project healthy?" command. The scaffold</span></a>
+<a href="cli-draft-18-create-sordo-redesign.html"><span class="xref-title">create-sordo redesign — guided scaffold + agent handoff</span><span class="xref-desc">Spec 09 turned the scaffolder into a real interactive prompt with a working</span></a>
+<a href="cli-draft-19-sordo-agent-skill.html"><span class="xref-title">/sordo skill + /sordo-init flow — components &amp; pattern modules</span><span class="xref-desc">The redesigned scaffolder (spec 18) stops</span></a>
+<a href="cli-draft-20-doctor.html"><span class="xref-title">sordo doctor — project hygiene checks</span><span class="xref-desc">Give a sordo project a single "is this project healthy?" command. The scaffold</span></a>
 </div>
 </section>
 <section>
 <h2>CLI · archive <span class="badge badge-id">17</span></h2>
 <div class="xref-grid">
-<a href="cli-archive-00-overview.html"><span class="xref-title">Patties CLI — Overview</span><span class="xref-desc">patties is the single command-line entry point developers use to work with a Patties project. Three verbs cover the daily loop — dev, build, deploy — plus a …</span></a>
+<a href="cli-archive-00-overview.html"><span class="xref-title">Sordo CLI — Overview</span><span class="xref-desc">sordo is the single command-line entry point developers use to work with a Sordo project. Three verbs cover the daily loop — dev, build, deploy — plus a …</span></a>
 <a href="cli-archive-01-entry.html"><span class="xref-title">Entry &amp; Dispatch</span><span class="xref-desc">The shebang'd executable that package.json#bin points at. Parses argv, picks a command handler, and exits with the handler's return code.</span></a>
-<a href="cli-archive-02-dev-command.html"><span class="xref-title">patties dev</span><span class="xref-desc">Start the local development server with hot reload, ready to use in one command.</span></a>
-<a href="cli-archive-03-build-command.html"><span class="xref-title">patties build</span><span class="xref-desc">Produce a production artifact in outDir (default .patties/ → dist/ for the deploy adapter), tailored to the configured target.</span></a>
-<a href="cli-archive-04-deploy-command.html"><span class="xref-title">patties deploy</span><span class="xref-desc">Take a built Patties app and push it to the configured host. The framework core is vendor-neutral — the actual deploy step is owned by an installed deploy pl…</span></a>
-<a href="cli-archive-05-create-patties.html"><span class="xref-title">create-patties Scaffolder</span><span class="xref-desc">bunx create-patties my-app produces a new Patties project that runs immediately with bun dev. This is the developer's first impression of the framework; it m…</span></a>
-<a href="cli-archive-06-config-loading.html"><span class="xref-title">Config Loading</span><span class="xref-desc">A single shared routine every CLI command calls to find, load, and validate patties.config.ts. The framework spec 08-config defines the file's shape; this sp…</span></a>
+<a href="cli-archive-02-dev-command.html"><span class="xref-title">sordo dev</span><span class="xref-desc">Start the local development server with hot reload, ready to use in one command.</span></a>
+<a href="cli-archive-03-build-command.html"><span class="xref-title">sordo build</span><span class="xref-desc">Produce a production artifact in outDir (default .sordo/ → dist/ for the deploy adapter), tailored to the configured target.</span></a>
+<a href="cli-archive-04-deploy-command.html"><span class="xref-title">sordo deploy</span><span class="xref-desc">Take a built Sordo app and push it to the configured host. The framework core is vendor-neutral — the actual deploy step is owned by an installed deploy pl…</span></a>
+<a href="cli-archive-05-create-sordo.html"><span class="xref-title">create-sordo Scaffolder</span><span class="xref-desc">bunx create-sordo my-app produces a new Sordo project that runs immediately with bun dev. This is the developer's first impression of the framework; it m…</span></a>
+<a href="cli-archive-06-config-loading.html"><span class="xref-title">Config Loading</span><span class="xref-desc">A single shared routine every CLI command calls to find, load, and validate sordo.config.ts. The framework spec 08-config defines the file's shape; this sp…</span></a>
 <a href="cli-archive-07-logging-errors.html"><span class="xref-title">Logging, Errors, Exit Codes</span><span class="xref-desc">Make the CLI's output predictable and useful — for humans, for CI logs, and for agents reading transcripts.</span></a>
-<a href="cli-archive-08-secret-command.html"><span class="xref-title">patties secret</span><span class="xref-desc">Manage dev-time secrets stored in the OS keychain via Bun.secrets. This is the developer-facing companion to the secrets: config field in framework 08-config…</span></a>
-<a href="cli-archive-09-create-patties-dx.html"><span class="xref-title">create-patties DX overhaul</span><span class="xref-desc">The Phase-0 scaffolder (spec 05) gets users a project directory. It does not</span></a>
-<a href="cli-archive-10-scaffold-probes.html"><span class="xref-title">Scaffold tool probes — bun (fail) + git (warn) via Bun.which</span><span class="xref-desc">This spec encodes [[rfc-bun-which]]. It extends the create-patties</span></a>
-<a href="cli-archive-11-ui-init.html"><span class="xref-title">patties ui init</span><span class="xref-desc">shadcn's init bootstraps components.json, installs base deps, writes CSS</span></a>
-<a href="cli-archive-12-add-update-diff.html"><span class="xref-title">patties add --diff / patties update</span><span class="xref-desc">The copy-in model's single biggest weakness is upstream drift: once a</span></a>
-<a href="cli-archive-13-add-view.html"><span class="xref-title">patties add --view / patties view</span><span class="xref-desc">shadcn lets you preview a registry item's source before installing (view /</span></a>
-<a href="cli-archive-14-add-path.html"><span class="xref-title">patties add --path</span><span class="xref-desc">The destination for patties add is hard-coded to app/components/ui/. shadcn's</span></a>
-<a href="cli-archive-15-registry-distribution.html"><span class="xref-title">Registry distribution — remote/URL/namespaced installs + patties ui build</span><span class="xref-desc">shadcn resolves components from a built registry.json that can live at an</span></a>
-<a href="cli-archive-17-migrate-codemods.html"><span class="xref-title">patties migrate (rtl, radix)</span><span class="xref-desc">shadcn ships migrate rtl (rewrite physical CSS props → logical props) and</span></a>
+<a href="cli-archive-08-secret-command.html"><span class="xref-title">sordo secret</span><span class="xref-desc">Manage dev-time secrets stored in the OS keychain via Bun.secrets. This is the developer-facing companion to the secrets: config field in framework 08-config…</span></a>
+<a href="cli-archive-09-create-sordo-dx.html"><span class="xref-title">create-sordo DX overhaul</span><span class="xref-desc">The Phase-0 scaffolder (spec 05) gets users a project directory. It does not</span></a>
+<a href="cli-archive-10-scaffold-probes.html"><span class="xref-title">Scaffold tool probes — bun (fail) + git (warn) via Bun.which</span><span class="xref-desc">This spec encodes [[rfc-bun-which]]. It extends the create-sordo</span></a>
+<a href="cli-archive-11-ui-init.html"><span class="xref-title">sordo ui init</span><span class="xref-desc">shadcn's init bootstraps components.json, installs base deps, writes CSS</span></a>
+<a href="cli-archive-12-add-update-diff.html"><span class="xref-title">sordo add --diff / sordo update</span><span class="xref-desc">The copy-in model's single biggest weakness is upstream drift: once a</span></a>
+<a href="cli-archive-13-add-view.html"><span class="xref-title">sordo add --view / sordo view</span><span class="xref-desc">shadcn lets you preview a registry item's source before installing (view /</span></a>
+<a href="cli-archive-14-add-path.html"><span class="xref-title">sordo add --path</span><span class="xref-desc">The destination for sordo add is hard-coded to app/components/ui/. shadcn's</span></a>
+<a href="cli-archive-15-registry-distribution.html"><span class="xref-title">Registry distribution — remote/URL/namespaced installs + sordo ui build</span><span class="xref-desc">shadcn resolves components from a built registry.json that can live at an</span></a>
+<a href="cli-archive-17-migrate-codemods.html"><span class="xref-title">sordo migrate (rtl, radix)</span><span class="xref-desc">shadcn ships migrate rtl (rewrite physical CSS props → logical props) and</span></a>
 </div>
 </section>
 <section>
 <h2>UI · archive <span class="badge badge-id">63</span></h2>
 <div class="xref-grid">
-<a href="ui-archive-00-overview.html"><span class="xref-title">Patties UI — shadcn-compatible component library</span><span class="xref-desc">Rebuild the full shadcn/ui catalog as Patties-native components: copy-in source (no runtime package), Bun-buildable, edge-safe, and SSR-first with explicit c…</span></a>
+<a href="ui-archive-00-overview.html"><span class="xref-title">Patties UI — shadcn-compatible component library</span><span class="xref-desc">Rebuild the full shadcn/ui catalog as Sordo-native components: copy-in source (no runtime package), Bun-buildable, edge-safe, and SSR-first with explicit c…</span></a>
 <a href="ui-archive-62-theming-presets.html"><span class="xref-title">Theming — base-color presets, @theme inline wiring, zero-JS dark mode</span><span class="xref-desc">This spec consolidates the theming-row parity items the matrix §5 leaves open:</span></a>
-<a href="ui-archive-phase-0-00-cli-add.html"><span class="xref-title">`bun patties add` — UI component stamper</span><span class="xref-desc">Ship the foundation that every UI component spec in phase-1 through phase-4 depends on: a patties add subcommand that copies the canonical source for a compo…</span></a>
+<a href="ui-archive-phase-0-00-cli-add.html"><span class="xref-title">`bun sordo add` — UI component stamper</span><span class="xref-desc">Ship the foundation that every UI component spec in phase-1 through phase-4 depends on: a sordo add subcommand that copies the canonical source for a compo…</span></a>
 <a href="ui-archive-phase-1-02-alert.html"><span class="xref-title">Alert</span><span class="xref-desc">A static callout — info / warning / destructive. Mirrors shadcn Alert. No interactivity, no dismiss button by default.</span></a>
-<a href="ui-archive-phase-1-04-aspect-ratio.html"><span class="xref-title">Aspect Ratio</span><span class="xref-desc">Holds a child at a fixed width:height ratio. Mirrors shadcn AspectRatio. Upstream uses @radix-ui/react-aspect-ratio; Patties ships a tiny CSS-only equivalent…</span></a>
+<a href="ui-archive-phase-1-04-aspect-ratio.html"><span class="xref-title">Aspect Ratio</span><span class="xref-desc">Holds a child at a fixed width:height ratio. Mirrors shadcn AspectRatio. Upstream uses @radix-ui/react-aspect-ratio; Sordo ships a tiny CSS-only equivalent…</span></a>
 <a href="ui-archive-phase-1-06-badge.html"><span class="xref-title">Badge</span><span class="xref-desc">Small status pill. Mirrors shadcn Badge.</span></a>
 <a href="ui-archive-phase-1-07-breadcrumb.html"><span class="xref-title">Breadcrumb</span><span class="xref-desc">Hierarchical navigation trail. Mirrors shadcn Breadcrumb.</span></a>
 <a href="ui-archive-phase-1-09-button-group.html"><span class="xref-title">Button Group</span><span class="xref-desc">Horizontal cluster of buttons that share borders. Mirrors shadcn ButtonGroup.</span></a>
@@ -147,7 +147,7 @@
 <a href="ui-archive-phase-3-59-tooltip.html"><span class="xref-title">Tooltip</span><span class="xref-desc">Hover/focus tooltip. Mirrors shadcn Tooltip. Built on @radix-ui/react-tooltip.</span></a>
 <a href="ui-archive-phase-4-10-calendar.html"><span class="xref-title">Calendar</span><span class="xref-desc">Month-grid date picker primitive. Mirrors shadcn Calendar. Built on react-day-picker.</span></a>
 <a href="ui-archive-phase-4-12-carousel.html"><span class="xref-title">Carousel</span><span class="xref-desc">Swipeable item track with prev/next controls. Mirrors shadcn Carousel. Built on embla-carousel-react.</span></a>
-<a href="ui-archive-phase-4-13-chart.html"><span class="xref-title">Chart</span><span class="xref-desc">Themed charting wrapper around recharts. Mirrors shadcn Chart. Provides a config-driven theme + tooltip + legend that align with the Patties token system.</span></a>
+<a href="ui-archive-phase-4-13-chart.html"><span class="xref-title">Chart</span><span class="xref-desc">Themed charting wrapper around recharts. Mirrors shadcn Chart. Provides a config-driven theme + tooltip + legend that align with the Sordo token system.</span></a>
 <a href="ui-archive-phase-4-16-combobox.html"><span class="xref-title">Combobox</span><span class="xref-desc">Searchable single-select — Popover + Command + List. Mirrors shadcn Combobox (composed pattern, not a single primitive).</span></a>
 <a href="ui-archive-phase-4-17-command.html"><span class="xref-title">Command</span><span class="xref-desc">Command palette / fuzzy menu. Mirrors shadcn Command. Built on cmdk.</span></a>
 <a href="ui-archive-phase-4-19-data-table.html"><span class="xref-title">Data Table</span><span class="xref-desc">Composed table pattern (sort, filter, paginate, row-select) built on @tanstack/react-table and 53-table. Mirrors shadcn Data Table recipe.</span></a>
@@ -160,7 +160,7 @@
 <h2>RFCS · accepted <span class="badge badge-id">27</span></h2>
 <div class="xref-grid">
 <a href="rfcs-accepted-rfc-bun-archive.html"><span class="xref-title">Bun.Archive — tar/zip packaging for deploy plugins</span><span class="xref-desc">Accept as a policy adoption — not a standalone spec feature.</span></a>
-<a href="rfcs-accepted-rfc-bun-cli-ansi.html"><span class="xref-title">Bun.stringWidth / stripANSI / wrapAnsi — terminal output utilities</span><span class="xref-desc">Accept as a policy adoption. Patties' CLI surface</span></a>
+<a href="rfcs-accepted-rfc-bun-cli-ansi.html"><span class="xref-title">Bun.stringWidth / stripANSI / wrapAnsi — terminal output utilities</span><span class="xref-desc">Accept as a policy adoption. Sordo' CLI surface</span></a>
 <a href="rfcs-accepted-rfc-bun-cookies.html"><span class="xref-title">Bun.Cookie / Bun.CookieMap — adopt native cookie API in middleware</span><span class="xref-desc">Accept. Closes the auth-shaped hole in spec 07. With Hono removed, the cookie story gets simpler — ctx.cookies is a thin pass-through to Bun.CookieMap rather…</span></a>
 <a href="rfcs-accepted-rfc-bun-cron.html"><span class="xref-title">Bun.cron — first-class scheduled jobs convention</span><span class="xref-desc">Accept. app/jobs/ is the natural parallel to app/agents/ and app/tools/ — closes the gap where spec 10 mentions cron callers without defining them.</span></a>
 <a href="rfcs-accepted-rfc-bun-csrf.html"><span class="xref-title">Bun.CSRF — native CSRF token generation/verification in middleware</span><span class="xref-desc">Accept, depends on [[rfc-bun-cookies]] and (for renderer auto-injection) [[rfc-bun-htmlrewriter]].</span></a>
@@ -178,14 +178,14 @@
 <a href="rfcs-accepted-rfc-bun-serve-routes.html"><span class="xref-title">Bun.serve routes — adopt native routes map (Hono removed)</span><span class="xref-desc">Accept — and promote to the primary routing mechanism. Originally rejected because Hono's middleware model would diverge from Bun.serve({ routes }). With the…</span></a>
 <a href="rfcs-accepted-rfc-bun-task-cache.html"><span class="xref-title">Bun-native task-output cache + affected detection (monorepo runner)</span><span class="xref-desc">Accept, encoded as framework spec 27</span></a>
 <a href="rfcs-accepted-rfc-bun-which.html"><span class="xref-title">Bun.which — scaffold tool probes (bun + git)</span><span class="xref-desc">Accept. Smallest possible scope: two probes, no new flags, no</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-add-path.html"><span class="xref-title">patties add --path — per-invocation stamp destination</span><span class="xref-desc">Accept. The only hard-coded convention shadcn users hit immediately. --path</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-config-block.html"><span class="xref-title">Optional `ui` block in patties.config.ts — redirectable stamp paths</span><span class="xref-desc">Accept — narrowly. patties' "config = convention" stance is a legitimate</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-init.html"><span class="xref-title">patties ui init — front-load theming + helper setup</span><span class="xref-desc">Accept — as an optional convenience, not a prerequisite. Today tokens.css +</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-migrate.html"><span class="xref-title">patties migrate (rtl, radix) — codemods for user-authored UI code</span><span class="xref-desc">Accept, scoped to user-authored code. First-party stamped components already use</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-registries.html"><span class="xref-title">Remote / URL / namespaced registries + patties ui build</span><span class="xref-desc">Accept — promoted from backlog. Previously parked as the lowest-priority parity</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-add-path.html"><span class="xref-title">sordo add --path — per-invocation stamp destination</span><span class="xref-desc">Accept. The only hard-coded convention shadcn users hit immediately. --path</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-config-block.html"><span class="xref-title">Optional `ui` block in sordo.config.ts — redirectable stamp paths</span><span class="xref-desc">Accept — narrowly. sordo' "config = convention" stance is a legitimate</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-init.html"><span class="xref-title">sordo ui init — front-load theming + helper setup</span><span class="xref-desc">Accept — as an optional convenience, not a prerequisite. Today tokens.css +</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-migrate.html"><span class="xref-title">sordo migrate (rtl, radix) — codemods for user-authored UI code</span><span class="xref-desc">Accept, scoped to user-authored code. First-party stamped components already use</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-registries.html"><span class="xref-title">Remote / URL / namespaced registries + sordo ui build</span><span class="xref-desc">Accept — promoted from backlog. Previously parked as the lowest-priority parity</span></a>
 <a href="rfcs-accepted-rfc-patties-ui-theming.html"><span class="xref-title">Theming — @theme inline wiring + base-color token presets</span><span class="xref-desc">Accept the two buildable theming slices; the live editor is split out as deferred</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-update-diff.html"><span class="xref-title">patties add --diff / patties update — reconcile copy-in drift</span><span class="xref-desc">Accept — highest-leverage parity work now the catalog is shipped. The copy-in</span></a>
-<a href="rfcs-accepted-rfc-patties-ui-view.html"><span class="xref-title">patties add --view / patties view — pre-install source preview</span><span class="xref-desc">Accept — cheap win. --dry-run already shows the file/dep plan; --view adds</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-update-diff.html"><span class="xref-title">sordo add --diff / sordo update — reconcile copy-in drift</span><span class="xref-desc">Accept — highest-leverage parity work now the catalog is shipped. The copy-in</span></a>
+<a href="rfcs-accepted-rfc-patties-ui-view.html"><span class="xref-title">sordo add --view / sordo view — pre-install source preview</span><span class="xref-desc">Accept — cheap win. --dry-run already shows the file/dep plan; --view adds</span></a>
 </div>
 </section>
 <section>
@@ -226,7 +226,7 @@
 <a href="research-_bun-cli.txt"><span class="xref-title">Bun cli</span><span class="xref-desc">Raw research capture (plain text).</span></a>
 <a href="research-_bun-globals.txt"><span class="xref-title">Bun globals</span><span class="xref-desc">Raw research capture (plain text).</span></a>
 <a href="research-_bun-modules.txt"><span class="xref-title">Bun modules</span><span class="xref-desc">Raw research capture (plain text).</span></a>
-<a href="research-bun-coverage-matrix.html"><span class="xref-title">Bun API Coverage Matrix — Patties Framework</span><span class="xref-desc">The catalogue covers every Bun. global, every bun: built-in module, the notable bun CLI verbs/flags, and Bun-specific language features (import attribute typ…</span></a>
+<a href="research-bun-coverage-matrix.html"><span class="xref-title">Bun API Coverage Matrix — Sordo Framework</span><span class="xref-desc">The catalogue covers every Bun. global, every bun: built-in module, the notable bun CLI verbs/flags, and Bun-specific language features (import attribute typ…</span></a>
 <a href="research-patties-ui-parity-matrix.html"><span class="xref-title">shadcn/ui → patties-ui Parity Matrix</span><span class="xref-desc">This catalogue covers every shadcn CLI command, every add flag, the components.json config keys, the registry/distribution model, the theming surface, and th…</span></a>
 </div>
 </section>

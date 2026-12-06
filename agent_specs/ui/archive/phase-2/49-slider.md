@@ -28,7 +28,7 @@ export function Slider(props: Radix.SliderProps & { className?: string }): JSX.E
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - Renders a hidden `<input type="range" name>` per thumb when `name` is set, so native form submission works.

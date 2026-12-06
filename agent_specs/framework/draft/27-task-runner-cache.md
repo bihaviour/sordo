@@ -1,6 +1,6 @@
 ---
 spec: framework/27-task-runner-cache
-title: Task runner + output cache (patties run)
+title: Task runner + output cache (sordo run)
 status: draft
 phase: dev-dx
 file: src/cli/run.ts
@@ -8,20 +8,20 @@ last_reviewed: 2026-05-31
 source: rfc-bun-task-cache (verdict accept, 2026-05-31)
 ---
 
-# Spec 27 — Task runner + output cache (`patties run`)
+# Spec 27 — Task runner + output cache (`sordo run`)
 
 ## Purpose
 
-Give Bun-workspace monorepos ([[cli/18-create-patties-redesign]]) the one thing
+Give Bun-workspace monorepos ([[cli/18-create-sordo-redesign]]) the one thing
 Bun workspaces lack at CI scale: **task-output caching** and **affected
-detection**. `patties run <task>` wraps `bun --filter` (keeping its topological
+detection**. `sordo run <task>` wraps `bun --filter` (keeping its topological
 order and TUI) with a content-addressed cache — on a hit it restores a task's
 declared outputs and replays its log instead of re-running. Built entirely on
 Bun builtins (`Bun.CryptoHasher`, `Bun.Glob`, `Bun.Archive`, `bun:sqlite`,
 `Bun.$`, `Bun.spawn`; `Bun.s3` in Phase 2) — no Turborepo/Nx. Encodes
 [[rfc-bun-task-cache]].
 
-This is a build/CI concern, not a dev-loop concern: `patties dev`
+This is a build/CI concern, not a dev-loop concern: `sordo dev`
 ([[framework/05-dev-hmr]]) is untouched.
 
 ## Public surface
@@ -29,7 +29,7 @@ This is a build/CI concern, not a dev-loop concern: `patties dev`
 ### Command
 
 ```
-patties run <task> [--filter <pattern>] [--affected] [--since <ref>]
+sordo run <task> [--filter <pattern>] [--affected] [--since <ref>]
                    [--no-cache] [--force] [--dry-run]
                    [--concurrency <n>] [--remote]   # --remote is Phase 2
 ```
@@ -41,9 +41,9 @@ patties run <task> [--filter <pattern>] [--affected] [--since <ref>]
 - `--no-cache` — run, do not read or write the cache. `--force` — ignore hits,
   run, but still write. `--dry-run` — print each unit's hit/miss **and the
   reason the key changed**; run nothing.
-- Bare `patties build` / `dev` are unchanged; `run` is the opt-in orchestrator.
+- Bare `sordo build` / `dev` are unchanged; `run` is the opt-in orchestrator.
 
-### Config (`patties.config.ts`)
+### Config (`sordo.config.ts`)
 
 A `tasks` block, validated by the config Zod schema ([[framework/08-config]]):
 
@@ -62,7 +62,7 @@ Topological ordering is already provided by `bun --filter` — there is **no**
 ### Cache store
 
 ```
-.patties/cache/
+.sordo/cache/
   index.sqlite          // bun:sqlite (WAL): key → { outputs[], exitCode, logRef, createdAt, bytes }
   <key>.tar.gz          // Bun.Archive of the task's declared outputs
   <key>.log             // captured stdout/stderr
@@ -90,12 +90,12 @@ risking a stale hit):
    lockfile, to avoid over-invalidation).
 5. **`internalDepKeys`** — the computed cache keys of this package's workspace
    dependencies. (Topological order guarantees they are computed first.) This
-   term is what makes a plain `patties run build` affected-correct: a leaf
+   term is what makes a plain `sordo run build` affected-correct: a leaf
    change rekeys every dependent.
-6. **`globalInputs`** — content hashes of root `patties.config.ts`, root
+6. **`globalInputs`** — content hashes of root `sordo.config.ts`, root
    `tsconfig.json`, and the package's own `package.json`.
 7. **`envValues`** — values of env vars matched by `task.env` (sorted).
-8. **`toolVersions`** — `Bun.version` + the patties version.
+8. **`toolVersions`** — `Bun.version` + the sordo version.
 9. **`platform`** — `process.platform` + `process.arch`.
 
 ## Behavior
@@ -139,9 +139,9 @@ packages are cache hits. `--affected` skips even the hit lookups and powers
 
 ## Non-goals
 
-- Caching long-running `patties dev` — build/test tasks only.
+- Caching long-running `sordo dev` — build/test tasks only.
 - A general dependency-dedup or polyglot task model — JS/Bun packages only;
-  polyglot is deferred ([[cli/18-create-patties-redesign]]).
+  polyglot is deferred ([[cli/18-create-sordo-redesign]]).
 - A `dependsOn` task-graph DSL — `bun --filter` owns ordering.
 - Remote-cache GC/quota policy beyond size/age prune.
 
@@ -164,11 +164,11 @@ packages are cache hits. `--affected` skips even the hit lookups and powers
 
 ## Acceptance criteria
 
-- `patties run build` across a Bun-workspace monorepo caches outputs; a no-op
+- `sordo run build` across a Bun-workspace monorepo caches outputs; a no-op
   re-run is near-instant with zero task spawns.
 - A change to one package rebuilds exactly it + its transitive dependents;
   everything else restores from cache.
-- `patties run test --affected --since origin/main` runs only affected
+- `sordo run test --affected --since origin/main` runs only affected
   packages.
 - `--dry-run` explains every hit/miss; `--no-cache` / `--force` behave as
   specified.

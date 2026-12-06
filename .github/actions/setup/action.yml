@@ -21,11 +21,11 @@ runs:
       shell: bash
       run: bun install --frozen-lockfile
 
-    # GitHub runners have no global git identity; the create-patties `--git`
+    # GitHub runners have no global git identity; the create-sordo `--git`
     # tests (and the scaffolder itself) run `git commit` in temp repos, which
     # otherwise fails with exit 128 ("tell me who you are").
     - name: Configure git identity
       shell: bash
       run: |
-        git config --global user.email "ci@patties.dev"
-        git config --global user.name "patties CI"
+        git config --global user.email "ci@sordo.dev"
+        git config --global user.name "sordo CI"

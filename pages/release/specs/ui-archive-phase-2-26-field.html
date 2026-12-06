@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Field · Patties specs</title>
+<title>Field · Sordo specs</title>
 <meta name="description" content="Form-field wrapper combining label + control + description + error. Mirrors shadcn Field (the modern replacement for Form).">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -38,7 +38,7 @@ export function FieldLegend(props: React.ComponentProps&lt;"legend"&gt;): JSX.El
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li><code>FieldError</code> accepts a <code>string[]</code> so server-rendered validation can hydrate the same DOM.</li><li>IDs are auto-generated via <code>React.useId</code> and wired across Label/control/description/error.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Server forms with pre-filled <code>errors</code> render correctly without JS.</li><li>Client validation updates <code>aria-invalid</code> and <code>aria-describedby</code> after hydration.</li><li>Horizontal orientation lays out label + control on one row at <code>md+</code>.</li></ul>

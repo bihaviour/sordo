@@ -1,17 +1,17 @@
 ---
 spec: framework/00-overview
-title: Patties Framework — Overview
+title: Sordo Framework — Overview
 status: completed
 phase: all
 last_reviewed: 2026-05-24
-source: patties-oss-guide.docx
+source: sordo-oss-guide.docx
 ---
 
-# Patties Framework — Draft Overview
+# Sordo Framework — Draft Overview
 
 ## Mission
 
-Patties is a Bun-native full-stack meta-framework with React for UI and Bun's own `Bun.serve` for HTTP, in a single `bun dev` command, deployable to the edge without configuration.
+Sordo is a Bun-native full-stack meta-framework with React for UI and Bun's own `Bun.serve` for HTTP, in a single `bun dev` command, deployable to the edge without configuration.
 
 ## Pillars (non-negotiable)
 
@@ -31,15 +31,15 @@ Patties is a Bun-native full-stack meta-framework with React for UI and Bun's ow
 
 ## Package layout
 
-Patties ships as a single npm package (`patties`) with subpath exports:
+Sordo ships as a single npm package (`sordo`) with subpath exports:
 
-- `patties` — `createServer`, `createRouter`, `createRenderer`, core types.
-- `patties/config` — `defineConfig`, config schema.
-- `patties/ai` — `defineAgent`, `defineTool`, `getAgent`, `getTool`, `streamText`, `streamObject`, `createAiContext`.
-- `patties/client` — `createClient`, hydration runtime.
-- `patties/plugin` — `definePlugin`, plugin types.
+- `sordo` — `createServer`, `createRouter`, `createRenderer`, core types.
+- `sordo/config` — `defineConfig`, config schema.
+- `sordo/ai` — `defineAgent`, `defineTool`, `getAgent`, `getTool`, `streamText`, `streamObject`, `createAiContext`.
+- `sordo/client` — `createClient`, hydration runtime.
+- `sordo/plugin` — `definePlugin`, plugin types.
 
-One package, one version, one changelog. No `@patties/*` scope at launch.
+One package, one version, one changelog. No `@sordo/*` scope at launch.
 
 ## Subsystem map
 
@@ -53,7 +53,7 @@ One package, one version, one changelog. No `@patties/*` scope at launch.
 | [05-dev-hmr](./phase-1/05-dev-hmr.md) | `dev/watcher.ts` | `chokidar` |
 | [06-client-islands](./phase-1/06-client-islands.md) | `client/index.ts` | — (uses `react-dom/client`) |
 | [07-middleware](./phase-1/07-middleware.md) | `app/middleware.ts` | Next middleware |
-| [08-config](./phase-2/08-config.md) | `patties.config.ts` | `next.config.js` |
+| [08-config](./phase-2/08-config.md) | `sordo.config.ts` | `next.config.js` |
 | [09-plugins](./phase-4/09-plugins.md) | `plugins/index.ts` | Next plugin system |
 | [10-agents-and-tools](./phase-3/10-agents-and-tools.md) | `app/agents/`, `app/tools/` | — (net new) |
 | [11-agents-md-generator](./phase-3/11-agents-md-generator.md) | build step | — (net new) |
@@ -73,4 +73,4 @@ One package, one version, one changelog. No `@patties/*` scope at launch.
 - Phase 2 ships: 08, 12.
 - Phase 3 ships: 10, 11.
 - Phase 4 ships: 09.
-- Dev-DX (post-launch): 17 (decision), 18 (impl), 26 (monorepo React single-copy resolution — prerequisite for `create-patties --monorepo`, cli/18), 27 (`patties run` task runner + output cache — encodes `rfc-bun-task-cache`) — see `framework/draft/`.
+- Dev-DX (post-launch): 17 (decision), 18 (impl), 26 (monorepo React single-copy resolution — prerequisite for `create-sordo --monorepo`, cli/18), 27 (`sordo run` task runner + output cache — encodes `rfc-bun-task-cache`) — see `framework/draft/`.

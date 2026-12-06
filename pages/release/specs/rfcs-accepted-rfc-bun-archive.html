@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun.Archive — tar/zip packaging for deploy plugins · Patties specs</title>
+<title>Bun.Archive — tar/zip packaging for deploy plugins · Sordo specs</title>
 <meta name="description" content="Accept as a policy adoption — not a standalone spec feature.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,12 +21,12 @@
 <p class="lede">Accept as a policy adoption — not a standalone spec feature.</p>
 </header>
 <h2>Review verdict (2026-05-27)</h2>
-<p><strong>Accept</strong> as a policy adoption — not a standalone spec feature. Deploy plugins (<code>@patties/deploy-aws-lambda</code>, <code>@patties/deploy-app-engine</code>, etc.) need to package the build output into vendor-specific artifact shapes (Lambda zip, App Engine tar.gz, etc.). The Node solution is <code>tar</code> + <code>archiver</code> + <code>adm-zip</code> — three deps to cover three formats. Bun ships archive read/write in core.</p>
-<p>Codified as section 24.1 of the <strong>Bun-builtin policy spec</strong> ([[framework/draft/24-bun-builtin-policy]]) rather than its own feature spec, because there's no first-party <code>patties deploy</code> command yet — <code>Bun.Archive</code> becomes the "reach for this when you need it" answer for plugin authors.</p>
+<p><strong>Accept</strong> as a policy adoption — not a standalone spec feature. Deploy plugins (<code>@sordo/deploy-aws-lambda</code>, <code>@sordo/deploy-app-engine</code>, etc.) need to package the build output into vendor-specific artifact shapes (Lambda zip, App Engine tar.gz, etc.). The Node solution is <code>tar</code> + <code>archiver</code> + <code>adm-zip</code> — three deps to cover three formats. Bun ships archive read/write in core.</p>
+<p>Codified as section 24.1 of the <strong>Bun-builtin policy spec</strong> ([[framework/draft/24-bun-builtin-policy]]) rather than its own feature spec, because there's no first-party <code>sordo deploy</code> command yet — <code>Bun.Archive</code> becomes the "reach for this when you need it" answer for plugin authors.</p>
 <p>Scope pins:</p>
 <ul><li><strong>Use only in deploy / packaging plugins</strong>, not in framework core. The framework emits a directory; packaging is a deploy concern.</li><li><strong><code>tar</code> and <code>zip</code> formats</strong> for v1. <code>tar.gz</code> via composing <code>format: "tar"</code> + <code>Bun.gzipSync</code>.</li><li><strong>Streaming output</strong> to stdout (for piping into vendor CLIs like <code>aws lambda update-function-code</code>).</li></ul>
 <p>Out of scope for this RFC:</p>
-<ul><li><strong>A first-party <code>patties deploy</code> command</strong> — separate RFC if it ever lands.</li><li><strong>Archive extraction in user app code</strong> — borderline out-of-scope; if a user wants to extract uploads at runtime, they can call <code>Bun.Archive</code> directly without framework involvement.</li></ul>
+<ul><li><strong>A first-party <code>sordo deploy</code> command</strong> — separate RFC if it ever lands.</li><li><strong>Archive extraction in user app code</strong> — borderline out-of-scope; if a user wants to extract uploads at runtime, they can call <code>Bun.Archive</code> directly without framework involvement.</li></ul>
 <hr>
 <h2>Summary</h2>
 <p><code>Bun.Archive</code> reads and writes tar / zip files in-process. Deploy plugins reach for it when packaging a build directory into a single uploadable artifact.</p>

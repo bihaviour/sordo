@@ -31,7 +31,7 @@ export function CollapsibleContent(props: Radix.CollapsibleContentProps & { clas
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - SSR honors `defaultOpen` so the initial markup matches the post-hydration state — no hydration mismatch.

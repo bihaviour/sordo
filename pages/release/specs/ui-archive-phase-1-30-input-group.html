@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Input Group · Patties specs</title>
+<title>Input Group · Sordo specs</title>
 <meta name="description" content="Input flanked by addons (leading/trailing icons or buttons). Mirrors shadcn InputGroup.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -35,7 +35,7 @@ export function InputGroupButton(props: ButtonProps): JSX.Element
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Uses logical CSS properties (<code>inline-start</code>/<code>inline-end</code>) so RTL just works without JS.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Addons render flush with the input borders.</li><li><code>align="block-start"</code> works for stacked layouts.</li><li>Bundle audit: zero JS for the group itself.</li></ul>

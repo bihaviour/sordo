@@ -3,11 +3,11 @@ spec: framework/18-dev-island-bundler-impl
 title: Dev island bundler — implementation
 status: draft
 phase: dev-dx
-file: src/dev/bundler.ts (new), src/dev/watcher.ts, src/dev/index.ts, src/cli/dev.ts, src/render/index.tsx, src/render/dev-error.tsx, packages/create-patties/templates/default/
+file: src/dev/bundler.ts (new), src/dev/watcher.ts, src/dev/index.ts, src/cli/dev.ts, src/render/index.tsx, src/render/dev-error.tsx, packages/create-sordo/templates/default/
 last_reviewed: 2026-05-27
 depends_on:
   - framework/17-dev-island-bundler (accepted)
-  - cli/09-create-patties-dx (template consumes the bundler handle)
+  - cli/09-create-sordo-dx (template consumes the bundler handle)
 related_rfcs:
   - rfc-bun-htmlrewriter (accepted, encoded by this spec — script injection)
   - rfc-bun-import-attributes (encoded; explains the dev/prod manifest divergence below)
@@ -19,9 +19,9 @@ related_rfcs:
 Implements the design decided in spec 17:
 
 - **A2′** eager startup pre-bundle + lazy rebuild on chunk GET
-- **B1** on disk under `<appDir>/.patties-dev/client/`
+- **B1** on disk under `<appDir>/.sordo-dev/client/`
 - **C1** CLI owns the lifecycle
-- **D** `/_patties/client/` URLs, stable filenames, `Cache-Control: no-store`
+- **D** `/_sordo/client/` URLs, stable filenames, `Cache-Control: no-store`
 
 This spec is the buildable plan. The intent is that a single PR can land
 the whole thing.
@@ -66,7 +66,7 @@ export interface DevBundlerHandle {
   /** Most recent build error, if any. Cleared on the next successful build. */
   lastError(): BuildError | null;
 
-  /** Tear down the in-memory state and remove `<appDir>/.patties-dev/`. */
+  /** Tear down the in-memory state and remove `<appDir>/.sordo-dev/`. */
   dispose(): Promise<void>;
 }
 
@@ -86,8 +86,8 @@ types.
 ```ts
 interface State {
   appDir: string;
-  outDir: string;          // `${appDir}/.patties-dev/client`
-  entrySrcPath: string;    // `${appDir}/.patties-dev/client-entry.ts`
+  outDir: string;          // `${appDir}/.sordo-dev/client`
+  entrySrcPath: string;    // `${appDir}/.sordo-dev/client-entry.ts`
   manifest: ClientManifest;
   staticRoutes: Record<string, (req: Request) => Promise<Response>>;
   dirty: boolean;
@@ -109,8 +109,8 @@ We rebuild the entire client bundle on dirty (not per-island). Reasons:
 
 ```ts
 export async function startDevBundler(opts): Promise<DevBundlerHandle> {
-  const outDir = `${opts.appDir}/.patties-dev/client`;
-  const entrySrcPath = `${opts.appDir}/.patties-dev/client-entry.ts`;
+  const outDir = `${opts.appDir}/.sordo-dev/client`;
+  const entrySrcPath = `${opts.appDir}/.sordo-dev/client-entry.ts`;
 
   await Bun.$`mkdir -p ${outDir}`.quiet();
 
@@ -126,7 +126,7 @@ export async function startDevBundler(opts): Promise<DevBundlerHandle> {
   };
 
   await rebuild(state);          // eager pre-bundle (A2′)
-  wireStaticRoutes(state);       // installs /_patties/client/* handler
+  wireStaticRoutes(state);       // installs /_sordo/client/* handler
 
   return {
     get manifest() { return state.manifest; },
@@ -186,7 +186,7 @@ async function rebuild(state: State): Promise<void> {
 
 ### `wireStaticRoutes(state)`
 
-Installs handlers under `/_patties/client/*` that:
+Installs handlers under `/_sordo/client/*` that:
 
 1. If dirty, `await rebuild(state)` first. Concurrent GETs coalesce on
    the shared `inFlight` promise.
@@ -207,7 +207,7 @@ implementer** — if `startServer` needs an extension, add an optional
 
 - Awaits any in-flight build.
 - Clears `state.staticRoutes`.
-- `rm -rf` on `${appDir}/.patties-dev/`. Use Bun's
+- `rm -rf` on `${appDir}/.sordo-dev/`. Use Bun's
   `await Bun.$\`rm -rf ${path}\`.quiet()`.
 - Wired to `process.on("SIGINT" | "SIGTERM")` via the existing
   `installSigintHandler` in `src/cli/log.ts`. The CLI calls
@@ -297,7 +297,7 @@ of this PR.
 
 This spec also pulls forward the HTMLRewriter work decided in
 [[rfc-bun-htmlrewriter]] (accepted Phase 2, not yet encoded). The dev
-bundler needs a `<script src="/_patties/client/client-entry.js">` tag
+bundler needs a `<script src="/_sordo/client/client-entry.js">` tag
 injected into the SSR HTML. Today `src/render/index.tsx` does that
 with string concatenation against `</body>`. Spec 18 replaces that with
 an `HTMLRewriter` pipeline, because:
@@ -348,16 +348,16 @@ opts.bundler?.lastError() ?? null`.
 
 ## Template changes (handed off to CLI spec 09)
 
-`packages/create-patties/templates/default/` updates:
+`packages/create-sordo/templates/default/` updates:
 
-1. `gitignore` — add `.patties-dev/`.
+1. `gitignore` — add `.sordo-dev/`.
 2. `app/server.ts` — consume the bundler:
 
 ```ts
-import type { DevBundlerHandle, DevServer } from "patties/dev";
-import { createRenderer } from "patties/render";
-import { createRouter } from "patties/router";
-import { startServer } from "patties/server";
+import type { DevBundlerHandle, DevServer } from "sordo/dev";
+import { createRenderer } from "sordo/render";
+import { createRouter } from "sordo/router";
+import { startServer } from "sordo/server";
 
 interface StartOpts {
   devServer: DevServer;
@@ -419,7 +419,7 @@ with a new test in `tests/integration/build.test.ts`:
 test("production server bundle does not reference src/dev/", async () => {
   const built = await fs.promises.readFile(serverEntryArtifact, "utf8");
   expect(built).not.toMatch(/startDevBundler/);
-  expect(built).not.toMatch(/\.patties-dev/);
+  expect(built).not.toMatch(/\.sordo-dev/);
 });
 ```
 
@@ -450,9 +450,9 @@ Fixture: minimal app under `tests/fixtures/dev-bundler/` with one island
 
 Add after the existing reload test:
 
-1. Boot `patties dev` against a fixture with one island.
+1. Boot `sordo dev` against a fixture with one island.
 2. GET `/` → assert response HTML contains
-   `<script src="/_patties/client/client-entry.js"`.
+   `<script src="/_sordo/client/client-entry.js"`.
 3. GET that URL → 200, `Content-Type: text/javascript`,
    `Cache-Control: no-store`, body contains the island name.
 4. Touch the island file with `Bun.write`. Wait for the WS message.
@@ -465,22 +465,22 @@ _Build-time-discovery guard_.
 
 ### Manual
 
-`bunx create-patties demo && cd demo && bun dev` → load `/` → the demo
-todo island responds to clicks without `patties build` having ever run.
+`bunx create-sordo demo && cd demo && bun dev` → load `/` → the demo
+todo island responds to clicks without `sordo build` having ever run.
 
 ## Migration / compatibility
 
 - `StartFn` gains an optional `bundler` field. Existing user
   `server.ts` files written before this spec continue to compile and
   run; they just don't hydrate islands (same as today). The
-  `create-patties` template is updated so new projects get the wiring
+  `create-sordo` template is updated so new projects get the wiring
   by default.
 - `createRenderer` gains an optional `getBuildError`. Existing callers
   are unaffected.
 - `createDevServer` gains an optional `bundler`. Existing callers are
   unaffected.
 - No public-export changes beyond the two new symbols
-  (`startDevBundler`, `DevBundlerHandle`) on `patties/dev`.
+  (`startDevBundler`, `DevBundlerHandle`) on `sordo/dev`.
 
 ## Risks / open in implementation
 
@@ -508,24 +508,24 @@ todo island responds to clicks without `patties build` having ever run.
    under the same prefix, the default relative URL should resolve.
    Verify in the integration test by curling the sourcemap URL.
 
-4. **AGENTS.md mention.** `.patties-dev/` should be excluded from
+4. **AGENTS.md mention.** `.sordo-dev/` should be excluded from
    `agents-md` scan if that scan ever walks user dirs. Today it
    doesn't, but flag it for `src/agents-md/generate.ts` review.
 
 ## Acceptance criteria
 
-- `bunx create-patties demo && cd demo && bun dev` serves a page where
-  islands hydrate and respond to input, without `patties build` ever
+- `bunx create-sordo demo && cd demo && bun dev` serves a page where
+  islands hydrate and respond to input, without `sordo build` ever
   running.
 - Editing an island file marks the bundle dirty without triggering a
   build; the build only runs when the browser re-fetches the chunk
   URL after the HMR notification.
-- `patties build` artifacts are byte-for-byte unchanged by this spec
+- `sordo build` artifacts are byte-for-byte unchanged by this spec
   (same `src/build/` code path).
 - Production server bundle contains zero references to `src/dev/` or
-  `.patties-dev`; the new integration test asserts both.
+  `.sordo-dev`; the new integration test asserts both.
 - `bun run validate` passes including the new import-graph guard.
-- SIGINT during `patties dev` removes the `.patties-dev/` directory
+- SIGINT during `sordo dev` removes the `.sordo-dev/` directory
   before exit.
 - Script injection in `src/render/index.tsx` uses `HTMLRewriter` rather
   than string concatenation (encodes [[rfc-bun-htmlrewriter]]); flip

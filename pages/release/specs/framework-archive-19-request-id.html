@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Request IDs — ctx.requestId + X-Request-Id echo · Patties specs</title>
+<title>Request IDs — ctx.requestId + X-Request-Id echo · Sordo specs</title>
 <meta name="description" content="This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -20,13 +20,13 @@
 <h1>Request IDs — ctx.requestId + X-Request-Id echo</h1>
 <p class="lede">This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant</p>
 </header>
-<p>This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant slices of the archived phase-1 middleware spec and phase-3 agents spec — specifically the <code>PattiesContext</code> shape and the <code>AiContext.requestId</code> source. Everything else in those archived specs remains the spec of record.</p>
+<p>This spec encodes [[rfc-bun-random-uuidv7]]. It supersedes the relevant slices of the archived phase-1 middleware spec and phase-3 agents spec — specifically the <code>SordoContext</code> shape and the <code>AiContext.requestId</code> source. Everything else in those archived specs remains the spec of record.</p>
 <h2>Goal</h2>
 <p>Give every request a single, framework-generated correlation id that:</p>
 <ol><li>User middleware, route handlers, plugins, and the AI subsystem can all read (instead of each minting their own).</li><li>Propagates across an upstream proxy via <code>X-Request-Id</code> when a well-shaped one is supplied.</li><li>Sorts chronologically as a plain string (UUIDv7 on Bun, UUIDv4 on non-Bun targets — best-effort).</li></ol>
 <h2>Surface</h2>
-<h3><code>PattiesContext.requestId</code></h3>
-<pre data-lang="ts"><code>export interface PattiesContext {
+<h3><code>SordoContext.requestId</code></h3>
+<pre data-lang="ts"><code>export interface SordoContext {
   // ...all existing fields from framework/archive/phase-1/07-middleware
   requestId: string
 }
@@ -70,7 +70,7 @@ const requestId = inbound &amp;&amp; /^[A-Za-z0-9._-]{8,128}$/.test(inbound)
 <h2>Test plan</h2>
 <ul><li>Unit: outer composer fed a <code>Request</code> with no header → assert <code>ctx.requestId</code> matches a UUIDv7 regex and response has matching header.</li><li>Unit: same, but with inbound <code>X-Request-Id: 0123abcd</code> → assert passthrough on both sides.</li><li>Unit: inbound <code>X-Request-Id: &lt;bad chars&gt;</code> → assert generated id, inbound value not echoed.</li><li>Unit: handler that returns a <code>Response</code> with its own <code>X-Request-Id</code> → assert finalizer preserves it.</li><li>Integration: agent fixture asserts <code>ctx.aiContext.requestId === ctx.requestId</code>.</li><li>Adapter parity: edge adapter test asserts the same surface using <code>crypto.randomUUID()</code>.</li></ul>
 <h2>Out of this spec</h2>
-<p>The CLI side (<code>patties dev</code> log formatting that may want to prefix lines with the request id) is unchanged by this spec and remains in <code>cli/archive/07-logging-errors.md</code>.</p>
+<p>The CLI side (<code>sordo dev</code> log formatting that may want to prefix lines with the request id) is unchanged by this spec and remains in <code>cli/archive/07-logging-errors.md</code>.</p>
 
 <nav class="doc-footer" id="page-nav"></nav>
 </article>

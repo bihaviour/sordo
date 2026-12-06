@@ -45,7 +45,7 @@ export async function scanRoutes(appDir: string): Promise<RouteEntry[]>
 
 ## Build-time vs runtime
 
-In dev (`patties dev`), `scanRoutes` runs at boot and on `bun --watch` restarts.
+In dev (`sordo dev`), `scanRoutes` runs at boot and on `bun --watch` restarts.
 
 In production builds, the scanner runs once at **build time** ([04-build](../phase-1/04-build.md)) and its output is inlined into the server bundle via a Bun macro (`import { ROUTES } from "./routes.macro" with { type: "macro" }`). The runtime server reads `ROUTES` directly — no filesystem scan happens after `Bun.serve` boots. On the `edge` target this eliminates a ~30–80ms cold-start penalty per Worker isolate.
 

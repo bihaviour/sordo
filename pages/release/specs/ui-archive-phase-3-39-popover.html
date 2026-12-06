@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popover · Patties specs</title>
+<title>Popover · Sordo specs</title>
 <meta name="description" content="Floating panel anchored to a trigger. Mirrors shadcn Popover. Built on @radix-ui/react-popover.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -34,7 +34,7 @@ export function PopoverContent(props: Radix.PopoverContentProps &amp; { classNam
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>Content defaults to <code>align="center" sideOffset={4}</code> to match shadcn defaults.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR renders only the trigger.</li><li>Opening the popover positions content correctly under the trigger, including viewport flip.</li><li><code>Esc</code> and outside-click close it; focus returns to the trigger.</li></ul>

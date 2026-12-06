@@ -60,5 +60,5 @@ Three required parts: what failed, where, and a tip when possible. Stacks belong
 ## Acceptance criteria
 
 - A user typo in a route file produces a single block matching the error format above.
-- Piping `patties build` into a non-TTY removes color codes from output.
-- `patties dev` interrupted with Ctrl-C exits with code 130.
+- Piping `sordo build` into a non-TTY removes color codes from output.
+- `sordo dev` interrupted with Ctrl-C exits with code 130.

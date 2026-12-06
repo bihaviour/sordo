@@ -9,7 +9,7 @@ export interface HelloProps {
 
 export function Hello({ name = "world", className }: HelloProps) {
 	return (
-		<p className={cn("patties-hello", className)} data-testid="hello">
+		<p className={cn("sordo-hello", className)} data-testid="hello">
 			Hello, {name}!
 		</p>
 	);

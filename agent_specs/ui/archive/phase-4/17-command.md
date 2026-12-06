@@ -39,7 +39,7 @@ export function CommandSeparator(props: React.ComponentProps<typeof CommandPrimi
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `CommandDialog` wraps the palette in a Radix Dialog so that `Cmd+K` global trigger can mount a modal.
 - The `Cmd+K`/`Ctrl+K` global hotkey is **not** registered automatically; userland binds it in an island.

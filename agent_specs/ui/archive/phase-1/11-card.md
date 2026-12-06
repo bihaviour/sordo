@@ -35,7 +35,7 @@ export function CardFooter(props: React.ComponentProps<"div">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - `CardTitle` defaults to a `<div>` with `role="heading"` only if no semantic heading is provided as `asChild`. The recommended path is `<CardTitle asChild><h2>…</h2></CardTitle>`.
 

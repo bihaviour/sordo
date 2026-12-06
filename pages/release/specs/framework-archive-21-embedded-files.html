@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Embedded files — single-binary deploy with embedded static assets · Patties specs</title>
+<title>Embedded files — single-binary deploy with embedded static assets · Sordo specs</title>
 <meta name="description" content="This spec encodes [[rfc-bun-embedded-files]]. It extends the build">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -20,16 +20,16 @@
 <h1>Embedded files — single-binary deploy with embedded static assets</h1>
 <p class="lede">This spec encodes [[rfc-bun-embedded-files]]. It extends the build</p>
 </header>
-<p>This spec encodes [[rfc-bun-embedded-files]]. It extends the build pipeline ([[framework/archive/phase-1/04-build|spec 04]]) and the bun adapter ([[framework/archive/phase-2/12-edge-adapters|spec 12]]) so that <code>patties build --target bun</code> with <code>adapter.bun.compile: true</code> produces a <strong>truly single file</strong> — runtime, server bundle, and all static assets in one binary.</p>
+<p>This spec encodes [[rfc-bun-embedded-files]]. It extends the build pipeline ([[framework/archive/phase-1/04-build|spec 04]]) and the bun adapter ([[framework/archive/phase-2/12-edge-adapters|spec 12]]) so that <code>sordo build --target bun</code> with <code>adapter.bun.compile: true</code> produces a <strong>truly single file</strong> — runtime, server bundle, and all static assets in one binary.</p>
 <p><code>Bun.embeddedFiles</code> is the runtime-side API that exposes files embedded into a <code>--compile</code>'d binary as <code>BunFile[]</code>. The build side uses Bun's existing <code>with { type: "file" }</code> import attributes to register files for embedding.</p>
 <h2>Goal</h2>
-<p>Today, <code>patties build --target bun</code> with <code>compile: true</code> produces:</p>
+<p>Today, <code>sordo build --target bun</code> with <code>compile: true</code> produces:</p>
 <pre><code>dist/
   server        # compiled binary (~50MB)
   assets/
     favicon.ico
     logo.png
-    _patties/client/&lt;hash&gt;.js
+    _sordo/client/&lt;hash&gt;.js
     ...
 </code></pre>
 <p>The user must ship the binary <strong>and</strong> the <code>dist/assets/</code> directory. That's not a single-file deploy — it's a binary with a sidecar.</p>
@@ -44,19 +44,19 @@
 <h2>Build behaviour</h2>
 <h3>Asset-embedding entry</h3>
 <p>When <code>adapter.bun.compile === true</code> and <code>mode === "production"</code>, the build (<code>src/build/index.ts</code>) generates an additional synthetic module that imports every static asset:</p>
-<pre data-lang="ts"><code>// .patties/embedded-manifest.ts (generated at build time)
+<pre data-lang="ts"><code>// .sordo/embedded-manifest.ts (generated at build time)
 import favicon from "../app/public/favicon.ico" with { type: "file" }
 import logo from "../app/public/logo.png" with { type: "file" }
-import clientEntry from "../.patties/client/abc123.js" with { type: "file" }
-// ...one import per file in app/public + .patties/client
+import clientEntry from "../.sordo/client/abc123.js" with { type: "file" }
+// ...one import per file in app/public + .sordo/client
 
 export const EMBEDDED_ASSET_PATHS: Record&lt;string, string&gt; = {
   "/favicon.ico": favicon,
   "/logo.png": logo,
-  "/_patties/client/abc123.js": clientEntry,
+  "/_sordo/client/abc123.js": clientEntry,
 }
 </code></pre>
-<p>The build walks <code>app/public/**/*</code> and <code>.patties/client/**/*</code> (the built client chunks) and emits one <code>import ... with { type: "file" }</code> per file. The synthetic module is imported from the server entry so Bun's bundler picks up the file dependencies and emits them into the binary at <code>--compile</code> time.</p>
+<p>The build walks <code>app/public/**/*</code> and <code>.sordo/client/**/*</code> (the built client chunks) and emits one <code>import ... with { type: "file" }</code> per file. The synthetic module is imported from the server entry so Bun's bundler picks up the file dependencies and emits them into the binary at <code>--compile</code> time.</p>
 <h3>Compile invocation</h3>
 <p>The bun adapter (<code>src/adapters/bun/</code>) calls:</p>
 <pre data-lang="ts"><code>Bun.spawnSync([
@@ -95,17 +95,17 @@ for (const [route, fileId] of Object.entries(EMBEDDED_ASSET_PATHS)) {
 <p>The compiled binary <strong>must not</strong> read assets from disk. The catch-all fetch handler's filesystem-streaming fallback (spec 12, "Static assets across targets") is disabled when <code>compile === true</code> — a missing asset returns 404 directly, not "try disk first."</p>
 <p>This is the cleanest expression of the build-time-discovery rule: the binary contains everything it needs; the filesystem could be empty and the server would still respond correctly.</p>
 <h3>Dev mode</h3>
-<p>Dev mode (<code>patties dev</code>) is unchanged. The dev server reads <code>app/public/</code> from disk via <code>Bun.file(path)</code> per the existing dev spec. Embedded files are a build-time / production-only feature.</p>
+<p>Dev mode (<code>sordo dev</code>) is unchanged. The dev server reads <code>app/public/</code> from disk via <code>Bun.file(path)</code> per the existing dev spec. Embedded files are a build-time / production-only feature.</p>
 <h2>Build-time discovery</h2>
 <p>Per the build-time discovery rule, the route table is already inlined via Bun macro (spec 04 § "Server bundle"). This spec extends the same discipline to static assets: the asset list is walked at build time, embedded at compile time, looked up at runtime — no <code>Bun.Glob</code> of <code>app/public</code> in the production binary.</p>
 <h2>Edge adapter</h2>
 <p>Out of scope for this spec. The edge adapter targets WinterCG / <code>workerd</code> runtimes that don't use <code>bun build --compile</code>, so <code>Bun.embeddedFiles</code> doesn't apply there. Edge static-asset delivery remains "the host's job" per spec 12. A future RFC may explore file embedding for non-compile builds, but that's not this spec.</p>
 <h2>Non-goals</h2>
-<ul><li><strong>Edge adapter parity.</strong> Edge builds still emit <code>dist/assets/</code>.</li><li><strong>Asset hashing changes.</strong> Spec 04's <code>Bun.CryptoHasher</code> flow already hashes asset filenames; embedded paths use the hashed names.</li><li><strong>Compile-mode-by-default.</strong> Compile remains opt-in via <code>adapter.bun.compile: true</code>. The default <code>patties build --target bun</code> still emits the JS server bundle + assets directory.</li><li><strong>Dynamic asset addition.</strong> Assets known to the build are embedded; assets added at runtime (rare) still need disk and are out of scope for compile mode — users adding runtime assets should leave compile off.</li><li><strong>Compression.</strong> The binary stores assets as-is; build-time brotli/zstd variants are a separate concern (see [[rfc-bun-alt-compression]]).</li></ul>
+<ul><li><strong>Edge adapter parity.</strong> Edge builds still emit <code>dist/assets/</code>.</li><li><strong>Asset hashing changes.</strong> Spec 04's <code>Bun.CryptoHasher</code> flow already hashes asset filenames; embedded paths use the hashed names.</li><li><strong>Compile-mode-by-default.</strong> Compile remains opt-in via <code>adapter.bun.compile: true</code>. The default <code>sordo build --target bun</code> still emits the JS server bundle + assets directory.</li><li><strong>Dynamic asset addition.</strong> Assets known to the build are embedded; assets added at runtime (rare) still need disk and are out of scope for compile mode — users adding runtime assets should leave compile off.</li><li><strong>Compression.</strong> The binary stores assets as-is; build-time brotli/zstd variants are a separate concern (see [[rfc-bun-alt-compression]]).</li></ul>
 <h2>Acceptance criteria</h2>
-<ul><li><code>patties build --target bun</code> with <code>adapter.bun.compile: true</code> produces a single executable at <code>dist/server</code> and <strong>no</strong> <code>dist/assets/</code> directory.</li><li>The same compiled binary, moved to a directory with no <code>dist/assets/</code> present, serves all files from <code>app/public/</code> and the client bundle correctly.</li><li><code>Bun.embeddedFiles</code> returns the full list of embedded assets at runtime; the static map covers every embedded path.</li><li><code>patties build --target bun</code> with <code>compile: false</code> (default) still emits <code>dist/assets/</code> and the JS server bundle, unchanged from today.</li><li><code>patties build --target edge</code> is unaffected by this spec.</li><li>The catch-all fetch handler in compile mode does not attempt to read from <code>process.cwd()/app/public</code> — verifiable by stubbing <code>Bun.file</code> to throw and confirming the binary still serves embedded assets.</li></ul>
+<ul><li><code>sordo build --target bun</code> with <code>adapter.bun.compile: true</code> produces a single executable at <code>dist/server</code> and <strong>no</strong> <code>dist/assets/</code> directory.</li><li>The same compiled binary, moved to a directory with no <code>dist/assets/</code> present, serves all files from <code>app/public/</code> and the client bundle correctly.</li><li><code>Bun.embeddedFiles</code> returns the full list of embedded assets at runtime; the static map covers every embedded path.</li><li><code>sordo build --target bun</code> with <code>compile: false</code> (default) still emits <code>dist/assets/</code> and the JS server bundle, unchanged from today.</li><li><code>sordo build --target edge</code> is unaffected by this spec.</li><li>The catch-all fetch handler in compile mode does not attempt to read from <code>process.cwd()/app/public</code> — verifiable by stubbing <code>Bun.file</code> to throw and confirming the binary still serves embedded assets.</li></ul>
 <h2>Test plan</h2>
-<ul><li>Unit: build a fixture with <code>app/public/{a.txt,b.png}</code> → inspect generated <code>.patties/embedded-manifest.ts</code> → assert two <code>with { type: "file" }</code> imports.</li><li>Integration: <code>patties build --target bun</code> with <code>compile: true</code> on a fixture with assets → run the resulting binary in an empty directory → curl each asset path → expect 200 with correct bytes.</li><li>Integration: same fixture, <code>compile: false</code> → assert <code>dist/assets/</code> exists and binary path does not.</li><li>Integration: stub the filesystem so disk reads fail → compiled binary still serves embedded assets correctly.</li><li>Negative: <code>--target edge</code> with <code>compile: true</code> is a config-time error (compile is bun-only).</li></ul>
+<ul><li>Unit: build a fixture with <code>app/public/{a.txt,b.png}</code> → inspect generated <code>.sordo/embedded-manifest.ts</code> → assert two <code>with { type: "file" }</code> imports.</li><li>Integration: <code>sordo build --target bun</code> with <code>compile: true</code> on a fixture with assets → run the resulting binary in an empty directory → curl each asset path → expect 200 with correct bytes.</li><li>Integration: same fixture, <code>compile: false</code> → assert <code>dist/assets/</code> exists and binary path does not.</li><li>Integration: stub the filesystem so disk reads fail → compiled binary still serves embedded assets correctly.</li><li>Negative: <code>--target edge</code> with <code>compile: true</code> is a config-time error (compile is bun-only).</li></ul>
 <h2>Out of this spec</h2>
 <ul><li>The deploy plugin contract (spec 12 § "Deploy plugin contract") is unaffected — plugins still emit vendor configs. Deploy plugins that consume the compiled binary should treat it as a drop-in replacement for <code>dist/server</code> + <code>dist/assets/</code>.</li><li>The <code>--smol</code> flag ([[rfc-bun-smol]]) is orthogonal; it tunes the allocator, not asset embedding.</li></ul>
 

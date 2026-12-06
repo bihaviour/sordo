@@ -31,7 +31,7 @@ export function ResizableHandle(props: { withHandle?: boolean; className?: strin
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - `autoSaveId` persists to `localStorage`; SSR renders the configured `defaultSize` so no layout shift on hydration.

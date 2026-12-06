@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skeleton · Patties specs</title>
+<title>Skeleton · Sordo specs</title>
 <meta name="description" content="Loading placeholder shape. Mirrors shadcn Skeleton.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -30,7 +30,7 @@
 <pre data-lang="ts"><code>export function Skeleton(props: React.ComponentProps&lt;"div"&gt;): JSX.Element
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>The shimmer uses <code>@keyframes</code> defined in <code>tokens.css</code> so no JS animation library is needed.</li><li><code>prefers-reduced-motion</code> disables the animation.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Snapshot matches a <code>&lt;div&gt;</code> with the skeleton classes.</li><li>Bundle audit: zero JS.</li><li>Reduced-motion: animation is <code>none</code>.</li></ul>

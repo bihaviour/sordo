@@ -27,7 +27,7 @@ The "two code paths kept in sync" concern from the original draft is real but bo
 # RFC — Bun.serve native routes map
 
 ## Summary
-Modern `Bun.serve` accepts a `routes:` object alongside `fetch:` — keys are path patterns (`/users/:id`), values are either method-keyed handler objects or `Response` instances. Bun matches the route in C++ before calling JS, with typed `req.params`. Patties should mount its compiled route table through `routes:` instead of routing entirely in JS inside `fetch:`.
+Modern `Bun.serve` accepts a `routes:` object alongside `fetch:` — keys are path patterns (`/users/:id`), values are either method-keyed handler objects or `Response` instances. Bun matches the route in C++ before calling JS, with typed `req.params`. Sordo should mount its compiled route table through `routes:` instead of routing entirely in JS inside `fetch:`.
 
 ## Motivation
 01-server today wires `fetch` to call `router.fetch` which iterates the compiled table. That's correct and fast, but loses Bun's native route matcher, native param parsing, and the static-html-import shortcut. Pages and `static:` already use the native fast path; API routes should too.
@@ -56,8 +56,8 @@ Bun.serve({
 
 ## Trade-offs
 - Two route-dispatch implementations (Bun-native `routes:` vs. edge JS matcher). Bounded by a shared `RouteEntry[]` and conformance tests.
-- Removing Hono means losing the Hono middleware ecosystem (`hono/jwt`, `hono/cors`, etc.). Trade-off accepted — equivalents land as `@patties/*` plugins.
+- Removing Hono means losing the Hono middleware ecosystem (`hono/jwt`, `hono/cors`, etc.). Trade-off accepted — equivalents land as `@sordo/*` plugins.
 
 ## Open questions
 - Param typing — generate `.d.ts` from the route table at build time, or rely on Bun's inferred `req.params`? Leaning generated, for editor go-to-def.
-- How does the middleware composer surface in user code? Likely `defineMiddleware(handler)` from `patties/middleware`.
+- How does the middleware composer surface in user code? Likely `defineMiddleware(handler)` from `sordo/middleware`.

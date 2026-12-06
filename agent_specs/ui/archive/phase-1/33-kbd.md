@@ -30,7 +30,7 @@ export function KbdGroup(props: React.ComponentProps<"span">): JSX.Element
 export const island = false
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Renders as a `<kbd>` element (not a `<span>`) for screen-reader semantics.
 - `KbdGroup` is a thin `<span>` with `inline-flex` to space multiple `<kbd>`.

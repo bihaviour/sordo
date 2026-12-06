@@ -11,7 +11,7 @@ last_reviewed: 2026-05-24
 
 ## Purpose
 
-Boot the HTTP server that hosts the user's Patties app. The framework wraps `Bun.serve()` and uses its native `routes:` map (introduced in Bun 1.2) as the dispatcher. There is no third-party HTTP framework — request matching, param parsing, and static-route handling all run in Bun's C++ path.
+Boot the HTTP server that hosts the user's Sordo app. The framework wraps `Bun.serve()` and uses its native `routes:` map (introduced in Bun 1.2) as the dispatcher. There is no third-party HTTP framework — request matching, param parsing, and static-route handling all run in Bun's C++ path.
 
 ## Public surface
 
@@ -28,13 +28,13 @@ export function startServer(options: ServerOptions): Bun.Server
 - `routes: BunRoutes` — the compiled route map from [02-router](./02-router.md). Each key is a Bun pattern (e.g. `/hotels/:city`); each value is a `Response` (precomputed) or a method-keyed object whose handlers are already wrapped by the user middleware composer.
 - `fallback: (req: Request) => Response | Promise<Response>` — the `fetch:` handler. Wraps a 404 handler in the user middleware so unmatched paths still flow through middleware.
 - `dev?: boolean` — when true, mounts the HMR WebSocket from [05-dev-hmr](../phase-1/05-dev-hmr.md).
-- `staticRoutes?: Record<string, Response>` — prebuilt `Response` objects for `/_patties/client/*` chunks and (in the `bun` adapter) `/app/public/*` files. Bun.serve matches these *before* JS runs, so they never enter a handler.
+- `staticRoutes?: Record<string, Response>` — prebuilt `Response` objects for `/_sordo/client/*` chunks and (in the `bun` adapter) `/app/public/*` files. Bun.serve matches these *before* JS runs, so they never enter a handler.
 
 ## Behavior
 
 1. Validate `options` (`routes` required; `port`/`hostname` and `unix` are mutually exclusive).
 2. Construct `Bun.serve({ port, hostname, unix, reusePort, routes, fetch: fallback, websocket?, static: staticRoutes })`.
-3. If `dev: true`, register the HMR upgrade handler on path `/__patties_hmr` via the `websocket` option and a routes entry that calls `server.upgrade(req)`.
+3. If `dev: true`, register the HMR upgrade handler on path `/__sordo_hmr` via the `websocket` option and a routes entry that calls `server.upgrade(req)`.
 4. Log the bound URL on startup (or socket path when `unix` is set).
 5. Forward unhandled errors to a single error formatter; never let `Bun.serve` crash silently.
 
@@ -48,7 +48,7 @@ export function startServer(options: ServerOptions): Bun.Server
 
 ## Non-goals
 
-- TLS termination (delegate to the edge / reverse proxy). `Bun.serve` supports `tls:`; users opting into a non-proxied deploy may configure it through `patties.config.ts` `server.tls`.
+- TLS termination (delegate to the edge / reverse proxy). `Bun.serve` supports `tls:`; users opting into a non-proxied deploy may configure it through `sordo.config.ts` `server.tls`.
 - Process supervision, clustering, graceful shutdown choreography beyond `server.stop()`.
 - `Bun.serve({ routes })` alternatives. The framework does not maintain a hand-written matcher on the Bun target.
 

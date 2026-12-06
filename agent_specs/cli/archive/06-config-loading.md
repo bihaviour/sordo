@@ -12,7 +12,7 @@ notes: Phase 0 ships a defaults-only skeleton; Phase 2 adds the full validated s
 
 ## Purpose
 
-A single shared routine every CLI command calls to find, load, and validate `patties.config.ts`. The framework spec [08-config](../../framework/draft/phase-2/08-config.md) defines the file's *shape*; this spec defines the CLI's *resolution* behavior.
+A single shared routine every CLI command calls to find, load, and validate `sordo.config.ts`. The framework spec [08-config](../../framework/draft/phase-2/08-config.md) defines the file's *shape*; this spec defines the CLI's *resolution* behavior.
 
 ## Public surface
 
@@ -30,8 +30,8 @@ export async function loadConfig(opts: LoadOptions): Promise<ResolvedConfig>
 ## Resolution order
 
 1. If `configPath` is set, use it. Error if the file does not exist.
-2. Otherwise look in `cwd` for `patties.config.ts`, then `.js`, then `.mjs`. First hit wins.
-3. If nothing is found, return defaults — Patties must run with zero config.
+2. Otherwise look in `cwd` for `sordo.config.ts`, then `.js`, then `.mjs`. First hit wins.
+3. If nothing is found, return defaults — Sordo must run with zero config.
 
 ## Load
 

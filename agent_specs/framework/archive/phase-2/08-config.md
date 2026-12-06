@@ -3,7 +3,7 @@ spec: framework/08-config
 title: Config
 status: draft
 phase: 2
-file: patties.config.ts (user) · loader in framework
+file: sordo.config.ts (user) · loader in framework
 last_reviewed: 2026-05-23
 ---
 
@@ -11,18 +11,18 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Single configuration file for a Patties project. Optional — sensible defaults must work without it.
+Single configuration file for a Sordo project. Optional — sensible defaults must work without it.
 
 ## User contract
 
 ```ts
-// patties.config.ts
-import { defineConfig } from "patties/config"
+// sordo.config.ts
+import { defineConfig } from "sordo/config"
 
 export default defineConfig({
   target: "edge",              // "bun" | "edge" — default "bun". "edge" emits a portable Worker module.
   appDir: "./app",             // default "./app"
-  outDir: "./.patties",        // default "./.patties"
+  outDir: "./.sordo",        // default "./.sordo"
   plugins: [],                 // see 09-plugins.md
   env: {
     required: ["DATABASE_URL"],
@@ -38,7 +38,7 @@ export default defineConfig({
 
 ## Loader behavior
 
-1. Look for `patties.config.ts`, `.js`, or `.mjs` in the project root.
+1. Look for `sordo.config.ts`, `.js`, or `.mjs` in the project root.
 2. Import via Bun's native TS support.
 3. Validate with a Zod schema; produce a normalized config with all defaults filled in.
 4. If the file is missing, return defaults.
@@ -63,14 +63,14 @@ When `target === "edge"`, the loader cross-checks that no plugin or app code imp
 
 `config.secrets: string[]` lists keys to source from the OS keychain in development via `Bun.secrets.get(serviceName, key)`. Source order:
 
-- **Dev** (`PATTIES_ENV !== "production"`): for each key, try `Bun.secrets.get(serviceName, key)` first; fall back to `Bun.env[key]` if absent. The keychain value wins on conflict.
-- **Production** (`PATTIES_ENV === "production"` or `NODE_ENV === "production"`): `Bun.secrets` is bypassed entirely. Only `Bun.env` / vendor-injected bindings are read. The framework never speaks to the keychain in prod.
+- **Dev** (`SORDO_ENV !== "production"`): for each key, try `Bun.secrets.get(serviceName, key)` first; fall back to `Bun.env[key]` if absent. The keychain value wins on conflict.
+- **Production** (`SORDO_ENV === "production"` or `NODE_ENV === "production"`): `Bun.secrets` is bypassed entirely. Only `Bun.env` / vendor-injected bindings are read. The framework never speaks to the keychain in prod.
 
-`serviceName` defaults to `package.json#name` if present, else `"patties"` — so dev secrets are per-project, not shared across all Patties apps on the dev box.
+`serviceName` defaults to `package.json#name` if present, else `"sordo"` — so dev secrets are per-project, not shared across all Sordo apps on the dev box.
 
 **Linux without libsecret**: a missing keychain backend logs a one-line warning at boot and silently falls through to `Bun.env`. Not a boot error — CI on bare Linux must keep working. See [[rfc-bun-secrets]].
 
-CLI: `patties secret set <key>` (writes via `Bun.secrets.set`). See CLI specs.
+CLI: `sordo secret set <key>` (writes via `Bun.secrets.set`). See CLI specs.
 
 ## Acceptance criteria
 
@@ -78,4 +78,4 @@ CLI: `patties secret set <key>` (writes via `Bun.secrets.set`). See CLI specs.
 - Invalid `target: "node"` → loader throws naming the field and the allowed values (`bun`, `edge`).
 - `defineConfig` returns its argument unchanged (it exists for typing).
 - Booting with `env.required: ["DATABASE_URL"]` and no `DATABASE_URL` set throws `MissingEnv: DATABASE_URL` *before* `Bun.serve` binds a port.
-- `patties build` succeeds in an environment with none of the `env.required` values set.
+- `sordo build` succeeds in an environment with none of the `env.required` values set.

@@ -1,6 +1,6 @@
 ---
 rfc: patties-ui-config-block
-title: Optional `ui` block in patties.config.ts — redirectable stamp paths
+title: Optional `ui` block in sordo.config.ts — redirectable stamp paths
 status: encoded
 encoded_in: ["framework/25-ui-config-block"]
 encoded_on: 2026-05-28
@@ -14,7 +14,7 @@ host_subsystem: "framework — src/config/ (defineConfig + Zod schema); consumed
 
 ## Review verdict (2026-05-28)
 
-**Accept — narrowly.** patties' "config = convention" stance is a legitimate
+**Accept — narrowly.** sordo' "config = convention" stance is a legitimate
 divergence (less surface, no config drift), but it costs the one thing shadcn users
 miss immediately: redirectable stamp paths. Add a *minimal* optional `ui` block — only
 the paths that genuinely vary per project — without reintroducing `components.json`.
@@ -25,24 +25,24 @@ Scope pins:
 - `.strict()` — an unknown key (e.g. `aliases`, `style`, `rsc`) is a config error
   pointing at the convention it replaces.
 - Paths resolve relative to project root; reject absolute / `..`-escaping paths.
-- Backs the `--path` flag ([[rfc-patties-ui-add-path]]) and `patties ui init`
+- Backs the `--path` flag ([[rfc-patties-ui-add-path]]) and `sordo ui init`
   ([[rfc-patties-ui-init]]).
 
 Encoded into `framework/25-ui-config-block`.
 
 ---
 
-# RFC — optional `ui` block in `patties.config.ts`
+# RFC — optional `ui` block in `sordo.config.ts`
 
 ## Summary
-A fully-optional `ui` block on the patties config so projects can redirect *where*
+A fully-optional `ui` block on the sordo config so projects can redirect *where*
 component source, helpers, and tokens are stamped. Absent config behaves exactly as
 today.
 
 ## Motivation
-`patties add` hard-codes `app/components/ui/`, `_internal/`, and
+`sordo add` hard-codes `app/components/ui/`, `_internal/`, and
 `app/styles/tokens.css`. Monorepos and non-`app/` layouts can't redirect. shadcn's
-`components.json` makes this configurable; patties needs the same flexibility for the
+`components.json` makes this configurable; sordo needs the same flexibility for the
 two paths that actually vary, without the rest of the config surface.
 
 ## Proposal

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bun fullstack HTML imports — evaluate as alternative build path · Patties specs</title>
+<title>Bun fullstack HTML imports — evaluate as alternative build path · Sordo specs</title>
 <meta name="description" content="Reject for v1; keep as future-work RFC. The RFC itself frames the right question — &quot;is there any phase 0–4 use case that needs this?&quot; — and answers it correc…">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -21,9 +21,9 @@
 <p class="lede">Reject for v1; keep as future-work RFC. The RFC itself frames the right question — "is there any phase 0–4 use case that needs this?" — and answers it correc…</p>
 </header>
 <h2>Review verdict (2026-05-24)</h2>
-<p><strong>Reject for v1; keep as future-work RFC.</strong> The RFC itself frames the right question — "is there any phase 0–4 use case that needs this?" — and answers it correctly: the custom pipeline is sufficient. Two HMR systems in dev (Bun's HTML-import HMR plus Patties' WebSocket-based HMR) would create confusing failure modes during the v1 stabilization window.</p>
+<p><strong>Reject for v1; keep as future-work RFC.</strong> The RFC itself frames the right question — "is there any phase 0–4 use case that needs this?" — and answers it correctly: the custom pipeline is sufficient. Two HMR systems in dev (Bun's HTML-import HMR plus Sordo' WebSocket-based HMR) would create confusing failure modes during the v1 stabilization window.</p>
 <p>Revisit when:</p>
-<ul><li>The Patties pipeline is stable and the team has bandwidth to support a second rendering mode.</li><li>A concrete use case appears that the SSR+islands pipeline doesn't cover (likely candidate: developer marketing pages bundled as static-with-islands shipped via the same project).</li></ul>
+<ul><li>The Sordo pipeline is stable and the team has bandwidth to support a second rendering mode.</li><li>A concrete use case appears that the SSR+islands pipeline doesn't cover (likely candidate: developer marketing pages bundled as static-with-islands shipped via the same project).</li></ul>
 <p><strong>Re-evaluation trigger (added 2026-05-27):</strong> [[framework/17-dev-island-bundler]] and [[framework/18-dev-island-bundler-impl]] introduce a hand-rolled dev-time <code>Bun.build</code> invocation in <code>src/dev/bundler.ts</code>. HTML imports could replace that module with effectively a one-liner. After spec 18 has been in users' hands for one release cycle without major bug reports, re-open this RFC and compare maintenance cost of <code>src/dev/bundler.ts</code> vs. running Bun's HTML-import HMR alongside the existing WebSocket HMR.</p>
 <p>No spec changes. File preserved as <code>status: deferred</code>.</p>
 <hr>

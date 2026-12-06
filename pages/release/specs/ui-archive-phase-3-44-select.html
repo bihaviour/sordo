@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Select · Patties specs</title>
+<title>Select · Sordo specs</title>
 <meta name="description" content="Custom-rendered single-select. Mirrors shadcn Select. Built on @radix-ui/react-select.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -41,7 +41,7 @@ export function SelectSeparator(props: Radix.SelectSeparatorProps &amp; { classN
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>A hidden <code>&lt;select name="..."&gt;</code> is rendered by Radix when <code>name</code> is set, so the value posts in native form submissions.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR renders only the trigger with the current label.</li><li>Opening the listbox positions it under the trigger and traps focus.</li><li>Type-ahead jumps to matching items.</li><li>Form submit posts the selected value.</li></ul>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Filesystem Router · Patties specs</title>
+<title>Filesystem Router · Sordo specs</title>
 <meta name="description" content="Scan app/routes/ with Bun.Glob and produce a sorted, deterministic list of RouteEntry records consumed by 02-router.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -37,7 +37,7 @@ export async function scanRoutes(appDir: string): Promise&lt;RouteEntry[]&gt;
 <h2>Dependencies</h2>
 <ul><li><code>Bun.Glob</code> only — no <code>fast-glob</code>, no <code>globby</code>.</li><li>All file existence/metadata checks use <code>Bun.file(path).exists()</code> and <code>Bun.file(path).size</code>. Never <code>node:fs.stat</code> or <code>fs.access</code>.</li></ul>
 <h2>Build-time vs runtime</h2>
-<p>In dev (<code>patties dev</code>), <code>scanRoutes</code> runs at boot and on <code>bun --watch</code> restarts.</p>
+<p>In dev (<code>sordo dev</code>), <code>scanRoutes</code> runs at boot and on <code>bun --watch</code> restarts.</p>
 <p>In production builds, the scanner runs once at <strong>build time</strong> (<a href="framework-archive-phase-1-04-build.html">04-build</a>) and its output is inlined into the server bundle via a Bun macro (<code>import { ROUTES } from "./routes.macro" with { type: "macro" }</code>). The runtime server reads <code>ROUTES</code> directly — no filesystem scan happens after <code>Bun.serve</code> boots. On the <code>edge</code> target this eliminates a ~30–80ms cold-start penalty per Worker isolate.</p>
 <h2>Non-goals</h2>
 <ul><li>Watching the filesystem (that's <a href="framework-archive-phase-1-05-dev-hmr.html">05-dev-hmr</a>).</li><li>Loading the modules — scanner returns paths; the router decides when to <code>import()</code>.</li></ul>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Releases &amp; Roadmap · Patties</title>
-<meta name="description" content="What shipped in Patties and what's coming next — live npm + GitHub release data, the delivery roadmap, and the status of every design specification.">
+<title>Releases &amp; Roadmap · Sordo</title>
+<meta name="description" content="What shipped in Sordo and what's coming next — live npm + GitHub release data, the delivery roadmap, and the status of every design specification.">
 <link rel="stylesheet" href="../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <script>window.SITE_BASE="../";window.SITE_SECTION="release";</script>
@@ -25,10 +25,10 @@
   <div class="hero">
     <span class="eyebrow"><span class="dot"></span>Pre-1.0 · published on npm</span>
     <h1>Releases &amp; roadmap</h1>
-    <p class="sub">Patties ships as three npm packages — <code>patties</code>, <code>create-patties</code>, and <code>patties-ui</code>. This page shows what's actually published (fetched live from npm and GitHub), what's being built next, and the status of every design specification. For the human-readable version history, see the <a href="../changelog/index.html">Changelog</a>.</p>
+    <p class="sub">Sordo ships as three npm packages — <code>sordo</code>, <code>create-sordo</code>, and <code>patties-ui</code>. This page shows what's actually published (fetched live from npm and GitHub), what's being built next, and the status of every design specification. For the human-readable version history, see the <a href="../changelog/index.html">Changelog</a>.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="../changelog/index.html">Changelog →</a>
-      <a class="btn btn-ghost" href="https://github.com/bihaviour/bun-patties-framework/releases" target="_blank" rel="noopener">GitHub releases</a>
+      <a class="btn btn-ghost" href="https://github.com/bihaviour/sordo/releases" target="_blank" rel="noopener">GitHub releases</a>
       <a class="btn btn-ghost" href="../specs/roadmap.html">Delivery tracker</a>
     </div>
   </div>
@@ -39,7 +39,7 @@
   <section>
     <div class="callout warning">
       <p class="callout-title">Pre-1.0 — active development</p>
-      <p>Patties is under active development (currently <code>0.x</code>). The framework API, CLI flags, config shape, and the UI catalog may change between releases — <strong>backward compatibility is not guaranteed until <code>1.0.0</code></strong>. Pin an exact version and review the release notes before upgrading.</p>
+      <p>Sordo is under active development (currently <code>0.x</code>). The framework API, CLI flags, config shape, and the UI catalog may change between releases — <strong>backward compatibility is not guaranteed until <code>1.0.0</code></strong>. Pin an exact version and review the release notes before upgrading.</p>
     </div>
   </section>
 
@@ -78,7 +78,7 @@
     <div class="sec-head">
       <span class="kicker">Live</span>
       <h2>GitHub releases</h2>
-      <p>Fetched from the <a href="https://github.com/bihaviour/bun-patties-framework/releases" rel="noreferrer noopener" target="_blank">GitHub Releases</a> API. The <a href="../changelog/index.html">Changelog</a> mirrors these notes.</p>
+      <p>Fetched from the <a href="https://github.com/bihaviour/sordo/releases" rel="noreferrer noopener" target="_blank">GitHub Releases</a> API. The <a href="../changelog/index.html">Changelog</a> mirrors these notes.</p>
     </div>
     <p class="rel-status" id="gh-status">Fetching releases from api.github.com…</p>
     <div class="table-wrap">
@@ -110,18 +110,18 @@
       </div>
       <div class="tl-item done">
         <h3>CLI + adapters <span class="chip shipped">✓ Shipped</span></h3>
-        <p><span class="ver">patties dev / build / deploy / secret · bun + edge adapters</span></p>
+        <p><span class="ver">sordo dev / build / deploy / secret · bun + edge adapters</span></p>
         <p>The full CLI plus deploy adapters for <code>bun</code> and <code>edge</code>, keeping platform specifics out of the core. <a href="../docs/cli-overview.html">CLI →</a> · <a href="../docs/adapters-targets.html">Adapters &amp; targets →</a></p>
       </div>
       <div class="tl-item done">
-        <h3>create-patties scaffolder <span class="chip shipped">✓ Shipped</span></h3>
+        <h3>create-sordo scaffolder <span class="chip shipped">✓ Shipped</span></h3>
         <p><span class="ver">project type · Patties UI · monorepo · deploy target · coding-agent overlays</span></p>
         <p>A guided prompt flow that stamps a working app, optionally with Patties UI starter components and a container target, plus Claude/Codex skill overlays. <a href="../docs/scaffolding.html">Project scaffolding →</a></p>
       </div>
       <div class="tl-item done">
         <h3>Patties UI catalog <span class="chip shipped">✓ Shipped</span></h3>
-        <p><span class="ver">60 shadcn-compatible, copy-in components · patties add</span></p>
-        <p>All 60 components ship; <code>patties add &lt;component&gt;</code> stamps source into <code>app/components/ui/</code> — never a versioned dependency. React 19 style, Tailwind v4 + CSS variables.</p>
+        <p><span class="ver">60 shadcn-compatible, copy-in components · sordo add</span></p>
+        <p>All 60 components ship; <code>sordo add &lt;component&gt;</code> stamps source into <code>app/components/ui/</code> — never a versioned dependency. React 19 style, Tailwind v4 + CSS variables.</p>
       </div>
       <div class="tl-item done">
         <h3>Optional AI + plugins + AGENTS.md <span class="chip shipped">✓ Shipped</span></h3>
@@ -147,9 +147,9 @@
         <p>Adds an optional <code>modulesDirs</code> so the router scans module subdirectories, the island scanner emits module-prefixed keys, and the manifest groups by module — flat layout unchanged when absent. <a href="../specs/spec-28-modular-monolith.html">Spec 28 →</a></p>
       </div>
       <div class="tl-item next">
-        <h3>create-patties — modular by default <span class="chip planned">CLI Spec 21 · Planned</span></h3>
+        <h3>create-sordo — modular by default <span class="chip planned">CLI Spec 21 · Planned</span></h3>
         <p><span class="ver">drop --type · modular default template · module-first agent overlays</span></p>
-        <p>Rewrites the default template as a modular layout (<code>modules/home/</code> + <code>modules/api/</code>), pre-fills <code>modulesDirs</code>, and authors AI module tools against Standard Schema. <a href="../specs/spec-21-create-patties.html">CLI Spec 21 →</a></p>
+        <p>Rewrites the default template as a modular layout (<code>modules/home/</code> + <code>modules/api/</code>), pre-fills <code>modulesDirs</code>, and authors AI module tools against Standard Schema. <a href="../specs/spec-21-create-sordo.html">CLI Spec 21 →</a></p>
       </div>
       <div class="tl-item next">
         <h3>Delivery epics <span class="chip planned">E1–E3 · Planned</span></h3>
@@ -174,7 +174,7 @@
         <thead><tr><th>Specification</th><th>Scope</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td><a href="../specs/index.html">Overview &amp; index</a></td><td>The thesis: a modular monolith on Bun-native primitives</td><td><span class="chip planned">○ Draft</span></td></tr>
-          <tr><td><a href="../specs/guidelines.html">Using Patties</a></td><td>create-patties, the framework + CLI, Patties UI</td><td><span class="chip shipped">● Live</span></td></tr>
+          <tr><td><a href="../specs/guidelines.html">Using Sordo</a></td><td>create-sordo, the framework + CLI, Patties UI</td><td><span class="chip shipped">● Live</span></td></tr>
           <tr><td><a href="../specs/architecture.html">Architecture</a></td><td>Layer model, build-time discovery, deploy artifact</td><td><span class="chip shipped">● Live</span></td></tr>
           <tr><td><a href="../specs/features.html">Features</a></td><td>Modules &amp; boundary, data ownership, graph checker, UI</td><td><span class="chip planned">○ Draft</span></td></tr>
           <tr><td><a href="../specs/ui-frontend-stack.html">Frontend &amp; UI stack</a></td><td>The full frontend/UI layer breakdown</td><td><span class="chip shipped">● Live</span></td></tr>
@@ -182,7 +182,7 @@
           <tr><td><a href="../specs/roadmap.html">Delivery tracker</a></td><td>Filterable epics / specs / tasks with status</td><td><span class="chip progress">◐ Tracking</span></td></tr>
           <tr><td><a href="../specs/spec-29-pluggable-validation.html">Spec 29 — Pluggable validation</a></td><td>Standard Schema for AI tools (foundation)</td><td><span class="chip planned">○ Draft</span></td></tr>
           <tr><td><a href="../specs/spec-28-modular-monolith.html">Spec 28 — Modular monolith</a></td><td>The <code>modulesDirs</code> convention</td><td><span class="chip planned">○ Draft</span></td></tr>
-          <tr><td><a href="../specs/spec-21-create-patties.html">Spec 21 — create-patties</a></td><td>Modular-by-default scaffolding</td><td><span class="chip planned">○ Draft</span></td></tr>
+          <tr><td><a href="../specs/spec-21-create-sordo.html">Spec 21 — create-sordo</a></td><td>Modular-by-default scaffolding</td><td><span class="chip planned">○ Draft</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -196,7 +196,7 @@
   <section>
     <div class="callout note">
       <p class="callout-title">How releases ship</p>
-      <p>Versions are managed with <a href="https://github.com/changesets/changesets" target="_blank" rel="noopener">Changesets</a>. Each package (<code>patties</code>, <code>create-patties</code>, <code>patties-ui</code>) is versioned and published to npm independently; GitHub Releases mirror the notes. Pre-release work ships on the <code>next</code> dist-tag.</p>
+      <p>Versions are managed with <a href="https://github.com/changesets/changesets" target="_blank" rel="noopener">Changesets</a>. Each package (<code>sordo</code>, <code>create-sordo</code>, <code>patties-ui</code>) is versioned and published to npm independently; GitHub Releases mirror the notes. Pre-release work ships on the <code>next</code> dist-tag.</p>
     </div>
   </section>
 
@@ -204,21 +204,21 @@
 
 <footer class="site-footer">
   <div class="inner">
-    <div>Patties — a Bun-native full-stack meta-framework. Licensed under MIT.</div>
+    <div>Sordo — a Bun-native full-stack meta-framework. Licensed under MIT.</div>
     <div class="foot-links">
       <a href="../docs/index.html">Docs</a>
       <a href="../release/index.html">Release</a>
       <a href="../changelog/index.html">Changelog</a>
       <a href="../specs/index.html">Specs</a>
-      <a href="https://github.com/bihaviour/bun-patties-framework" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/bihaviour/sordo" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>
 
 <script>
 (() => {
-  const REPO = "bihaviour/bun-patties-framework";
-  const PACKAGES = ["patties", "create-patties", "patties-ui"];
+  const REPO = "bihaviour/sordo";
+  const PACKAGES = ["sordo", "create-sordo", "patties-ui"];
 
   const fmtDate = (iso) => {
     if (!iso) return "—";

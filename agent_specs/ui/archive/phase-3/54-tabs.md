@@ -32,7 +32,7 @@ export function TabsContent(props: Radix.TabsContentProps & { className?: string
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Removes `forwardRef`.
 - A URL-driven variant is documented (sync tab to query param via island effect) but not exported by default.

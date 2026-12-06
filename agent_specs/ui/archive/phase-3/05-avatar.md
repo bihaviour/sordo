@@ -32,7 +32,7 @@ export function AvatarFallback(props: Radix.AvatarFallbackProps & { className?: 
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - SSR renders the **fallback first**, not the image, to guarantee no-JS users see something meaningful.
 - `delayMs` defaults to `0` since SSR already paints the fallback.

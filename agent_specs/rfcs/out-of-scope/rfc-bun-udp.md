@@ -7,16 +7,16 @@ opened: 2026-05-27
 reviewed: 2026-05-31
 moved_to_oos_on: 2026-05-31
 bun_unique: Bun-faster
-host_subsystem: none — patties is HTTP-only
+host_subsystem: none — sordo is HTTP-only
 comparable_elsewhere: `node:dgram`. Frameworks don't expose UDP.
-trigger_to_pickup: Same as [[rfc-bun-tcp]] — none within patties' HTTP-only identity.
+trigger_to_pickup: Same as [[rfc-bun-tcp]] — none within sordo' HTTP-only identity.
 ---
 
 # RFC — Bun.udpSocket (out-of-scope)
 
 ## Out-of-scope (2026-05-31)
 **Moved backlog → out-of-scope** alongside [[rfc-bun-tcp]] (same reasoning —
-non-HTTP transport is outside patties' identity). Permanent no.
+non-HTTP transport is outside sordo' identity). Permanent no.
 
 ## Summary
 UDP socket primitive. Game state sync, DNS-style protocols, multicast. Same shape as [[rfc-bun-tcp]] — different transport.

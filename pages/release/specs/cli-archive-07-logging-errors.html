@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logging, Errors, Exit Codes · Patties specs</title>
+<title>Logging, Errors, Exit Codes · Sordo specs</title>
 <meta name="description" content="Make the CLI's output predictable and useful — for humans, for CI logs, and for agents reading transcripts.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -40,7 +40,7 @@
 <h2>Telemetry</h2>
 <ul><li>None in the draft. Any future telemetry requires an RFC and an opt-in flag — never opt-out.</li></ul>
 <h2>Acceptance criteria</h2>
-<ul><li>A user typo in a route file produces a single block matching the error format above.</li><li>Piping <code>patties build</code> into a non-TTY removes color codes from output.</li><li><code>patties dev</code> interrupted with Ctrl-C exits with code 130.</li></ul>
+<ul><li>A user typo in a route file produces a single block matching the error format above.</li><li>Piping <code>sordo build</code> into a non-TTY removes color codes from output.</li><li><code>sordo dev</code> interrupted with Ctrl-C exits with code 130.</li></ul>
 
 <nav class="doc-footer" id="page-nav"></nav>
 </article>

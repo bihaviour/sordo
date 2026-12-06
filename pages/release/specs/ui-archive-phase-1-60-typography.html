@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Typography · Patties specs</title>
+<title>Typography · Sordo specs</title>
 <meta name="description" content="Prose primitives — H1/H2/H3/H4, P, Blockquote, InlineCode, Lead, Large, Small, Muted, List. Mirrors shadcn Typography (which is itself a set of recipes, not …">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -42,7 +42,7 @@ export function List(props: React.ComponentProps&lt;"ul"&gt;): JSX.Element
 
 export const island = false
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Exports are individual semantic components rather than a single <code>Typography</code> wrapper, to encourage correct heading hierarchy.</li><li>A separate <code>prose</code> Tailwind class chain is documented for <code>@tailwindcss/typography</code>-rendered Markdown content; the primitives above are for non-prose contexts.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Each primitive renders the correct HTML element with the expected token classes.</li><li>Heading sizes follow a clear visual scale at every breakpoint.</li><li>Bundle audit: zero JS.</li></ul>

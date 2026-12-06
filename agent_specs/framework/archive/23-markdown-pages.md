@@ -14,9 +14,9 @@ rfc: rfc-bun-markdown
 This spec encodes [[rfc-bun-markdown]]. Mount `.md` and `.mdx` files
 in `app/routes/` as React-rendered pages. Frontmatter parses to a
 typed object; markdown body renders via `Bun.markdown`; a constrained
-MDX dialect supports embedding patties islands inline.
+MDX dialect supports embedding sordo islands inline.
 
-The patties value: **first-class content pages without
+The sordo value: **first-class content pages without
 @next/mdx + remark + rehype + unified + ~12 plugin deps.** Bun
 ships the CommonMark parser in core; the islands-in-markdown layer
 is a hundred-line transformer.
@@ -46,7 +46,7 @@ app/_markdown-layout.tsx # default layout for all .md / .mdx routes
 
 ```markdown
 ---
-title: About patties
+title: About sordo
 description: Why we built this
 date: 2026-05-27
 draft: false
@@ -54,12 +54,12 @@ draft: false
 
 # About
 
-Patties is a Bun-native meta-framework...
+Sordo is a Bun-native meta-framework...
 ```
 
 Frontmatter is parsed as YAML via `Bun.YAML` (internal use; this is
 distinct from the deferred [[rfc-bun-config-formats]] which concerns
-user-facing `patties.config.*` files). Required fields:
+user-facing `sordo.config.*` files). Required fields:
 
 - `title: string`
 
@@ -71,7 +71,7 @@ typed props. Type safety via an opt-in Zod schema at
 
 ```tsx
 // app/_markdown-layout.tsx
-import type { MarkdownPageProps } from "patties/render"
+import type { MarkdownPageProps } from "sordo/render"
 
 export default function MarkdownLayout({ frontmatter, children, slug }: MarkdownPageProps) {
   return (
@@ -113,7 +113,7 @@ match the same route.
 3. Render body via `Bun.markdown(body, { gfm: true })` → HTML string.
 4. Validate frontmatter against `app/_markdown-schema.ts` if present.
 5. Emit a synthetic route module
-   `.patties/routes/markdown/<slug>.tsx`:
+   `.sordo/routes/markdown/<slug>.tsx`:
 
 ```tsx
 // generated
@@ -211,7 +211,7 @@ existing spec-04/05/06 paths.
 The filesystem watcher already picks up `.tsx` changes (spec 05).
 Add `.md` / `.mdx` to the watched extensions: on change, re-run the
 transform pass for the single file and notify the HMR socket. The
-synthetic `.patties/routes/markdown/<slug>.tsx` updates; the
+synthetic `.sordo/routes/markdown/<slug>.tsx` updates; the
 existing HMR system picks it up like a route file change.
 
 ## Frontmatter typing

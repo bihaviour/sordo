@@ -28,7 +28,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement> & { cla
 export const island = true
 ```
 
-## Patties adjustments
+## Sordo adjustments
 
 - Drops `forwardRef`.
 - No special wrapper — it's literally `<input class={...} {...props} />`.

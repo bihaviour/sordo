@@ -9,7 +9,7 @@ last_reviewed: 2026-05-24
 
 # Spec 16 — CI Pipeline
 
-Patties is Bun-native and edge-first ([00-overview](./00-overview.md), pillars 1 and 4). The CI pipeline must defend both: it runs entirely on Bun (no Node toolchain in the install/build/test path), and it proves on every PR that the same source builds and boots on each supported edge runtime — `workerd`, Deno Deploy, Vercel Edge, Netlify Edge, and Bun's own edge runtime.
+Sordo is Bun-native and edge-first ([00-overview](./00-overview.md), pillars 1 and 4). The CI pipeline must defend both: it runs entirely on Bun (no Node toolchain in the install/build/test path), and it proves on every PR that the same source builds and boots on each supported edge runtime — `workerd`, Deno Deploy, Vercel Edge, Netlify Edge, and Bun's own edge runtime.
 
 ## Goals
 
@@ -22,8 +22,8 @@ Patties is Bun-native and edge-first ([00-overview](./00-overview.md), pillars 1
 ## Non-goals
 
 - Node.js support legs. There is no Node target ([00-overview](./00-overview.md), non-goal 2); there is no Node matrix.
-- Windows matrix. Patties targets Bun and edge runtimes; both are Linux-first in CI. A separate Bun-on-Windows smoke job may be added later if demand appears.
-- Native-binary build pipeline. Patties has no Rust component.
+- Windows matrix. Sordo targets Bun and edge runtimes; both are Linux-first in CI. A separate Bun-on-Windows smoke job may be added later if demand appears.
+- Native-binary build pipeline. Sordo has no Rust component.
 - Test timing-based shard balancing. Premature below ~500 tests; revisit when `bun test` walltime exceeds ~5 minutes.
 - Flake-rerun jobs. Revisit if/when a flaky test lands.
 - Coverage gates. Revisit when there is a target number to enforce.
@@ -101,7 +101,7 @@ This is the only job that runs `Bun.build`. Every downstream job downloads `buil
 
 ### `typecheck`
 
-`bun x tsc --noEmit` against the user-facing surface (`patties`, `patties/config`, `patties/ai`, `patties/client`, `patties/plugin`) using the published type-check tsconfig. The framework's `tsconfig.json` requires `"jsx": "react-jsx"`, `"jsxImportSource": "react"` — typecheck must use the same config so JSX resolution mirrors user projects.
+`bun x tsc --noEmit` against the user-facing surface (`sordo`, `sordo/config`, `sordo/ai`, `sordo/client`, `sordo/plugin`) using the published type-check tsconfig. The framework's `tsconfig.json` requires `"jsx": "react-jsx"`, `"jsxImportSource": "react"` — typecheck must use the same config so JSX resolution mirrors user projects.
 
 ### `test-unit`
 
@@ -190,7 +190,7 @@ This is the **only** check listed in branch protection. Adding a new job means a
 - **Releases.** A separate `release.yml` (out of scope for this spec) handles `bun publish` on tag pushes.
 - **Dependency updates.** Renovate or Dependabot config, not CI.
 - **Security scanning.** A separate `codeql.yml` runs on a schedule, not per PR.
-- **Production synthetics.** Patties has no hosted production surface; nothing to synthetically probe.
+- **Production synthetics.** Sordo has no hosted production surface; nothing to synthetically probe.
 
 ## Open questions
 

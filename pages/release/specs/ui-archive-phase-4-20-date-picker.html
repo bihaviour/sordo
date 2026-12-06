@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Date Picker · Patties specs</title>
+<title>Date Picker · Sordo specs</title>
 <meta name="description" content="Input + Popover + Calendar composed pattern. Mirrors shadcn Date Picker.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -46,7 +46,7 @@ export function DateRangePicker(props: {
 
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>All dates cross the island boundary as ISO strings. <code>Date</code> objects are parsed in-island only.</li><li>A hidden <code>&lt;input type="hidden"&gt;</code> carries the ISO value so the picker works inside server forms.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR renders the formatted current value in the trigger.</li><li>Picking a date updates the trigger label and the hidden input.</li><li>Range picker constrains <code>to &gt;= from</code>.</li><li>Submitting a form posts the ISO string under the supplied <code>name</code>.</li></ul>

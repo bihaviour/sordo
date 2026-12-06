@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avatar · Patties specs</title>
+<title>Avatar · Sordo specs</title>
 <meta name="description" content="User avatar with image + fallback initials. Mirrors shadcn Avatar. Built on @radix-ui/react-avatar.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -33,7 +33,7 @@ export function AvatarImage(props: Radix.AvatarImageProps &amp; { className?: st
 export function AvatarFallback(props: Radix.AvatarFallbackProps &amp; { className?: string }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>SSR renders the <strong>fallback first</strong>, not the image, to guarantee no-JS users see something meaningful.</li><li><code>delayMs</code> defaults to <code>0</code> since SSR already paints the fallback.</li><li>Removes <code>forwardRef</code>.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>SSR HTML contains the fallback children, not an <code>&lt;img&gt;</code>.</li><li>After hydration, <code>&lt;img&gt;</code> replaces the fallback if it loads successfully within <code>delayMs</code>.</li><li>A broken <code>src</code> keeps the fallback visible with <code>data-state="loading"</code> → <code>"error"</code>.</li></ul>

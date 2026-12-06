@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radio Group · Patties specs</title>
+<title>Radio Group · Sordo specs</title>
 <meta name="description" content="Mutually-exclusive option group. Mirrors shadcn RadioGroup. Built on @radix-ui/react-radio-group.">
 <link rel="stylesheet" href="../../assets/app.css">
 <script>try{var t=localStorage.getItem('bd-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -31,7 +31,7 @@
 export function RadioGroupItem(props: Radix.RadioGroupItemProps &amp; { className?: string }): JSX.Element
 export const island = true
 </code></pre>
-<h2>Patties adjustments</h2>
+<h2>Sordo adjustments</h2>
 <ul><li>Removes <code>forwardRef</code>.</li><li>A <code>nativeForm</code> prop forces native-input mode.</li></ul>
 <h2>Acceptance criteria</h2>
 <ul><li>Native mode: form submission carries the selected radio value with no JS.</li><li>Controlled mode: arrow keys move selection per WAI-ARIA pattern.</li><li><code>aria-required</code> and <code>aria-invalid</code> propagate to items.</li></ul>
