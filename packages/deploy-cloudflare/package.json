@@ -1,6 +1,6 @@
 {
 	"name": "@sordo/deploy-cloudflare",
-	"version": "1.0.0",
+	"version": "0.4.0",
 	"description": "Deploy a Sordo edge build to Cloudflare Workers with Wrangler.",
 	"repository": {
 		"type": "git",
@@ -23,7 +23,7 @@
 		"lint": "biome check ."
 	},
 	"peerDependencies": {
-		"sordo": "^1.0.0"
+		"sordo": ">=0.3.0"
 	},
 	"devDependencies": {
 		"sordo": "workspace:*"
