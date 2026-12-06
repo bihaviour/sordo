@@ -1,8 +1,13 @@
 {
 	"name": "create-sordo",
 	"version": "0.3.0",
-	"type": "module",
 	"description": "Scaffolder for new Sordo projects.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bihaviour/sordo.git",
+		"directory": "packages/create-sordo"
+	},
+	"type": "module",
 	"license": "MIT",
 	"bin": {
 		"create-sordo": "bin/create-sordo.ts"

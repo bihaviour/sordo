@@ -18,3 +18,19 @@ for (const name of ["sordo", "create-sordo"]) {
 		}
 	});
 }
+
+// npm verifies provenance from CI's trusted publisher against repository.url;
+// an empty one fails the publish with E422.
+for (const name of ["sordo", "create-sordo"]) {
+	test(`${name} declares the repository provenance is checked against`, async () => {
+		const pkg = (await Bun.file(
+			join(PACKAGES, name, "package.json"),
+		).json()) as {
+			repository?: { url?: string; directory?: string };
+		};
+		expect(pkg.repository?.url).toBe(
+			"git+https://github.com/bihaviour/sordo.git",
+		);
+		expect(pkg.repository?.directory).toBe(`packages/${name}`);
+	});
+}
