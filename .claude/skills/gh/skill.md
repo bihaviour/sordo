@@ -130,7 +130,7 @@ EOF
 > goes to the npm `latest` tag. There is no prerelease/pre-mode flow. Publishing
 > goes through the changesets **Version Packages PR** (`changesets/action` in
 > `release.yml`): merging a *feature* PR does **not** publish — it only lands the
-> feature's changeset on `master`. The action then opens/updates a single
+> feature's changeset on `main`. The action then opens/updates a single
 > standing **"Version Packages" PR**; merging *that* PR is what runs
 > `changeset publish` → npm `latest` + GitHub Release. So `pr-merge`'s only
 > release job is: make sure the feature carries a changeset at the right bump
@@ -143,13 +143,13 @@ EOF
 
 ```bash
 gh pr view <n> --json title,state,mergeable,isDraft,labels,headRefName,body
-git log master..<head-branch> --oneline
+git log main..<head-branch> --oneline
 gh pr diff <n> --name-only
 ```
 
 Establish one fact: **is there a changeset?** Look in the diff for a
 `.changeset/*.md` file (excluding `README.md`). If present, the bump level is
-already decided and rides into `master` with the merge. If absent, you'll ask
+already decided and rides into `main` with the merge. If absent, you'll ask
 for one (Step 2). There is no channel/pre-mode axis to check anymore.
 
 ### Step 2 — ask about bump and cleanup
@@ -190,7 +190,7 @@ Only continue if the user selects `Proceed`.
 This repo versions through **changesets** — never hand-edit `package.json`
 versions, and never run `changeset version` locally (the Version Packages PR
 owns that, in CI). The bump level is expressed purely as a changeset that rides
-to `master` with the merge.
+to `main` with the merge.
 
 **3a — author the changeset** (only if Step 1 found none and the user didn't
 pick `skip`). The interactive `bunx changeset` prompt isn't available here, so
@@ -263,7 +263,7 @@ Report what was cleaned up.
 After a successful merge, tell the user what happens next — do **not** wait for
 or imply a publish from this merge:
 
-- **If a changeset landed:** once it reaches `master` and CI passes, the
+- **If a changeset landed:** once it reaches `main` and CI passes, the
   changesets action opens or updates the **Version Packages PR**. Releasing is a
   separate, deliberate step the user takes: they merge *that* PR to publish
   `<pkg>@<next version>` to `latest`. Never merge the Version Packages PR
@@ -420,7 +420,7 @@ silently never fire. `release.yml` therefore also accepts a **manual trigger**.
 If a publish doesn't show up shortly after merging the Version Packages PR, run:
 
 ```bash
-gh workflow run Release --ref master
+gh workflow run Release --ref main
 ```
 
 Then watch it and verify on the registry (a green run is not proof of publish):

@@ -1,22 +1,22 @@
 name: Release
 
 # Two ways in:
-#   1. Automatically, after the CI workflow on master finishes successfully —
-#      so a broken master can never publish and we don't re-run the validate
+#   1. Automatically, after the CI workflow on main finishes successfully —
+#      so a broken main can never publish and we don't re-run the validate
 #      gate CI already covered.
-#   2. Manually, via "Run workflow" on the master branch (workflow_dispatch).
+#   2. Manually, via "Run workflow" on the main branch (workflow_dispatch).
 #      Merging the changesets "Version Packages" PR is a commit authored by
 #      github-actions[bot]; GitHub does not always spawn a downstream `push`
 #      CI run for it, which would leave the auto path (1) un-triggered. The
 #      manual button is the reliable fallback: it runs `changeset publish`
-#      against the current master tip. Publishing is idempotent — only
+#      against the current main tip. Publishing is idempotent — only
 #      packages whose version is ahead of npm are published — so a manual run
 #      with nothing to release is a safe no-op.
 on:
   workflow_run:
     workflows: ["CI"]
     types: [completed]
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -33,7 +33,7 @@ jobs:
   # When there are pending `.changeset/*.md` files, this opens (or updates)
   # a "Version Packages" PR that bumps versions and rewrites CHANGELOG.md.
   #
-  # When that PR is merged into master, this job instead runs
+  # When that PR is merged into main, this job instead runs
   # `changeset publish` — which publishes any package whose version is ahead
   # of npm, creates git tags, and (because `createGithubReleases: true`) opens
   # a GitHub Release per published package with notes from CHANGELOG.md.
@@ -48,16 +48,16 @@ jobs:
     # past the job timeout. Hooks have no business gating an automated commit.
     env:
       HUSKY: 0
-    # Run on a manual dispatch from master, or when the triggering CI workflow
-    # succeeded **and** it was the push-to-master variant. PR-triggered CI runs
+    # Run on a manual dispatch from main, or when the triggering CI workflow
+    # succeeded **and** it was the push-to-main variant. PR-triggered CI runs
     # never publish.
     if: >-
       ( github.event_name == 'workflow_dispatch' &&
-        github.ref == 'refs/heads/master' ) ||
+        github.ref == 'refs/heads/main' ) ||
       ( github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_branch == 'master' )
+        github.event.workflow_run.head_branch == 'main' )
     permissions:
       contents: write       # bump versions, push tags, create releases
       pull-requests: write  # open the Version Packages PR
@@ -68,7 +68,7 @@ jobs:
     steps:
       # On the auto path, check out the exact SHA CI just validated (not the
       # latest tip), so we publish what was actually tested. On a manual
-      # dispatch there is no triggering run, so fall back to the master tip.
+      # dispatch there is no triggering run, so fall back to the main tip.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
