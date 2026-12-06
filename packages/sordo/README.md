@@ -81,11 +81,42 @@ free-plan limit.
 
 ### Deploying to Cloudflare Workers
 
-No `@sordo/deploy-cloudflare` plugin is published; deploy the build output with
-Wrangler directly. Sordo emits no `wrangler.jsonc` — you own it.
+Install the deploy plugin and let `sordo deploy` build and ship the Worker:
 
 ```sh
-sordo build --target edge     # → .sordo/worker.js (default outDir ./.sordo)
+bun add -d @sordo/deploy-cloudflare
+```
+
+```ts
+// sordo.config.ts
+import { defineConfig } from "sordo/config";
+import { cloudflare } from "@sordo/deploy-cloudflare";
+
+export default defineConfig({
+	target: "edge",
+	plugins: [cloudflare({ name: "my-site" })],
+});
+```
+
+```sh
+bunx wrangler login
+bun run build           # scaffolded apps generate CSS first, then build
+sordo deploy --target edge
+```
+
+With no `wrangler.jsonc`/`wrangler.toml` in the project the plugin generates
+`.sordo/wrangler.generated.jsonc`; add your own to control bindings, routes or
+vars. See the plugin README for options (`wranglerEnv`, `dryRun`, `args`).
+
+#### Manual path (no plugin)
+
+Sordo emits no `wrangler.jsonc` — you own it. `sordo build --target edge` writes
+`.sordo/worker.js` (default `outDir` is `./.sordo`, not `dist/`). Scaffolded
+apps generate Tailwind CSS in their `build` script, so use `bun run build`
+rather than calling `sordo build` directly.
+
+```sh
+bun run build
 bunx wrangler deploy          # reads wrangler.jsonc
 ```
 
@@ -115,8 +146,9 @@ declare module "sordo" {
 
 By default `worker.js` is self-contained (client chunks and CSS are inlined), so
 `main` is the only file Wrangler needs. With `adapter.edge.assets: "external"`
-also set `assets.directory`. Only `config.env.public` values are inlined at
-build; secrets never are.
+also set `assets.directory`; files from `app/public/` are then served at
+`/_sordo/assets/<name>` (not at `/<name>`). Only `config.env.public` values are
+inlined at build; secrets never are.
 
 UI components (upstream shadcn/ui, local paths, or registries):
 

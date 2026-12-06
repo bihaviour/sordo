@@ -1,0 +1,134 @@
+import { basename, join, resolve } from "node:path";
+import type {
+	DeployArtifacts,
+	DeployContext,
+	DeployPlugin,
+} from "sordo/plugin";
+
+export interface RunResult {
+	code: number;
+	output: string;
+}
+
+export type Runner = (cmd: string[], cwd: string) => Promise<RunResult>;
+
+export interface CloudflareDeployOptions {
+	/** Worker name for the generated config. Defaults to package.json `name`. */
+	name?: string;
+	/** Path to your own wrangler config. Skips config generation. */
+	config?: string;
+	/** `compatibility_date` for the generated config. Defaults to today (UTC). */
+	compatibilityDate?: string;
+	/** Wrangler environment (`wrangler deploy --env <name>`). */
+	wranglerEnv?: string;
+	/** Run `wrangler deploy --dry-run`; also enabled by SORDO_DEPLOY_DRY_RUN=1. */
+	dryRun?: boolean;
+	/** Extra arguments appended to `wrangler deploy`. */
+	args?: string[];
+	/** Replace the process runner (tests). */
+	run?: Runner;
+}
+
+const PLUGIN_NAME = "@sordo/deploy-cloudflare";
+const WRANGLER_CONFIGS = ["wrangler.jsonc", "wrangler.json", "wrangler.toml"];
+const WORKERS_DEV_URL = /https:\/\/[\w.-]+\.workers\.dev\S*/;
+
+const spawnRunner: Runner = async (cmd, cwd) => {
+	const proc = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+	let output = "";
+	const pump = async (
+		stream: ReadableStream<Uint8Array>,
+		sink: "out" | "err",
+	) => {
+		const decoder = new TextDecoder();
+		const reader = stream.getReader();
+		for (;;) {
+			const { done, value: chunk } = await reader.read();
+			if (done) break;
+			const text = decoder.decode(chunk, { stream: true });
+			output += text;
+			(sink === "out" ? process.stdout : process.stderr).write(text);
+		}
+	};
+	await Promise.all([pump(proc.stdout, "out"), pump(proc.stderr, "err")]);
+	return { code: await proc.exited, output };
+};
+
+async function findUserConfig(cwd: string): Promise<string | undefined> {
+	for (const name of WRANGLER_CONFIGS) {
+		const path = join(cwd, name);
+		if (await Bun.file(path).exists()) return path;
+	}
+	return undefined;
+}
+
+async function workerName(cwd: string, explicit?: string): Promise<string> {
+	if (explicit) return explicit;
+	const pkg = Bun.file(join(cwd, "package.json"));
+	if (await pkg.exists()) {
+		const { name } = (await pkg.json()) as { name?: string };
+		if (name) return name.replace(/^@[^/]+\//, "").replace(/[^a-z0-9-]/gi, "-");
+	}
+	return basename(cwd).replace(/[^a-z0-9-]/gi, "-");
+}
+
+async function generateConfig(
+	outDir: string,
+	cwd: string,
+	options: CloudflareDeployOptions,
+): Promise<string> {
+	const hasAssets = await Bun.file(
+		join(outDir, "worker-assets", "manifest.json"),
+	).exists();
+	const config: Record<string, unknown> = {
+		name: await workerName(cwd, options.name),
+		main: "worker.js",
+		compatibility_date:
+			options.compatibilityDate ?? new Date().toISOString().slice(0, 10),
+	};
+	if (hasAssets) config.assets = { directory: "worker-assets" };
+	const path = join(outDir, "wrangler.generated.jsonc");
+	await Bun.write(path, `${JSON.stringify(config, null, 2)}\n`);
+	return path;
+}
+
+export function cloudflare(
+	options: CloudflareDeployOptions = {},
+): DeployPlugin {
+	const run = options.run ?? spawnRunner;
+	return {
+		name: PLUGIN_NAME,
+		deployTarget: "edge",
+		async deploy(
+			artifacts: DeployArtifacts,
+			ctx: DeployContext,
+		): Promise<string | undefined> {
+			const outDir = resolve(ctx.cwd, artifacts.outDir);
+			if (!(await Bun.file(join(outDir, "worker.js")).exists())) {
+				throw new Error(
+					`no worker.js in ${outDir}. Build with \`sordo build --target edge\` first.`,
+				);
+			}
+
+			let configPath: string | undefined = options.config
+				? resolve(ctx.cwd, options.config)
+				: await findUserConfig(ctx.cwd);
+			if (configPath) {
+				ctx.logger.info(`using ${configPath}`);
+			} else {
+				configPath = await generateConfig(outDir, ctx.cwd, options);
+				ctx.logger.info(`no wrangler config found; generated ${configPath}`);
+			}
+
+			const dryRun = options.dryRun ?? process.env.SORDO_DEPLOY_DRY_RUN === "1";
+			const cmd = ["bunx", "wrangler", "deploy", "--config", configPath];
+			if (options.wranglerEnv) cmd.push("--env", options.wranglerEnv);
+			if (dryRun) cmd.push("--dry-run");
+			if (options.args) cmd.push(...options.args);
+
+			const { code, output } = await run(cmd, ctx.cwd);
+			if (code !== 0) throw new Error(`wrangler deploy exited with ${code}`);
+			return dryRun ? undefined : output.match(WORKERS_DEV_URL)?.[0];
+		},
+	};
+}

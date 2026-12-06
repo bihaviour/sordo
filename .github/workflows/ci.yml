@@ -125,6 +125,9 @@ jobs:
       - name: Run create-sordo tests
         working-directory: packages/create-sordo
         run: bun test
+      - name: Run deploy-cloudflare tests
+        working-directory: packages/deploy-cloudflare
+        run: bun test
 
   test-integration:
     name: tests / integration

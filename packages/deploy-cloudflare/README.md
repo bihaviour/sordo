@@ -1,0 +1,45 @@
+# @sordo/deploy-cloudflare
+
+Deploy a Sordo `--target edge` build to Cloudflare Workers.
+
+```sh
+bun add -d @sordo/deploy-cloudflare
+bunx wrangler login
+```
+
+```ts
+// sordo.config.ts
+import { defineConfig } from "sordo/config";
+import { cloudflare } from "@sordo/deploy-cloudflare";
+
+export default defineConfig({
+	target: "edge",
+	plugins: [cloudflare({ name: "my-site" })],
+});
+```
+
+```sh
+sordo deploy --target edge
+```
+
+`sordo deploy` builds, then the plugin runs `bunx wrangler deploy`:
+
+- A `wrangler.jsonc` / `wrangler.json` / `wrangler.toml` in the project root (or
+  `options.config`) is used as-is.
+- Otherwise `<outDir>/wrangler.generated.jsonc` is written with `name`,
+  `main: "worker.js"`, `compatibility_date`, and `assets` when the build used
+  `adapter.edge.assets: "external"`.
+
+## Options
+
+| Option | Default | |
+|---|---|---|
+| `name` | package.json `name` | Worker name in the generated config |
+| `config` | auto-detect | Path to your own Wrangler config |
+| `compatibilityDate` | today (UTC) | Generated config only |
+| `wranglerEnv` | — | `wrangler deploy --env <name>` |
+| `dryRun` | `false` | `--dry-run`; also `SORDO_DEPLOY_DRY_RUN=1` |
+| `args` | — | Extra `wrangler deploy` arguments |
+
+`sordo deploy --env` selects a deploy plugin by name; it is not forwarded to
+Wrangler. Use `wranglerEnv`. Secrets stay in Wrangler (`wrangler secret put`).

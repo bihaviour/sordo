@@ -1,0 +1,34 @@
+{
+	"name": "@sordo/deploy-cloudflare",
+	"version": "0.3.0",
+	"description": "Deploy a Sordo edge build to Cloudflare Workers with Wrangler.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bihaviour/sordo.git",
+		"directory": "packages/deploy-cloudflare"
+	},
+	"type": "module",
+	"license": "MIT",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"files": [
+		"src",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"scripts": {
+		"test": "bun test",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check ."
+	},
+	"peerDependencies": {
+		"sordo": "^0.3.0"
+	},
+	"devDependencies": {
+		"sordo": "workspace:*"
+	},
+	"engines": {
+		"bun": ">=1.3.0"
+	}
+}
