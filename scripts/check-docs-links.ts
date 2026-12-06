@@ -23,7 +23,10 @@ for (const root of roots) {
 		const glob = new Bun.Glob(pattern);
 		for await (const rel of glob.scan({ cwd: root, onlyFiles: true })) {
 			const filePath = `${root}/${rel}`;
-			const contents = await Bun.file(filePath).text();
+			// Example syntax in code (`![](photo.jpg)`) is not a link.
+			const contents = (await Bun.file(filePath).text())
+				.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "")
+				.replace(/`[^`\n]*`/g, "");
 			scanned++;
 
 			for (const match of contents.matchAll(linkRe)) {

@@ -9,7 +9,7 @@ last_reviewed: 2026-05-23
 
 # Spec 15 — Claude Code Scaffold (`CLAUDE.md` + `.claude/`)
 
-Invoked by `create-sordo --agent claude-code` ([CLI 05](../../../cli/draft/05-create-sordo.md)).
+Invoked by `create-sordo --agent claude-code` ([CLI 05](../../../cli/archive/05-create-sordo.md)).
 
 ## Purpose
 

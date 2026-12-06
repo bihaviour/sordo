@@ -42,7 +42,7 @@ export const island = false
 
 - Drops `forwardRef`.
 - Uses `role="alert"` on the root.
-- A `dismissible` variant exists upstream; in Sordo it is provided by [03-alert-dialog](./03-alert-dialog.md) instead, since "dismissible" implies state.
+- A `dismissible` variant exists upstream; in Sordo it is provided by [03-alert-dialog](../phase-3/03-alert-dialog.md) instead, since "dismissible" implies state.
 
 ## Acceptance criteria
 

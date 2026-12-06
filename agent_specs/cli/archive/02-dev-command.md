@@ -23,10 +23,10 @@ sordo dev [--port <n>] [--host <h>] [--cold] [--cwd <path>] [--config <path>]
 ## Behavior
 
 1. Load the resolved config ([06](./06-config-loading.md)).
-2. Re-exec the dev runner under **`bun --hot`** (the default) — modules reload in place, `Bun.serve` is reused across reloads, and existing WebSockets survive. See framework spec [05-dev-hmr](../../framework/draft/phase-1/05-dev-hmr.md). The first invocation detects whether it is already the hot child via an env flag (e.g. `SORDO_DEV_HOT=1`) to avoid an infinite re-exec loop.
+2. Re-exec the dev runner under **`bun --hot`** (the default) — modules reload in place, `Bun.serve` is reused across reloads, and existing WebSockets survive. See framework spec [05-dev-hmr](../../framework/archive/phase-1/05-dev-hmr.md). The first invocation detects whether it is already the hot child via an env flag (e.g. `SORDO_DEV_HOT=1`) to avoid an infinite re-exec loop.
    - `--cold` opts into `bun --watch` instead (full process restart on each save). Useful when modules carry init-only state that doesn't reload cleanly.
 3. Build (incremental) the client bundle once at start; subsequent reloads reuse cached chunks where possible.
-4. Compile routes (framework [02](../../framework/draft/phase-0/02-router.md)) and start the server with `dev: true` (framework [01](../../framework/draft/phase-0/01-server.md)). Routing goes through `Bun.serve({ routes })` — no HTTP framework is loaded.
+4. Compile routes (framework [02](../../framework/archive/phase-0/02-router.md)) and start the server with `dev: true` (framework [01](../../framework/archive/phase-0/01-server.md)). Routing goes through `Bun.serve({ routes })` — no HTTP framework is loaded.
 5. Print: `▲ Sordo dev ready at http://<host>:<port>` and the project root.
 6. Forward `SIGINT` / `SIGTERM` to shut down cleanly.
 

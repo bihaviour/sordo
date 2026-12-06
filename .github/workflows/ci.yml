@@ -211,8 +211,9 @@ jobs:
   docs-link-check:
     name: docs / link-check
     runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.docs-only == 'true' || github.event_name == 'push'
+    # Runs on every PR (it takes seconds): gating it to docs-only PRs let
+    # broken links land and then fail every push to main, which also blocks
+    # the release workflow.
     permissions:
       contents: read
     steps:

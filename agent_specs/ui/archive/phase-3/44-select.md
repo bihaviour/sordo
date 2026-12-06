@@ -17,7 +17,7 @@ Custom-rendered single-select. Mirrors shadcn `Select`. Built on `@radix-ui/reac
 
 `island: true`. Custom listbox, virtual positioning, and keyboard navigation require client JS.
 
-For server forms with no JS, use [36-native-select](./36-native-select.md) instead.
+For server forms with no JS, use [36-native-select](../phase-2/36-native-select.md) instead.
 
 ## Peer dependencies
 

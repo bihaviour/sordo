@@ -39,7 +39,7 @@ export const island = false
 ## Sordo adjustments
 
 - Wraps the `<table>` in an `overflow-x-auto` container so wide tables don't break layout.
-- No JS-driven features here — those live in [19-data-table](./19-data-table.md).
+- No JS-driven features here — those live in [19-data-table](../phase-4/19-data-table.md).
 
 ## Acceptance criteria
 

@@ -11,7 +11,7 @@ last_reviewed: 2026-05-23
 
 ## Purpose
 
-Composed table pattern (sort, filter, paginate, row-select) built on `@tanstack/react-table` and [53-table](./53-table.md). Mirrors shadcn `Data Table` recipe.
+Composed table pattern (sort, filter, paginate, row-select) built on `@tanstack/react-table` and [53-table](../phase-1/53-table.md). Mirrors shadcn `Data Table` recipe.
 
 ## Island model
 
