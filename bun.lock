@@ -15,24 +15,24 @@
     },
     "packages/create-sordo": {
       "name": "create-sordo",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "bin": {
         "create-sordo": "./bin/create-sordo.ts",
       },
     },
     "packages/deploy-cloudflare": {
       "name": "@sordo/deploy-cloudflare",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "devDependencies": {
         "sordo": "workspace:*",
       },
       "peerDependencies": {
-        "sordo": "^0.3.0",
+        "sordo": ">=0.3.0",
       },
     },
     "packages/sordo": {
       "name": "sordo",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "bin": {
         "sordo": "bin/sordo.ts",
       },

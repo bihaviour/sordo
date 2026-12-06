@@ -1,6 +1,6 @@
 # @sordo/deploy-cloudflare
 
-## 1.0.0
+## 0.4.0
 
 ### Minor Changes
 
@@ -10,4 +10,4 @@
 
 - Updated dependencies [b266211]
 - Updated dependencies [5ebcc79]
-  - sordo@1.0.0
+  - sordo@0.4.0
