@@ -1,3 +1,4 @@
+import { runtimeEnv } from "../internal/runtime.ts";
 import { generateRequestId } from "../middleware/request-id.ts";
 import { AnthropicSdkNotInstalled, MissingAnthropicKey } from "./errors.ts";
 import type { AiContext, AnthropicLike } from "./types.ts";
@@ -67,9 +68,5 @@ function buildAnthropic(opts: CreateAiContextOptions): AnthropicLike {
 }
 
 function readApiKey(): string | undefined {
-	const env = (typeof Bun !== "undefined" ? Bun.env : process.env) as Record<
-		string,
-		string | undefined
-	>;
-	return env.ANTHROPIC_API_KEY;
+	return runtimeEnv().ANTHROPIC_API_KEY;
 }

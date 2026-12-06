@@ -1,3 +1,5 @@
+import { runtimeEnv } from "../internal/runtime.ts";
+
 export class MissingEnv extends Error {
 	names: string[];
 	constructor(names: string[]) {
@@ -10,7 +12,7 @@ export class MissingEnv extends Error {
 type EnvSource = Record<string, string | undefined>;
 
 function defaultSource(): EnvSource {
-	return (typeof Bun !== "undefined" ? Bun.env : process.env) as EnvSource;
+	return runtimeEnv();
 }
 
 export function getEnv(name: string, source?: EnvSource): string | undefined {

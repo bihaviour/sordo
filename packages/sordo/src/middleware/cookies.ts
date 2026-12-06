@@ -1,3 +1,4 @@
+import { bunGlobal, runtimeEnv } from "../internal/runtime.ts";
 import type { SordoContext } from "./index.ts";
 
 // Collect Set-Cookie header values from a mutated Bun.CookieMap.
@@ -15,20 +16,15 @@ export function collectSetCookieHeaders(cookies: unknown): string[] {
 // Wall-clock millisecond reading. Prefer Bun.nanoseconds() on Bun; fall back to
 // performance.now() on non-Bun targets. Both yield double-precision ms.
 export function now(): number {
-	const bun = (globalThis as { Bun?: { nanoseconds?: () => number | bigint } })
-		.Bun;
-	if (bun && typeof bun.nanoseconds === "function") {
+	const bun = bunGlobal();
+	if (typeof bun?.nanoseconds === "function") {
 		return Number(bun.nanoseconds()) / 1e6;
 	}
 	return performance.now();
 }
 
 function isProduction(): boolean {
-	const env = (typeof Bun !== "undefined" ? Bun.env : process.env) as Record<
-		string,
-		string | undefined
-	>;
-	return env.NODE_ENV === "production";
+	return runtimeEnv().NODE_ENV === "production";
 }
 
 // The response finalizer: flushes Set-Cookie headers, echoes the request id as

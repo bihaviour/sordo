@@ -1,5 +1,6 @@
 import type { BuildOptions, BuildResult } from "../build/index.ts";
 import type { DevServer } from "../dev/watcher.ts";
+import { bunGlobal } from "../internal/runtime.ts";
 import type { Handler, Middleware } from "../middleware/index.ts";
 import type { HTTPMethod } from "../types.ts";
 
@@ -93,9 +94,7 @@ export function assertPluginCompat(
 		);
 		return;
 	}
-	const semver = (
-		Bun as unknown as { semver?: { satisfies(v: string, r: string): boolean } }
-	).semver;
+	const semver = bunGlobal()?.semver;
 	if (!semver || typeof semver.satisfies !== "function") {
 		// No-op when Bun.semver isn't available (non-Bun runtime in tests).
 		return;
