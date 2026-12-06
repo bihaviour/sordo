@@ -19,15 +19,54 @@ export async function planDeps(
 	const existing = pkg.dependencies ?? {};
 	const added: Record<string, string> = {};
 	const conflicted: DepPlan["conflicted"] = [];
+	const exact = await bunfigWantsExact(cwd);
 	for (const [name, range] of Object.entries(wanted)) {
 		const current = existing[name];
 		if (current === undefined) {
-			added[name] = range;
+			added[name] = await pinRange(name, range, cwd, exact);
 		} else if (current !== range) {
 			conflicted.push({ name, user: current, requested: range });
 		}
 	}
 	return { added, conflicted };
+}
+
+// Never write a floating range when an exact version is knowable: the
+// installed copy wins, else the registry range's floor if bunfig sets
+// `install.exact`.
+export async function pinRange(
+	name: string,
+	range: string,
+	cwd: string,
+	exact: boolean,
+): Promise<string> {
+	const installed = Bun.file(join(cwd, "node_modules", name, "package.json"));
+	if (await installed.exists()) {
+		try {
+			const { version } = (await installed.json()) as { version?: unknown };
+			if (typeof version === "string" && EXACT.test(version)) return version;
+		} catch {}
+	}
+	if (exact) {
+		const floor = range.replace(/^[\^~]/, "");
+		if (EXACT.test(floor)) return floor;
+	}
+	return range;
+}
+
+const EXACT = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
+
+async function bunfigWantsExact(cwd: string): Promise<boolean> {
+	const file = Bun.file(join(cwd, "bunfig.toml"));
+	if (!(await file.exists())) return false;
+	try {
+		const toml = Bun.TOML.parse(await file.text()) as {
+			install?: { exact?: unknown };
+		};
+		return toml.install?.exact === true;
+	} catch {
+		return false;
+	}
 }
 
 export async function applyDeps(plan: DepPlan, cwd: string): Promise<boolean> {

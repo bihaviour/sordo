@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { formatUnifiedDiff } from "./diff.ts";
 import { INTERNAL_FILES } from "./internal.ts";
 import type { Catalog } from "./load-catalog.ts";

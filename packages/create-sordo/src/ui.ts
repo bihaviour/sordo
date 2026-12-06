@@ -4,16 +4,16 @@
 // to `sordo ui init` + `sordo add` (which need the project's installed
 // binary) we vendor the starter set under templates/ui-starter/ and copy it
 // directly. The vendored copies are byte-for-byte identical to
-// packages/patties-ui/templates/ — a drift test enforces that — so this is
+// packages/sordo/templates/ (helpers, tokens, themes) — a drift test enforces
+// that — so this is
 // equivalent to what `sordo add button card input label` would stamp.
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Theme } from "./prompts.ts";
-import { PATTIES_UI_VERSION } from "./versions.ts";
 
 // Runtime peer deps the starter components + _internal helpers import.
-// Derived from packages/patties-ui/src/registry.ts entries for the starter set:
+// Peer deps of the starter set:
 //   button → cn + cva, card → cn, input → cn, label → cn + @radix-ui/react-label
 export const UI_DEPS: Record<string, string> = {
 	"@radix-ui/react-label": "^2.1.0",
@@ -22,11 +22,9 @@ export const UI_DEPS: Record<string, string> = {
 	"tailwind-merge": "^2.5.0",
 };
 
-// Dev-only: the catalog the user runs `sordo add` / `sordo ui` against,
-// plus the Tailwind v4 CLI that compiles app.css → app.generated.css (the
+// Dev-only: the Tailwind v4 CLI that compiles app.css → app.generated.css (the
 // `css` script `dev`/`build` run for you — see pkgScripts in src/index.ts).
 export const UI_DEV_DEPS: Record<string, string> = {
-	"patties-ui": `^${PATTIES_UI_VERSION}`,
 	"@tailwindcss/cli": "^4.0.0",
 };
 

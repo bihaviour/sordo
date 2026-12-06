@@ -72,11 +72,11 @@ sordo deploy            # build then dispatch to an installed deploy plugin
 sordo secret            # manage dev-time secrets in the OS keychain
 ```
 
-UI catalog (via the optional `patties-ui` package):
+UI components (upstream shadcn/ui, local paths, or registries):
 
 ```sh
 sordo ui init           # scaffold tokens + _internal helpers (once)
-sordo add button card   # stamp components into app/components/ui/
+sordo add @shadcn/button # stamp components into app/components/ui/
 sordo view button       # print a component's source before stamping
 sordo update button     # re-stamp from the catalog after showing the diff
 sordo migrate           # codemods: radix imports / RTL logical properties

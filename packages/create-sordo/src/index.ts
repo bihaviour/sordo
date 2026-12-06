@@ -60,7 +60,7 @@ interface Args {
 	typeExplicit: boolean;
 	ui: boolean;
 	uiExplicit: boolean;
-	// "sordo" stamps the patties-ui starter; "shadcn" vendors upstream
+	// "sordo" stamps the vendored starter; "shadcn" vendors upstream
 	// shadcn/ui on a whole-tree hydrated demo page.
 	uiKind: UiKind;
 	monorepo: boolean;

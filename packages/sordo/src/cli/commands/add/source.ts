@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
+import type { ComponentEntry } from "../../../ui/types.ts";
 import { log } from "../../log.ts";
 import type { Catalog } from "./load-catalog.ts";
 import {
@@ -219,7 +219,11 @@ async function resolveOne(
 	switch (kind.kind) {
 		case "name": {
 			const entry = opts.catalog.components.find((c) => c.name === kind.name);
-			if (!entry) throw new RegistryError(`unknown component: ${kind.name}`);
+			if (!entry) {
+				throw new RegistryError(
+					`unknown component: ${kind.name} (try @shadcn/${kind.name})`,
+				);
+			}
 			return [
 				{
 					entry,

@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import type { ComponentEntry } from "patties-ui/types";
 import { loadConfigOrUsage } from "../../config/load.ts";
+import type { ComponentEntry } from "../../ui/types.ts";
 import type { CliContext } from "../index.ts";
 import { confirm, EXIT, isTTY, log } from "../log.ts";
 import { applyComponent } from "./add/apply.ts";
@@ -41,9 +41,6 @@ interface AddArgs {
 const PROD_MSG =
 	"sordo add is a dev-only tool; refusing to run with NODE_ENV=production.";
 
-const MISSING_CATALOG_MSG =
-	"patties-ui is not installed. Run `bun add -D patties-ui` to enable component stamping.";
-
 export async function runAdd(argv: string[], ctx: CliContext): Promise<number> {
 	const args = parseArgs(argv);
 
@@ -73,10 +70,6 @@ export async function runAdd(argv: string[], ctx: CliContext): Promise<number> {
 	}
 
 	const catalog = await loadCatalog(ctx.cwd);
-	if (!catalog) {
-		log.error(MISSING_CATALOG_MSG);
-		return EXIT.USAGE;
-	}
 
 	if (args.list) {
 		printList(catalog);
@@ -408,10 +401,9 @@ Usage:
   sordo add --list
   sordo add --dry-run <component>
 
-Requires patties-ui to be installed: bun add -D patties-ui
-
 Sources:
-  <name>         Resolve from the built-in patties-ui catalog (default).
+  <name>         A component from the built-in catalog (none ship by default;
+                 use @shadcn/<name> for upstream shadcn/ui).
   <local-path>   A local component file or a built registry payload (.json).
   @ns/<name>     A namespaced registry from config.ui.registries.
   @shadcn/<name> Upstream shadcn/ui, stamped verbatim (built in; override the

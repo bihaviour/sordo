@@ -21,8 +21,7 @@ export const UiConfigSchema = z
 		tokensFile: z.string().default("app/styles/tokens.css"),
 		// Third-party registries for namespaced installs (`sordo add @acme/x`).
 		// Keys are `@namespace`; values are an https base URL or a local path that
-		// `sordo ui build` produced. The built-in patties-ui catalog is always
-		// available unprefixed and needs no entry. See cli/15.
+		// `sordo ui build` produced. `@shadcn` is built in. See cli/15.
 		registries: z.record(z.string().regex(/^@/), z.string()).optional(),
 	})
 	.strict();

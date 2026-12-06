@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { run } from "../src/index.ts";
-import { PATTIES_UI_VERSION, SORDO_VERSION } from "../src/versions.ts";
+import { SORDO_VERSION } from "../src/versions.ts";
 
 // Matrix tests for the spec-18 redesign (project type, Patties UI, monorepo,
 // container) and spec-19 agent overlays. Runs offline with --no-install.
@@ -89,7 +89,7 @@ test("--type fullstack --monorepo builds a Bun workspace", async () => {
 	expect(app.name).toBe("shop");
 });
 
-test("--ui stamps the starter set + tokens + patties-ui dep, themed", async () => {
+test("--ui stamps the starter set + tokens, themed", async () => {
 	const { dir, code } = await scaffold("ui1", [
 		"--type",
 		"fullstack",
@@ -108,7 +108,6 @@ test("--ui stamps the starter set + tokens + patties-ui dep, themed", async () =
 		dependencies: Record<string, string>;
 		scripts: Record<string, string>;
 	};
-	expect(pkg.devDependencies["patties-ui"]).toBeDefined();
 	expect(pkg.dependencies.clsx).toBeDefined();
 	// slate theme carries its signature hue; neutral would be chroma 0.
 	const tokens = await Bun.file(`${dir}/app/styles/tokens.css`).text();
@@ -169,7 +168,7 @@ test("scaffold is shaped to typecheck cleanly (tsconfig + no global JSX)", async
 	expect(pkg.scripts.typecheck).toBe("tsc --noEmit");
 });
 
-test("--no-ui leaves no components and no patties-ui dep", async () => {
+test("--no-ui leaves no components", async () => {
 	const { dir, code } = await scaffold("ui0", [
 		"--type",
 		"fullstack",
@@ -177,10 +176,6 @@ test("--no-ui leaves no components and no patties-ui dep", async () => {
 	]);
 	expect(code).toBe(0);
 	expect(existsSync(`${dir}/app/components/ui`)).toBe(false);
-	const pkg = (await Bun.file(`${dir}/package.json`).json()) as {
-		devDependencies?: Record<string, string>;
-	};
-	expect(pkg.devDependencies?.["patties-ui"]).toBeUndefined();
 });
 
 test("--target container emits a Dockerfile; config target stays bun", async () => {
@@ -270,7 +265,6 @@ test("scaffolded versions are pinned, never `latest`", async () => {
 		devDependencies: Record<string, string>;
 	};
 	expect(pkg.dependencies.sordo).toBe(`^${SORDO_VERSION}`);
-	expect(pkg.devDependencies["patties-ui"]).toBe(`^${PATTIES_UI_VERSION}`);
 	const ranges = [
 		...Object.values(pkg.dependencies),
 		...Object.values(pkg.devDependencies),
@@ -311,16 +305,12 @@ test("vendored ui-shadcn components equal what `sordo add @shadcn/<name>` stamps
 	}
 });
 
-// --- drift guards (patties-ui) ----------------------------------------------
+// --- drift guards (sordo templates) ----------------------------------------------
 
-test("vendored ui-starter matches patties-ui/templates byte-for-byte", async () => {
+test("vendored ui-starter helpers/tokens/themes match sordo/templates byte-for-byte", async () => {
 	const vendored = resolve(import.meta.dir, "../templates/ui-starter");
-	const upstream = resolve(import.meta.dir, "../../patties-ui/templates");
+	const upstream = resolve(import.meta.dir, "../../sordo/templates");
 	const files = [
-		"button.tsx",
-		"card.tsx",
-		"input.tsx",
-		"label.tsx",
 		"_internal/cn.ts",
 		"_internal/slot.ts",
 		"_internal/variants.ts",

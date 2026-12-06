@@ -99,6 +99,9 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	const genDir = `${appDir}/sordo-gen`;
 	const clientOutDir = `${outDir}/client`;
 	const serverOutDir = `${outDir}/server`;
+	// Hashed chunk names change per edit; without this, stale chunks pile up
+	// and get globbed into compiled binaries.
+	await Bun.$`rm -rf ${clientOutDir} ${serverOutDir}`.quiet();
 
 	const islands = await scanIslands(appDir);
 	const entries = await scanRoutes(appDir);

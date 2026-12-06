@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { components } from "patties-ui/registry";
 import { applyComponent } from "../../src/cli/commands/add/apply.ts";
 import type { Catalog } from "../../src/cli/commands/add/load-catalog.ts";
 import {
@@ -17,20 +16,11 @@ import {
 	resolveSources,
 } from "../../src/cli/commands/add/source.ts";
 import { resolveUiPaths } from "../../src/cli/commands/add/ui-paths.ts";
+import { components, TEMPLATES } from "../helpers/catalog.ts";
 
 const FIXTURES = join(import.meta.dir, "__fixtures__", "shadcn");
 const BASE = "https://ui.shadcn.com/r/styles/new-york-v4";
-const catalog: Catalog = {
-	components,
-	templatesDir: join(
-		import.meta.dir,
-		"..",
-		"..",
-		"..",
-		"patties-ui",
-		"templates",
-	),
-};
+const catalog: Catalog = { components, templatesDir: TEMPLATES };
 
 async function fixture(name: string): Promise<{
 	files: Array<{ content: string }>;

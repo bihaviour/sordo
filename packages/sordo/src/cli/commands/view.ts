@@ -21,12 +21,6 @@ export async function runView(
 	}
 
 	const catalog = await loadCatalog(ctx.cwd);
-	if (!catalog) {
-		log.error(
-			"patties-ui is not installed. Run `bun add -D patties-ui` to enable component view.",
-		);
-		return EXIT.USAGE;
-	}
 
 	for (const name of names) {
 		const entry = catalog.components.find((c) => c.name === name);

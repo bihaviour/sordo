@@ -2,18 +2,9 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { components } from "patties-ui/registry";
 import { setCatalogForTest } from "../../src/cli/commands/add/load-catalog.ts";
 import { runAdd } from "../../src/cli/commands/add.ts";
-
-const TEMPLATES = join(
-	import.meta.dir,
-	"..",
-	"..",
-	"..",
-	"patties-ui",
-	"templates",
-);
+import { components, TEMPLATES } from "../helpers/catalog.ts";
 
 const captured: { stdout: string; stderr: string } = { stdout: "", stderr: "" };
 
@@ -80,17 +71,6 @@ describe("sordo add", () => {
 		expect(captured.stderr).toContain("not a Sordo project");
 	});
 
-	test("errors when patties-ui is not installed", async () => {
-		await writePkg();
-		setCatalogForTest(undefined);
-		const cap = captureOutput();
-		const rc = await runAdd(["hello"], { cwd: workdir, verbose: false });
-		cap.restore();
-		expect(rc).toBe(2);
-		expect(captured.stderr).toContain("patties-ui is not installed");
-		expect(captured.stderr).toContain("bun add -D patties-ui");
-	});
-
 	test("unknown component exits non-zero", async () => {
 		await writePkg();
 		const cap = captureOutput();
@@ -147,28 +127,6 @@ describe("sordo add", () => {
 
 		const tokensAfter = await Bun.file(tokensPath).text();
 		expect(tokensAfter).toBe(tokens);
-	});
-
-	test("stamps pagination together with its button.tsx dependency", async () => {
-		await writePkg();
-		const cap = captureOutput();
-		const rc = await runAdd(["pagination"], ctx());
-		cap.restore();
-		expect(rc).toBe(0);
-
-		const uiDir = join(workdir, "app", "components", "ui");
-		expect(await Bun.file(join(uiDir, "pagination.tsx")).exists()).toBe(true);
-		expect(await Bun.file(join(uiDir, "button.tsx")).exists()).toBe(true);
-		expect(await Bun.file(join(uiDir, "_internal", "slot.ts")).exists()).toBe(
-			true,
-		);
-
-		const pagination = await Bun.file(join(uiDir, "pagination.tsx")).text();
-		expect(pagination).toContain('from "./button.tsx"');
-		expect(pagination).not.toContain("Phase 1 inlines button styling");
-
-		const pkg = await Bun.file(join(workdir, "package.json")).json();
-		expect(pkg.dependencies["class-variance-authority"]).toBeDefined();
 	});
 
 	test("refuses under NODE_ENV=production", async () => {

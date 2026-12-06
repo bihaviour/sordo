@@ -1,5 +1,5 @@
 import { dirname, join } from "node:path";
-import type { InternalHelper } from "patties-ui/types";
+import type { InternalHelper } from "../../../ui/types.ts";
 import { log } from "../../log.ts";
 import type { UiPaths } from "./ui-paths.ts";
 

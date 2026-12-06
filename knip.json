@@ -28,10 +28,6 @@
 		"packages/create-sordo": {
 			"ignore": ["templates/**"],
 			"entry": ["tests/*.test.ts"]
-		},
-		"packages/patties-ui": {
-			"ignore": ["templates/**"],
-			"project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
 		}
 	}
 }
