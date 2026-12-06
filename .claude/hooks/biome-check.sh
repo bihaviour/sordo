@@ -16,8 +16,15 @@ esac
 # Lint and typecheck from the edited file's own checkout, so an edit inside a
 # git worktree (.claude/worktrees/*, which the main biome.json ignores) is
 # checked against that worktree's config and code, not the main checkout's.
+# Only this project and its own worktrees: running bunx from any other
+# checkout would execute that repo's node_modules.
+project="$(cd "$(dirname "$0")/../.." && pwd -P)"
 root="$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null)"
-[ -n "$root" ] || root="$(cd "$(dirname "$0")/.." && cd .. && pwd)"
+root="$(cd "${root:-$project}" 2>/dev/null && pwd -P)" || exit 0
+case "$root" in
+  "$project" | "$project"/.claude/worktrees/*) ;;
+  *) exit 0 ;;
+esac
 cd "$root" || exit 0
 
 biome_out=$(bunx --bun biome check "$file" 2>&1); biome_rc=$?
