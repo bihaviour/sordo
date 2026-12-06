@@ -1,5 +1,12 @@
 # sordo
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [abb1c32]
+  - @sordo/core@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
