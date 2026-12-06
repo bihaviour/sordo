@@ -19,7 +19,8 @@ const NO_PLUGIN_HINT = (
 	target: string,
 ): string => `No deploy plugin installed for target "${target}".
   Install one of:
-    bun add @sordo/deploy-cloudflare
+    bun add @sordo/deploy-cloudflare   (not yet published — for Cloudflare Workers
+                                        use \`wrangler deploy\`, see the README)
     bun add @sordo/deploy-vercel
     bun add @sordo/deploy-deno
     bun add @sordo/deploy-netlify

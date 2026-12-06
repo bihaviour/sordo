@@ -79,6 +79,45 @@ with a `_headers` file and `manifest.json` — and upload that directory as
 Workers static assets. `sordo build` warns when `worker.js` nears the 3 MB gz
 free-plan limit.
 
+### Deploying to Cloudflare Workers
+
+No `@sordo/deploy-cloudflare` plugin is published; deploy the build output with
+Wrangler directly. Sordo emits no `wrangler.jsonc` — you own it.
+
+```sh
+sordo build --target edge     # → .sordo/worker.js (default outDir ./.sordo)
+bunx wrangler deploy          # reads wrangler.jsonc
+```
+
+```jsonc
+// wrangler.jsonc
+{
+  "name": "my-site",
+  "main": ".sordo/worker.js",
+  "compatibility_date": "2026-01-01",
+  "services": [{ "binding": "CMS", "service": "my-cms-worker" }]
+  // only with adapter.edge.assets: "external":
+  // "assets": { "directory": ".sordo/worker-assets" }
+}
+```
+
+Secrets: `bunx wrangler secret put NAME`. Handlers read them as `ctx.env.NAME`
+and read bindings (service, KV, R2, D1) from `ctx.bindings`; `ctx.waitUntil(p)`
+extends the request. Type bindings by augmenting the interface:
+
+```ts
+declare module "sordo" {
+  interface SordoBindings {
+    CMS: { fetch: typeof fetch };
+  }
+}
+```
+
+By default `worker.js` is self-contained (client chunks and CSS are inlined), so
+`main` is the only file Wrangler needs. With `adapter.edge.assets: "external"`
+also set `assets.directory`. Only `config.env.public` values are inlined at
+build; secrets never are.
+
 UI components (upstream shadcn/ui, local paths, or registries):
 
 ```sh
