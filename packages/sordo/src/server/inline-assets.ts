@@ -5,17 +5,23 @@ export interface InlineAsset {
 	type: string;
 	body: string;
 	base64: boolean;
+	// public/ files keep their names, so they must not be cached as immutable.
+	mutable?: boolean;
 }
 
 // URLs carry a content hash, so a cached copy never goes stale.
 const IMMUTABLE = "public, max-age=31536000, immutable";
+const REVALIDATE = "public, max-age=0, must-revalidate";
 
 export function inlineAssetResponse(asset: InlineAsset): Response {
 	const body = asset.base64
 		? Uint8Array.from(atob(asset.body), (c) => c.charCodeAt(0))
 		: asset.body;
 	return new Response(body, {
-		headers: { "content-type": asset.type, "cache-control": IMMUTABLE },
+		headers: {
+			"content-type": asset.type,
+			"cache-control": asset.mutable ? REVALIDATE : IMMUTABLE,
+		},
 	});
 }
 

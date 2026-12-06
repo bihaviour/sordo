@@ -443,6 +443,9 @@ async function writeAppPackageJson(
 		"bun-types": "^1.3.0",
 		typescript: "^5.5.0",
 	};
+	if (wantsCloudflarePlugin(args)) {
+		devDependencies["@sordo/deploy-cloudflare"] = `^${SORDO_VERSION}`;
+	}
 	if (args.ui) {
 		Object.assign(
 			dependencies,
@@ -529,6 +532,10 @@ function configTarget(target: Target): "bun" | "edge" {
 	return target === "edge" ? "edge" : "bun";
 }
 
+function wantsCloudflarePlugin(args: Args): boolean {
+	return args.target === "edge" && args.deploy === "cloudflare";
+}
+
 async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 	const path = `${dir}/sordo.config.ts`;
 	if (!(await Bun.file(path).exists())) return;
@@ -551,6 +558,18 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 			/target:\s*"(bun|edge)",?\n/,
 			(m) => `${m.replace(/,?\n$/, ",\n")}\tcss: "app/styles/app.css",\n`,
 		);
+	}
+	if (wantsCloudflarePlugin(args) && !/\bplugins:/.test(nextText)) {
+		nextText = nextText
+			.replace(
+				/^(import \{ defineConfig \} from "sordo\/config";\n)/,
+				`$1import { cloudflare } from "@sordo/deploy-cloudflare";\n`,
+			)
+			.replace(
+				/target:\s*"(bun|edge)",?\n/,
+				(m) =>
+					`${m.replace(/,?\n$/, ",\n")}\tplugins: [cloudflare({ name: ${JSON.stringify(args.name)} })],\n`,
+			);
 	}
 	if (nextText !== current) await Bun.write(path, nextText);
 }

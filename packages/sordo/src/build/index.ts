@@ -181,6 +181,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			// React picks its dev or prod build from NODE_ENV; without this the
 			// browser bundle ships React's development build in production.
 			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
+			throw: false,
 			plugins: [
 				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
 			],
@@ -224,10 +225,18 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	let inlineAssetsPath: string | undefined;
 	const externalAssets = target === "edge" && options.edgeAssets === "external";
 	if (!compile && !externalAssets) {
-		const clientFiles = (await collectClientChunks(clientOutDir)).map((c) => ({
-			url: c.url,
-			path: c.src,
-		}));
+		const clientFiles: Array<{ url: string; path: string; mutable?: boolean }> =
+			(await collectClientChunks(clientOutDir)).map((c) => ({
+				url: c.url,
+				path: c.src,
+			}));
+		// Edge has no filesystem at runtime, so public/ is inlined too, served
+		// at /_sordo/assets/<name> like the external layout.
+		if (target === "edge") {
+			for (const a of await copyAssets(appDir, outDir, { write: false })) {
+				clientFiles.push({ url: a.publicPath, path: a.src, mutable: true });
+			}
+		}
 		if (clientFiles.length > 0) {
 			inlineAssetsPath = `${outDir}/inline-assets.json`;
 			await Bun.write(inlineAssetsPath, JSON.stringify(clientFiles, null, 2));
@@ -303,6 +312,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			target: adapter.buildTarget,
 			outdir: serverOutDir,
 			minify: false,
+			throw: false,
 		});
 
 		if (!serverResult.success) {

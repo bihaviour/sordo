@@ -154,6 +154,34 @@ test("README is generated with project name as H1 and deploy section", async () 
 	}
 });
 
+test("--deploy cloudflare on edge wires the deploy plugin and tailwindcss", async () => {
+	const root = await mktemp();
+	const prev = process.cwd();
+	process.chdir(root);
+	try {
+		const code = await run([
+			"demo",
+			"--no-install",
+			"--no-git",
+			"--target",
+			"edge",
+			"--deploy",
+			"cloudflare",
+			"--ui",
+			"sordo",
+		]);
+		expect(code).toBe(0);
+		const pkg = await Bun.file(`${root}/demo/package.json`).json();
+		expect(pkg.devDependencies["@sordo/deploy-cloudflare"]).toMatch(/^\^/);
+		expect(pkg.devDependencies.tailwindcss).toBeDefined();
+		const config = await Bun.file(`${root}/demo/sordo.config.ts`).text();
+		expect(config).toContain('from "@sordo/deploy-cloudflare"');
+		expect(config).toContain('plugins: [cloudflare({ name: "demo" })]');
+	} finally {
+		process.chdir(prev);
+	}
+});
+
 test("refuses non-empty target directory", async () => {
 	const root = await mktemp();
 	await Bun.write(`${root}/demo/already-here.txt`, "hi");

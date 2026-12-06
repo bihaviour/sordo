@@ -267,6 +267,31 @@ describe("tailwind", () => {
 	});
 });
 
+test("public/ inline assets are revalidated, not immutable", () => {
+	const res = inlineAssetResponse({
+		type: "text/plain",
+		body: "hi",
+		base64: false,
+		mutable: true,
+	});
+	expect(res.headers.get("cache-control")).not.toContain("immutable");
+});
+
+test("css build failure surfaces the missing package", async () => {
+	const out = await makeOut();
+	const entry = `${out}/missing.css`;
+	await Bun.write(entry, '@import "definitely-not-installed-pkg";\n');
+	await expect(
+		buildCss({
+			css: { entry, tailwind: false },
+			appDir: out,
+			clientOutDir: `${out}/client`,
+			publicPrefix: "/_sordo/client/",
+			mode: "development",
+		}),
+	).rejects.toThrow(/definitely-not-installed-pkg/);
+});
+
 test("binary inline assets decode to their original bytes", async () => {
 	const res = inlineAssetResponse({
 		type: "image/png",
