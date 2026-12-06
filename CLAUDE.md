@@ -2,15 +2,15 @@
 
 ## What this project is
 
-`sordo` is a Bun-native full-stack meta-framework. The runtime is Bun (not
+`sordo` (published as `@sordo/core`) is a Bun-native full-stack meta-framework. The runtime is Bun (not
 Node), HTTP comes from `Bun.serve`, bundling from `Bun.build`, filesystem
 discovery from `Bun.Glob`. UI is React 19 via `renderToReadableStream`. Build
 targets are `bun` and `edge`.
 
-This repo is a Bun workspace monorepo with two packages:
+This repo is a Bun workspace monorepo. The two main packages (plus `@sordo/deploy-cloudflare` and the deprecated shims, see "Package names"):
 
-- [`packages/sordo`](packages/sordo/CLAUDE.md) — the framework itself
-- [`packages/create-sordo`](packages/create-sordo/CLAUDE.md) — the official scaffolder
+- [`packages/sordo`](packages/sordo/CLAUDE.md) — the framework itself (`@sordo/core`)
+- [`packages/create-sordo`](packages/create-sordo/CLAUDE.md) — the official scaffolder (`@sordo/create`)
 
 Read the package-level `CLAUDE.md` for the package you're touching. The notes
 below apply to the whole repo.
@@ -68,4 +68,8 @@ above the section survive. Users override the target via
 In this repo, the framework workspace's manifest lives in
 [`packages/sordo/CLAUDE.md`](packages/sordo/CLAUDE.md), generated from
 `tests/fixtures/ai-app`. CI fails on drift; regenerate with
-`bun --filter sordo generate:agents-md`.
+`bun --filter @sordo/core generate:agents-md`.
+
+## Package names
+
+`packages/sordo` publishes as `@sordo/core` and `packages/create-sordo` as `@sordo/create`. `packages/sordo-compat` (`sordo`) and `packages/create-sordo-compat` (`create-sordo`) are deprecated re-export shims kept for a deprecation window. The first publish of each new name is manual (`npm publish --access public`) before its trusted-publisher entry can be added.

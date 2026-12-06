@@ -21,7 +21,7 @@ test("warns when a hydrated page also renders <Island>", async () => {
 	await Bun.write(
 		join(cwd, "app/routes/index.tsx"),
 		page(
-			`import { Island } from "sordo/render";\nexport const hydrate = true;\nconst x = <Island name="c" />;`,
+			`import { Island } from "@sordo/core/render";\nexport const hydrate = true;\nconst x = <Island name="c" />;`,
 		),
 	);
 	const [finding] = await checkHydration(cwd, join(cwd, "app"), "off");

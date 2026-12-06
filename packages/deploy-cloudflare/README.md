@@ -9,7 +9,7 @@ bunx wrangler login
 
 ```ts
 // sordo.config.ts
-import { defineConfig } from "sordo/config";
+import { defineConfig } from "@sordo/core/config";
 import { cloudflare } from "@sordo/deploy-cloudflare";
 
 export default defineConfig({

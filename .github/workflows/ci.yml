@@ -50,7 +50,7 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
-      - run: bun --filter sordo generate:agents-md
+      - run: bun --filter @sordo/core generate:agents-md
       - name: Build
         run: |
           mkdir -p dist
@@ -206,9 +206,9 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
-      - run: bun --filter sordo generate:agents-md
+      - run: bun --filter @sordo/core generate:agents-md
       - run: git diff --exit-code packages/sordo/CLAUDE.md
-      - run: bun --filter create-sordo generate:sordo-skill
+      - run: bun --filter @sordo/create generate:sordo-skill
       - run: git diff --exit-code packages/create-sordo/templates/_claude/.claude/skills/sordo/SKILL.md packages/create-sordo/templates/_codex/.codex/rules/sordo-patterns.md
 
   docs-link-check:

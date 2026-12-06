@@ -13,12 +13,12 @@ parts of a page that need browser-side interactivity (`useState`,
   `sordo build`).
 - **How to use one:** import the component from a route file and
   wrap each use-site in `<Island name="…">…</Island>` from
-  `sordo/render`. The wrapper emits the `data-island` marker + props
+  `@sordo/core/render`. The wrapper emits the `data-island` marker + props
   sibling that the client runtime scans for — without it the markup
   SSRs fine but never hydrates.
 
   ```tsx
-  import { Island } from "sordo/render";
+  import { Island } from "@sordo/core/render";
   import TodoApp from "../islands/TodoApp.tsx";
 
   export default function Index() {

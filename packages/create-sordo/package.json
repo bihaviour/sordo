@@ -1,5 +1,5 @@
 {
-	"name": "create-sordo",
+	"name": "@sordo/create",
 	"version": "0.5.0",
 	"description": "Scaffolder for new Sordo projects.",
 	"repository": {
@@ -13,7 +13,8 @@
 		"create-sordo": "bin/create-sordo.ts"
 	},
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./bin": "./bin/create-sordo.ts"
 	},
 	"files": [
 		"bin",

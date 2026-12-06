@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Bake the workspace's current `sordo` version into
+// Bake the workspace's current `@sordo/core` version into
 // src/versions.ts so scaffolded apps pin `^<version>` instead of `latest`.
 // create-sordo stays offline and zero-dependency, so the versions travel
 // inside the published source. The root `version` script runs this after
@@ -31,7 +31,7 @@ if (process.argv.includes("--check")) {
 		: "";
 	if (current !== source) {
 		console.error(
-			"src/versions.ts is stale — run `bun run --filter create-sordo sync:versions`",
+			"src/versions.ts is stale — run `bun run --filter @sordo/create sync:versions`",
 		);
 		process.exit(1);
 	}

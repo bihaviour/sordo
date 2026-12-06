@@ -1,7 +1,7 @@
-import { type DevServer, setupDevClient } from "sordo/dev";
-import { createRenderer } from "sordo/render";
-import { createRouter } from "sordo/router";
-import { startServer } from "sordo/server";
+import { type DevServer, setupDevClient } from "@sordo/core/dev";
+import { createRenderer } from "@sordo/core/render";
+import { createRouter } from "@sordo/core/router";
+import { startServer } from "@sordo/core/server";
 
 interface StartOpts {
 	devServer: DevServer;

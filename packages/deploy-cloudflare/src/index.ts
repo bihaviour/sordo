@@ -3,7 +3,7 @@ import type {
 	DeployArtifacts,
 	DeployContext,
 	DeployPlugin,
-} from "sordo/plugin";
+} from "@sordo/core/plugin";
 
 export interface RunResult {
 	code: number;
@@ -106,7 +106,7 @@ export function cloudflare(
 	const run = options.run ?? spawnRunner;
 	return {
 		name: PLUGIN_NAME,
-		// Keep in step with the `sordo` peerDependency range in package.json.
+		// Keep in step with the `@sordo/core` peerDependency range in package.json.
 		compat: ">=0.3.0",
 		deployTarget: "edge",
 		async deploy(

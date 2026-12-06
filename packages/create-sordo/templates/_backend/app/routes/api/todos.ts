@@ -1,4 +1,4 @@
-import type { SordoContext } from "sordo/middleware";
+import type { SordoContext } from "@sordo/core/middleware";
 
 // A small in-memory sample resource so a backend project boots with a working
 // endpoint. Swap the array for a real data source when you're ready.

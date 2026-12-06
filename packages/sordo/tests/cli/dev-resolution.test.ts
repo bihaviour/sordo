@@ -24,14 +24,14 @@ async function tmp(): Promise<string> {
 	return dir;
 }
 
-const SORDO_BIN = "node_modules/sordo/bin/sordo.ts";
+const SORDO_BIN = "node_modules/@sordo/core/bin/sordo.ts";
 
 test("resolveReexecEntry: monorepo — climbs to the hoisted root bin", async () => {
 	const root = await tmp();
 	await Bun.write(`${root}/${SORDO_BIN}`, "// bin\n");
 	await Bun.write(`${root}/apps/web/package.json`, "{}\n");
 
-	// `cwd` is the app dir, where `sordo` is NOT installed (it's hoisted).
+	// `cwd` is the app dir, where `@sordo/core` is NOT installed (it's hoisted).
 	expect(resolveReexecEntry(`${root}/apps/web`)).toBe(`${root}/${SORDO_BIN}`);
 });
 
@@ -61,15 +61,15 @@ test("assertSingleReact: single hoisted copy — ok", async () => {
 	const root = await tmp();
 	await writeReact(`${root}/node_modules/react`, "1903.0.0");
 	await Bun.write(
-		`${root}/node_modules/sordo/package.json`,
-		'{"name":"sordo"}',
+		`${root}/node_modules/@sordo/core/package.json`,
+		'{"name":"@sordo/core"}',
 	);
 	await Bun.write(`${root}/apps/web/app/.keep`, "");
 
 	const res = assertSingleReact(
 		`${root}/apps/web`, // projectDir
 		`${root}/apps/web/app`, // appDir
-		`${root}/node_modules/sordo`, // frameworkDir
+		`${root}/node_modules/@sordo/core`, // frameworkDir
 	);
 	expect(res.ok).toBe(true);
 });
@@ -79,15 +79,15 @@ test("assertSingleReact: nested app copy diverges from framework — fails with 
 	await writeReact(`${root}/node_modules/react`, "1903.0.0"); // hoisted (framework)
 	await writeReact(`${root}/apps/web/node_modules/react`, "1900.0.0"); // nested (app)
 	await Bun.write(
-		`${root}/node_modules/sordo/package.json`,
-		'{"name":"sordo"}',
+		`${root}/node_modules/@sordo/core/package.json`,
+		'{"name":"@sordo/core"}',
 	);
 	await Bun.write(`${root}/apps/web/app/.keep`, "");
 
 	const res = assertSingleReact(
 		`${root}/apps/web`,
 		`${root}/apps/web/app`,
-		`${root}/node_modules/sordo`,
+		`${root}/node_modules/@sordo/core`,
 	);
 
 	expect(res.ok).toBe(false);
@@ -96,4 +96,13 @@ test("assertSingleReact: nested app copy diverges from framework — fails with 
 	expect(res.message).toContain("1900.0.0");
 	expect(res.message).toContain("1903.0.0");
 	expect(res.message).toContain("bun install");
+});
+
+test("resolveReexecEntry: legacy `sordo` shim install still resolves", async () => {
+	const root = await tmp();
+	await Bun.write(`${root}/node_modules/sordo/bin/sordo.ts`, "// shim\n");
+
+	expect(resolveReexecEntry(root)).toBe(
+		`${root}/node_modules/sordo/bin/sordo.ts`,
+	);
 });

@@ -1,5 +1,5 @@
 {
-	"name": "sordo",
+	"name": "@sordo/core",
 	"version": "0.5.0",
 	"description": "Bun-native full-stack meta-framework with React rendering",
 	"repository": {
@@ -21,7 +21,8 @@
 		"./config": "./src/config/define.ts",
 		"./ai": "./src/ai/index.ts",
 		"./agents-md": "./src/agents-md/index.ts",
-		"./plugin": "./src/plugin/index.ts"
+		"./plugin": "./src/plugin/index.ts",
+		"./bin": "./bin/sordo.ts"
 	},
 	"bin": {
 		"sordo": "bin/sordo.ts"

@@ -436,7 +436,7 @@ async function writeAppPackageJson(
 	const dependencies: Record<string, string> = {
 		// Pinned to the release this scaffolder shipped with, so new apps don't
 		// float on every install.
-		sordo: `^${SORDO_VERSION}`,
+		"@sordo/core": `^${SORDO_VERSION}`,
 		react: "^19.0.0",
 		"react-dom": "^19.0.0",
 	};
@@ -563,7 +563,8 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 		);
 	}
 	if (wantsCloudflarePlugin(args) && !/\bplugins:/.test(nextText)) {
-		const importRe = /^(import \{ defineConfig \} from "sordo\/config";\n)/;
+		const importRe =
+			/^(import \{ defineConfig \} from "@sordo\/core\/config";\n)/;
 		const targetRe = /target:\s*"(bun|edge)",?\n/;
 		// Patch both or neither: a plugins entry without its import won't load.
 		if (!importRe.test(nextText) || !targetRe.test(nextText)) {
@@ -671,7 +672,7 @@ function printUsage(): void {
 	process.stdout.write(`create-sordo — scaffold a new Sordo project
 
 Usage:
-  bunx create-sordo@latest <name> [options]
+  bunx @sordo/create@latest <name> [options]
 
 Options:
   --agent      claude | codex | none                 (default claude)
@@ -687,11 +688,11 @@ Options:
   --git                                               (run 'git init' + initial commit)
 
 Examples:
-  bunx create-sordo@latest my-app
-  bunx create-sordo@latest my-app --type backend
-  bunx create-sordo@latest my-app --type fullstack --monorepo --ui --theme slate
-  bunx create-sordo@latest my-app --ui shadcn
-  bunx create-sordo@latest my-app --agent codex
-  bunx create-sordo@latest my-app --agent none
+  bunx @sordo/create@latest my-app
+  bunx @sordo/create@latest my-app --type backend
+  bunx @sordo/create@latest my-app --type fullstack --monorepo --ui --theme slate
+  bunx @sordo/create@latest my-app --ui shadcn
+  bunx @sordo/create@latest my-app --agent codex
+  bunx @sordo/create@latest my-app --agent none
 `);
 }

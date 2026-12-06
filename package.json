@@ -17,14 +17,14 @@
 		"format": "biome format --write .",
 		"check": "bun run lint && bun run typecheck",
 		"knip": "bunx knip",
-		"generate:agents-md": "bun --filter sordo generate:agents-md",
+		"generate:agents-md": "bun --filter @sordo/core generate:agents-md",
 		"build:specs": "bun run scripts/build-specs.ts",
 		"check:docs-links": "bun run scripts/check-docs-links.ts",
 		"validate": "bun run scripts/validate.ts",
 		"validate:verbose": "bun run scripts/validate.ts --verbose",
 		"prepare": "husky",
 		"changeset": "changeset",
-		"version": "changeset version && bun run --filter create-sordo sync:versions",
+		"version": "changeset version && bun run --filter @sordo/create sync:versions",
 		"release": "bun run scripts/check-release-tag.ts && changeset publish"
 	},
 	"devDependencies": {

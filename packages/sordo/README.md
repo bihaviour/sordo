@@ -30,10 +30,10 @@ bun add sordo react react-dom
 ```
 
 ```ts
-import { setupDevClient } from "sordo/dev"
-import { createRenderer } from "sordo/render"
-import { createRouter } from "sordo/router"
-import { startServer } from "sordo/server"
+import { setupDevClient } from "@sordo/core/dev"
+import { createRenderer } from "@sordo/core/render"
+import { createRouter } from "@sordo/core/router"
+import { startServer } from "@sordo/core/server"
 
 const appDir = import.meta.dir + "/app"
 const devClient = await setupDevClient({ appDir })
@@ -50,7 +50,7 @@ startServer({
 Drop files into `app/routes/` for pages and API handlers, and into
 `app/islands/` for components you want hydrated on the client. Wrap each
 island use site in `<Island name="MyIsland">…</Island>` (from
-`sordo/render`) so the SSR markers are emitted and the client runtime
+`@sordo/core/render`) so the SSR markers are emitted and the client runtime
 hydrates them.
 
 ## Agent manifest
@@ -96,7 +96,7 @@ bun add -d @sordo/deploy-cloudflare
 
 ```ts
 // sordo.config.ts
-import { defineConfig } from "sordo/config";
+import { defineConfig } from "@sordo/core/config";
 import { cloudflare } from "@sordo/deploy-cloudflare";
 
 export default defineConfig({
@@ -144,7 +144,7 @@ and read bindings (service, KV, R2, D1) from `ctx.bindings`; `ctx.waitUntil(p)`
 extends the request. Type bindings by augmenting the interface:
 
 ```ts
-declare module "sordo/middleware" {
+declare module "@sordo/core/middleware" {
   interface SordoBindings {
     CMS: { fetch: typeof fetch };
   }

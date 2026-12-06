@@ -65,7 +65,8 @@ jobs:
           fi
 
       # Publishing uses npm trusted publishing (OIDC via `id-token: write`),
-      # configured on npmjs.com for sordo and create-sordo against this
+      # configured on npmjs.com for @sordo/core, @sordo/create, @sordo/deploy-cloudflare
+      # and the deprecated sordo / create-sordo shims against this
       # workflow file. No NPM_TOKEN: npm restricts 2FA-bypass tokens, and one
       # can't publish a new package at all (E_STAGE_REQUIRED). Trusted
       # publishing needs npm >= 11.5.1, so don't rely on the runner's npm.

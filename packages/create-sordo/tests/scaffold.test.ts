@@ -275,7 +275,7 @@ test("scaffolded versions are pinned, never `latest`", async () => {
 		dependencies: Record<string, string>;
 		devDependencies: Record<string, string>;
 	};
-	expect(pkg.dependencies.sordo).toBe(`^${SORDO_VERSION}`);
+	expect(pkg.dependencies["@sordo/core"]).toBe(`^${SORDO_VERSION}`);
 	const ranges = [
 		...Object.values(pkg.dependencies),
 		...Object.values(pkg.devDependencies),

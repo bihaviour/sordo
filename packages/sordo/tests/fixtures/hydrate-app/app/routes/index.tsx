@@ -1,4 +1,4 @@
-import { Link } from "sordo/client";
+import { Link } from "@sordo/core/client";
 import { CounterButton, CounterRoot } from "../components/counter.tsx";
 import { readStart } from "../lib/db.server.ts";
 

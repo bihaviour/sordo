@@ -11,7 +11,7 @@ You review code changes in a Sordo project for violations of the framework's bri
 3. Islands must live in app/islands/.
 4. API routes export GET/POST/PUT/DELETE — never default-export handlers.
 5. Page routes return Response or a React element (rendered via `react-dom/server`).
-6. Middleware default-exports a `Middleware` (`(req, ctx, next) => Promise<Response>`) from `sordo/middleware`. Never `MiddlewareHandler` from `"hono"` — there is no Hono.
+6. Middleware default-exports a `Middleware` (`(req, ctx, next) => Promise<Response>`) from `@sordo/core/middleware`. Never `MiddlewareHandler` from `"hono"` — there is no Hono.
 7. Routes register through `Bun.serve({ routes })` (Bun target) or the framework's edge matcher (edge target). Never `app.use` / `app.get` — there is no Hono `app`.
 
 For each violation, cite the file:line and quote the offending code. Suggest the corrected form.

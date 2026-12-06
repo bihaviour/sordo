@@ -1,4 +1,4 @@
-import type { SordoContext } from "sordo/middleware";
+import type { SordoContext } from "@sordo/core/middleware";
 
 // API routes live under app/routes/api/ and export named HTTP methods
 // (GET/POST/…) that return a standard Response. `ctx.json()` is the thin
