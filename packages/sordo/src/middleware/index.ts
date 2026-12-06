@@ -9,13 +9,23 @@ import {
 	redirectResponse,
 } from "./response-helpers.ts";
 
+// Apps augment this to type their Worker bindings on the edge target:
+//   declare module "sordo" { interface SordoBindings { CMS: Fetcher } }
+// biome-ignore lint/suspicious/noEmptyInterface: declaration-merging seam
+export interface SordoBindings {}
+
 export interface SordoContext {
 	params: Record<string, string>;
 	// Framework-generated correlation id, populated before user middleware runs.
 	// User middleware/plugins read it; they MUST NOT re-generate it.
 	requestId: string;
 	cookies: unknown;
+	// Process env merged with the string vars/secrets from the Worker env on edge.
 	env: Record<string, string | undefined>;
+	// Raw Worker env (KV/R2/D1/service bindings) on edge; empty object on bun.
+	bindings: SordoBindings;
+	// Extends the request lifetime on edge; awaits nothing and swallows nothing on bun.
+	waitUntil(p: Promise<unknown>): void;
 	aiContext?: AiContext;
 	csrf?: { token(): string; verify(t: string | null): boolean };
 	vars: Record<string, unknown>;
@@ -62,7 +72,17 @@ export function makeContext(
 ): SordoContext {
 	let urlCache: URL | null = null;
 	let cookiesCache: unknown;
-	const env = runtimeEnv();
+	const { env: workerEnv, execCtx } = req as unknown as {
+		env?: unknown;
+		execCtx?: { waitUntil?: (p: Promise<unknown>) => void };
+	};
+	const bindings = (
+		workerEnv && typeof workerEnv === "object" ? workerEnv : {}
+	) as SordoBindings;
+	const env = { ...runtimeEnv() };
+	for (const [k, v] of Object.entries(bindings)) {
+		if (typeof v === "string") env[k] = v;
+	}
 
 	const ctx: SordoContext = {
 		params,
@@ -84,6 +104,14 @@ export function makeContext(
 			return cookiesCache;
 		},
 		env,
+		bindings,
+		waitUntil(p) {
+			if (typeof execCtx?.waitUntil === "function") {
+				execCtx.waitUntil(p);
+			} else {
+				p.catch(() => {});
+			}
+		},
 		vars: {},
 		get url() {
 			if (!urlCache) urlCache = new URL(req.url);

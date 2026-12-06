@@ -138,6 +138,24 @@ test("edge target emits a `export default { fetch }` worker module", async () =>
 	expect(source).toContain("fetch");
 });
 
+test("edge worker never contains build-time secrets", async () => {
+	const outDir = await makeOut();
+	created.push(outDir);
+	const SECRET = "sordo-test-secret-value-9f3a";
+	process.env.SORDO_TEST_SECRET = SECRET;
+	try {
+		const res = await build({
+			appDir: join(FIXTURES, "build-app/app"),
+			outDir,
+			target: "edge",
+			mode: "production",
+		});
+		expect(await Bun.file(res.serverEntry).text()).not.toContain(SECRET);
+	} finally {
+		delete process.env.SORDO_TEST_SECRET;
+	}
+});
+
 test.skipIf(process.platform === "win32")(
 	"bun.compile embeds assets + chunks and serves them with no dist sidecar",
 	async () => {

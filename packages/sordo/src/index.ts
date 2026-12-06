@@ -27,6 +27,7 @@ export { loadSecrets } from "./config/secrets.ts";
 export type {
 	Handler,
 	Middleware,
+	SordoBindings,
 	SordoContext,
 } from "./middleware/index.ts";
 export { compose, defineMiddleware, makeContext } from "./middleware/index.ts";
