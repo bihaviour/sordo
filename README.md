@@ -79,7 +79,7 @@ Each package is independently versioned via [changesets](https://github.com/chan
 bun changeset              # write a changeset for a change
 ```
 
-The release pipeline is defined in `.github/workflows/release.yml`. It waits for CI to succeed on `master` then runs `changeset publish` to release whatever is ahead of npm.
+Releases are manual: merge the "Version Packages" PR, then run the **Release** workflow (`.github/workflows/release.yml`) from `main` to publish whatever is ahead of npm. Merging to `main` never publishes.
 
 ## Framework docs
 

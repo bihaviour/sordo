@@ -80,28 +80,27 @@ bun changeset
 ```
 
 Commit the generated `.changeset/*.md` alongside your change and push normally —
-**there is no local version bump.** Versioning and publishing are fully owned by
-`.github/workflows/release.yml` (the [`changesets/action`](https://github.com/changesets/action)):
+**there is no local version bump.** Versioning is automated; **publishing is
+manual**:
 
-1. When changesets land on `master`, the action opens or updates a
-   **"Version Packages" PR** that applies `changeset version` (bumps + CHANGELOG).
-2. Merging that PR runs `changeset publish` — it publishes each package whose
-   version is ahead of npm, tags the release, and opens a GitHub Release.
+1. When changesets land on `main`, `.github/workflows/version-pr.yml` opens or
+   updates a **"Version Packages" PR** that applies `changeset version`
+   (bumps + CHANGELOG). It never publishes.
+2. Merge that PR, then run **Actions → Release → Run workflow** on `main`
+   (`.github/workflows/release.yml`). Tick `dry-run` first to preview. The run
+   fails while changesets are pending, and publishes only packages whose
+   version is ahead of npm.
 
-So a release is "merge the Version Packages PR," not a manual bump. This repo is
-**stable-only**: every release publishes to the npm `latest` tag. There is no
-prerelease channel and no changesets pre mode — `scripts/check-release-tag.ts`
-backstops this by failing if any package ever carries a prerelease version.
+Merging to `main` never publishes. This repo is **stable-only**: every release
+publishes to the npm `latest` tag. There is no prerelease channel and no
+changesets pre mode — `scripts/check-release-tag.ts` backstops this by failing
+if any package ever carries a prerelease version.
 
-**Manual release fallback.** The Version Packages PR is committed by
-`github-actions[bot]`, and GitHub does not reliably trigger the downstream
-Release workflow for a bot-authored merge. If a publish doesn't appear shortly
-after you merge that PR, trigger it by hand (the Release workflow also accepts a
-manual dispatch) and verify on the registry:
+From the CLI:
 
 ```sh
-gh workflow run Release --ref master
-npm view sordo dist-tags   # latest should be the new version
+gh workflow run Release --ref main
+npm view @sordo/core dist-tags   # latest should be the new version
 ```
 
 `changeset publish` is idempotent, so a manual run with nothing new to release
