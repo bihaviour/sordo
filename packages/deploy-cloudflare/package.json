@@ -1,6 +1,6 @@
 {
 	"name": "@sordo/deploy-cloudflare",
-	"version": "0.5.0",
+	"version": "1.0.0",
 	"description": "Deploy a Sordo edge build to Cloudflare Workers with Wrangler.",
 	"repository": {
 		"type": "git",
