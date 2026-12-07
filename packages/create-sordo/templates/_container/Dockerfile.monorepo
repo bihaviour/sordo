@@ -14,7 +14,12 @@ RUN bun --filter {{name}} build
 
 FROM base AS release
 ENV NODE_ENV=production
-COPY --from=build /app ./
+# Only what the app runs from, so other files at the root (.npmrc, local notes)
+# and other apps stay out of the image.
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/packages ./packages
+COPY --from=build /app/apps/{{name}} ./apps/{{name}}
 WORKDIR /app/apps/{{name}}
 EXPOSE 3000
 CMD ["bun", ".sordo/server/server-entry.js"]

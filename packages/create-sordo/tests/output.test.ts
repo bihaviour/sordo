@@ -123,7 +123,9 @@ describe("--monorepo", () => {
 		expect(dockerfile).toContain("bun --filter demo build");
 		expect(dockerfile).toContain("WORKDIR /app/apps/demo");
 		expect(existsSync(join(dir, "apps/demo/Dockerfile"))).toBe(false);
-		expect(existsSync(join(dir, ".dockerignore"))).toBe(true);
+		const ignore = await Bun.file(join(dir, ".dockerignore")).text();
+		expect(ignore).toContain("**/.env\n**/.env.*\n");
+		expect(dockerfile).not.toContain("COPY --from=build /app ./\n");
 	});
 });
 

@@ -119,6 +119,10 @@ A `Dockerfile` (+ `.dockerignore`) is included for the `bun` runtime:
 docker build -t {{name}} .
 docker run -p 3000:3000 {{name}}
 ```
+
+`.env` files are kept out of the image. Pass values at run time with
+`docker run --env-file .env`. Values listed in `env.public` are read at build
+time, so set those in the Dockerfile's build stage.
 <!-- /if -->
 <!-- if:deploy=cloudflare -->
 ## Deploy
