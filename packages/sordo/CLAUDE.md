@@ -44,7 +44,9 @@ Under Bun's isolated linker (the app's `react-dom` resolves into
 dependencies as store siblings, which preserved symlinks would hide.
 
 Templates wire dev mode via `setupDevClient({ appDir })` from `@sordo/core/dev`:
-it bundles islands in development, mutates a `ClientManifest` the renderer
+it bundles islands in development through `buildClient` (the client half of
+`build`: no server entry or server bundle, since dev SSR runs in-process — see
+#100), mutates a `ClientManifest` the renderer
 holds by reference, and returns a `BunRoutes` map for `/_sordo/client/*`.
 Pages emit hydration markers only when wrapped in `<Island name=…>` — direct
 island imports SSR fine but never hydrate.

@@ -1,9 +1,11 @@
+import { rm } from "node:fs/promises";
 import { bunAdapter } from "../adapters/bun.ts";
 import { edgeAdapter } from "../adapters/edge.ts";
 import type { Adapter } from "../adapters/types.ts";
 import { scanAgents, scanJobs, scanTools } from "../ai/scan.ts";
 import type { JobSummary, Plugin } from "../plugin/index.ts";
 import { scanRoutes } from "../router/filesystem.ts";
+import type { RouteEntry } from "../types.ts";
 import { type BuiltAsset, copyAssets } from "./assets.ts";
 import { generateClientEntry } from "./client-entry.ts";
 import { buildCss, type CssOption } from "./css.ts";
@@ -133,91 +135,18 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		}
 	}
 
-	const manifest: ClientManifest = { entry: null, islands: {}, pages: {} };
 	const frameworkRoot = resolveFrameworkRoot();
-	const hydratedPages = await scanHydratedPages(
+	const { manifest, clientBytes, hydratedPages } = await bundleClient({
+		appDir,
+		genDir,
+		clientOutDir,
+		frameworkRoot,
+		islands,
 		entries,
-		options.hydrate ?? "off",
-	);
-	let clientBytes: Record<string, number> = {};
-
-	const clientEntryPath = `${genDir}/client-entry.ts`;
-	await Bun.write(
-		clientEntryPath,
-		generateClientEntry(islands, { frameworkRoot }),
-	);
-	const pageEntryPaths = new Map<string, HydratedPage>();
-	for (const page of hydratedPages) {
-		const path = `${genDir}/${page.id}.ts`;
-		await Bun.write(path, generatePageEntry(page, { frameworkRoot }));
-		pageEntryPaths.set(path, page);
-	}
-
-	const entrypoints = [
-		...(islands.length > 0 ? [clientEntryPath] : []),
-		...pageEntryPaths.keys(),
-	];
-
-	// Zero-island, zero-hydrated-page project: write nothing to client/.
-	if (entrypoints.length > 0) {
-		// Under `bun test`, the process's first Bun.build that resolves several
-		// absolute route paths can spuriously report "Could not resolve".
-		// Resolving them once through the runtime resolver primes the shared cache.
-		for (const file of [
-			...islands.map((i) => i.filePath),
-			...hydratedPages.map((p) => p.entry.filePath),
-		]) {
-			Bun.resolveSync(file, appDir);
-		}
-		// One build for islands + every page so React and shared components
-		// land in common chunks instead of one copy per entry.
-		const clientResult = await Bun.build({
-			entrypoints,
-			target: "browser",
-			splitting: true,
-			minify: mode === "production",
-			outdir: clientOutDir,
-			naming: "[name]-[hash].[ext]",
-			// React picks its dev or prod build from NODE_ENV; without this the
-			// browser bundle ships React's development build in production.
-			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
-			throw: false,
-			plugins: [
-				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
-			],
-		});
-
-		if (!clientResult.success) {
-			const msgs = clientResult.logs
-				.map((l) => l.message ?? String(l))
-				.join("\n");
-			throw new Error(`sordo build: client bundle failed\n${msgs}`);
-		}
-
-		populateClientManifest(
-			manifest,
-			clientResult.outputs,
-			islands,
-			hydratedPages,
-			clientOutDir,
-		);
-		clientBytes = await measurePageBytes(manifest.pages, clientOutDir);
-	}
-
-	if (options.css !== undefined) {
-		const css =
-			typeof options.css === "string"
-				? absolutize(options.css)
-				: { ...options.css, entry: absolutize(options.css.entry) };
-		const cssOut = await buildCss({
-			css,
-			appDir,
-			clientOutDir,
-			publicPrefix: PUBLIC_PREFIX,
-			mode,
-		});
-		manifest.css = cssOut.href;
-	}
+		hydrate: options.hydrate ?? "off",
+		mode,
+		css: options.css,
+	});
 
 	// Listed once here: the inline list below and adapter.emit both read it.
 	const assets = await copyAssets(appDir, outDir, { write: !compile });
@@ -386,6 +315,147 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	}
 
 	return result;
+}
+
+export interface ClientBuildOptions {
+	appDir: string;
+	outDir?: string;
+	mode?: "development" | "production";
+	hydrate?: HydrateDefault;
+	css?: CssOption;
+}
+
+export interface ClientBuildResult {
+	clientManifest: ClientManifest;
+	clientBytes: Record<string, number>;
+}
+
+// The client half of `build`: islands, hydrated pages and the CSS sheet, with
+// no server entry, server bundle or adapter output. `sordo dev` needs only
+// this — SSR runs in-process there — and bundling the server entry inside the
+// `bun --hot` child is what broke dev under Bun's isolated linker (#100).
+export async function buildClient(
+	options: ClientBuildOptions,
+): Promise<ClientBuildResult> {
+	const appDir = absolutize(options.appDir);
+	const outDir = absolutize(options.outDir ?? ".sordo");
+	const clientOutDir = `${outDir}/client`;
+	await rm(clientOutDir, { recursive: true, force: true });
+
+	const { manifest, clientBytes } = await bundleClient({
+		appDir,
+		genDir: `${appDir}/sordo-gen`,
+		clientOutDir,
+		frameworkRoot: resolveFrameworkRoot(),
+		islands: await scanIslands(appDir),
+		entries: await scanRoutes(appDir),
+		hydrate: options.hydrate ?? "off",
+		mode: options.mode ?? "production",
+		css: options.css,
+	});
+	return { clientManifest: manifest, clientBytes };
+}
+
+interface BundleClientOptions {
+	appDir: string;
+	genDir: string;
+	clientOutDir: string;
+	frameworkRoot: string;
+	islands: IslandEntry[];
+	entries: RouteEntry[];
+	hydrate: HydrateDefault;
+	mode: "development" | "production";
+	css: CssOption | undefined;
+}
+
+async function bundleClient(opts: BundleClientOptions): Promise<{
+	manifest: ClientManifest;
+	clientBytes: Record<string, number>;
+	hydratedPages: HydratedPage[];
+}> {
+	const { appDir, genDir, clientOutDir, frameworkRoot, islands, mode } = opts;
+	const manifest: ClientManifest = { entry: null, islands: {}, pages: {} };
+	const hydratedPages = await scanHydratedPages(opts.entries, opts.hydrate);
+	let clientBytes: Record<string, number> = {};
+
+	const clientEntryPath = `${genDir}/client-entry.ts`;
+	await Bun.write(
+		clientEntryPath,
+		generateClientEntry(islands, { frameworkRoot }),
+	);
+	const pageEntryPaths = new Map<string, HydratedPage>();
+	for (const page of hydratedPages) {
+		const path = `${genDir}/${page.id}.ts`;
+		await Bun.write(path, generatePageEntry(page, { frameworkRoot }));
+		pageEntryPaths.set(path, page);
+	}
+
+	const entrypoints = [
+		...(islands.length > 0 ? [clientEntryPath] : []),
+		...pageEntryPaths.keys(),
+	];
+
+	// Zero-island, zero-hydrated-page project: write nothing to client/.
+	if (entrypoints.length > 0) {
+		// Under `bun test`, the process's first Bun.build that resolves several
+		// absolute route paths can spuriously report "Could not resolve".
+		// Resolving them once through the runtime resolver primes the shared cache.
+		for (const file of [
+			...islands.map((i) => i.filePath),
+			...hydratedPages.map((p) => p.entry.filePath),
+		]) {
+			Bun.resolveSync(file, appDir);
+		}
+		// One build for islands + every page so React and shared components
+		// land in common chunks instead of one copy per entry.
+		const clientResult = await Bun.build({
+			entrypoints,
+			target: "browser",
+			splitting: true,
+			minify: mode === "production",
+			outdir: clientOutDir,
+			naming: "[name]-[hash].[ext]",
+			// React picks its dev or prod build from NODE_ENV; without this the
+			// browser bundle ships React's development build in production.
+			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
+			throw: false,
+			plugins: [
+				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
+			],
+		});
+
+		if (!clientResult.success) {
+			const msgs = clientResult.logs
+				.map((l) => l.message ?? String(l))
+				.join("\n");
+			throw new Error(`sordo build: client bundle failed\n${msgs}`);
+		}
+
+		populateClientManifest(
+			manifest,
+			clientResult.outputs,
+			islands,
+			hydratedPages,
+			clientOutDir,
+		);
+		clientBytes = await measurePageBytes(manifest.pages, clientOutDir);
+	}
+
+	if (opts.css !== undefined) {
+		const css =
+			typeof opts.css === "string"
+				? absolutize(opts.css)
+				: { ...opts.css, entry: absolutize(opts.css.entry) };
+		const cssOut = await buildCss({
+			css,
+			appDir,
+			clientOutDir,
+			publicPrefix: PUBLIC_PREFIX,
+			mode,
+		});
+		manifest.css = cssOut.href;
+	}
+	return { manifest, clientBytes, hydratedPages };
 }
 
 // Workers static assets answer before the Worker runs, so a root-mounted
