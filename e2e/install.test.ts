@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Subprocess } from "bun";
 
 // Exercises the framework the way a user gets it: packed tarballs, scaffolded
 // by the packed @sordo/create, installed into a workspace that uses Bun's
@@ -12,8 +11,9 @@ import type { Subprocess } from "bun";
 const REPO = resolve(import.meta.dir, "..");
 const PACKAGES = ["sordo", "create-sordo", "deploy-cloudflare"] as const;
 const APP = "app";
-const STEP_TIMEOUT_MS = 180_000;
 const BOOT_DEADLINE_MS = 60_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+const KILL_GRACE_MS = 5_000;
 
 const root = mkdtempSync(join(tmpdir(), "sordo-e2e-install-"));
 const packs = join(root, "packs");
@@ -65,8 +65,11 @@ function freePort(): number {
 	return port;
 }
 
+function get(url: string): Promise<Response> {
+	return fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+}
+
 interface Server {
-	proc: Subprocess<"ignore", "pipe", "pipe">;
 	base: string;
 	log: () => Promise<string>;
 }
@@ -74,26 +77,32 @@ interface Server {
 async function boot(command: "start" | "dev"): Promise<Server> {
 	const port = freePort();
 	const base = `http://127.0.0.1:${port}`;
+	// A file, not a pipe: nobody drains a pipe while the server runs, and
+	// `sordo dev`'s re-exec'd child would hold it open past the parent's exit.
+	const logFile = Bun.file(join(root, `${command}-${port}.log`));
 	const proc = Bun.spawn(["bun", sordoBin, command, "--port", String(port)], {
 		cwd: appDir,
 		stdin: "ignore",
-		stdout: "pipe",
-		stderr: "pipe",
+		stdout: logFile,
+		stderr: logFile,
 		env: { ...process.env, NO_COLOR: "1" },
 	});
 	const log = async () => {
 		proc.kill("SIGTERM");
-		await proc.exited;
-		const [out, err] = await Promise.all([
-			new Response(proc.stdout).text(),
-			new Response(proc.stderr).text(),
+		const exited = await Promise.race([
+			proc.exited.then(() => true),
+			Bun.sleep(KILL_GRACE_MS).then(() => false),
 		]);
-		return out + err;
+		if (!exited) {
+			proc.kill("SIGKILL");
+			await proc.exited;
+		}
+		return logFile.text();
 	};
 	const deadline = Date.now() + BOOT_DEADLINE_MS;
 	while (Date.now() < deadline && proc.exitCode === null) {
-		const res = await fetch(`${base}/`).catch(() => undefined);
-		if (res?.ok) return { proc, base, log };
+		const res = await get(`${base}/`).catch(() => undefined);
+		if (res?.ok) return { base, log };
 		await Bun.sleep(250);
 	}
 	throw new Error(`sordo ${command} did not serve ${base}/\n${await log()}`);
@@ -154,7 +163,7 @@ beforeAll(async () => {
 	});
 	await Bun.write(join(appDir, "public", "robots.txt"), "User-agent: *\n");
 	await run(["bun", "install"], workspace);
-}, STEP_TIMEOUT_MS);
+});
 
 afterAll(() => {
 	rmSync(root, { recursive: true, force: true });
@@ -172,50 +181,42 @@ test("@sordo packages resolve from the packed tarballs", async () => {
 	expect(proc.stdout.toString()).toContain("/node_modules/.bun/@sordo+core@");
 });
 
-test(
-	"tsc --noEmit passes on the scaffolded app",
-	async () => {
-		await run(["bun", "run", "typecheck"], appDir);
-	},
-	STEP_TIMEOUT_MS,
-);
+test("tsc --noEmit passes on the scaffolded app", async () => {
+	await run(["bun", "run", "typecheck"], appDir);
+});
 
-test(
-	"sordo build succeeds",
-	async () => {
-		await run(["bun", sordoBin, "build"], appDir);
-	},
-	STEP_TIMEOUT_MS,
-);
+test("sordo build succeeds", async () => {
+	await run(["bun", sordoBin, "build"], appDir);
+});
 
 describe("sordo start", () => {
 	let server: Server;
 
 	beforeAll(async () => {
 		server = await boot("start");
-	}, STEP_TIMEOUT_MS);
+	});
 
 	afterAll(async () => {
 		await server?.log();
 	});
 
 	test("serves /", async () => {
-		const res = await fetch(`${server.base}/`);
+		const res = await get(`${server.base}/`);
 		expect(res.status).toBe(200);
 		expect(res.headers.get("content-type")).toContain("text/html");
 	});
 
 	test("serves an API route", async () => {
-		const res = await fetch(`${server.base}/api/health`);
+		const res = await get(`${server.base}/api/health`);
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({ ok: true });
 	});
 
 	test("serves a client chunk under /_sordo/client/", async () => {
-		const html = await (await fetch(`${server.base}/`)).text();
+		const html = await (await get(`${server.base}/`)).text();
 		const chunk = html.match(/\/_sordo\/client\/[^"']+\.js/)?.[0];
 		expect(chunk).toBeDefined();
-		const res = await fetch(`${server.base}${chunk}`);
+		const res = await get(`${server.base}${chunk}`);
 		expect(res.status).toBe(200);
 		expect(res.headers.get("content-type")).toContain("javascript");
 	});
@@ -223,7 +224,7 @@ describe("sordo start", () => {
 	// #106: `sordo start` does not serve public/. Flips to a failure once fixed;
 	// drop `.failing` then.
 	test.failing("serves a public/ file (#106)", async () => {
-		const res = await fetch(`${server.base}/robots.txt`);
+		const res = await get(`${server.base}/robots.txt`);
 		expect(res.status).toBe(200);
 		expect(await res.text()).toBe("User-agent: *\n");
 	});
@@ -231,16 +232,12 @@ describe("sordo start", () => {
 
 // #100: `sordo dev` fails intermittently under isolated installs, so neither a
 // pass nor a fail is stable enough to assert. Run it with `bun test --todo`.
-test.todo(
-	"sordo dev serves / (#100)",
-	async () => {
-		const server = await boot("dev");
-		try {
-			const res = await fetch(`${server.base}/`);
-			expect(res.status).toBe(200);
-		} finally {
-			await server.log();
-		}
-	},
-	STEP_TIMEOUT_MS,
-);
+test.todo("sordo dev serves / (#100)", async () => {
+	const server = await boot("dev");
+	try {
+		const res = await get(`${server.base}/`);
+		expect(res.status).toBe(200);
+	} finally {
+		await server.log();
+	}
+});
