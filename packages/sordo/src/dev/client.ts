@@ -1,7 +1,9 @@
+import { copyAssets } from "../build/assets.ts";
 import type { CssOption } from "../build/css.ts";
 import { buildClient, type ClientManifest } from "../build/index.ts";
 import type { HydrateDefault } from "../build/page-entry.ts";
 import { loadConfig } from "../config/load.ts";
+import { publicFileRoutes } from "../server/public-files.ts";
 import type { BunRoutes } from "../types.ts";
 
 export interface SetupDevClientOptions {
@@ -24,7 +26,7 @@ export interface DevClient {
 const PUBLIC_PREFIX = "/_sordo/client/";
 
 // Bundles islands in development (no minify) and serves the chunks under
-// `/_sordo/client/*`. The returned `manifest` is what `createRenderer`
+// `/_sordo/client/*`, plus app/public at the site root. The returned `manifest` is what `createRenderer`
 // needs to emit a `<script>` tag that hydrates the islands in the browser —
 // without it, dev pages SSR fine but never wake up client-side.
 export async function setupDevClient(
@@ -77,8 +79,16 @@ export async function setupDevClient(
 		return new Response(file, { headers: { "Content-Type": ctype } });
 	};
 
+	// Listed at startup; `sordo dev` restarts when a public/ file appears.
+	const publicAssets = await copyAssets(appDir, outDir, { write: false });
 	const routes: BunRoutes = {
 		[`${PUBLIC_PREFIX}*`]: serveFile as unknown as BunRoutes[string],
+		...publicFileRoutes(
+			`${appDir}/public`,
+			publicAssets.map((a) => ({
+				rel: a.publicPath.replace(/^\/_sordo\/assets\//, ""),
+			})),
+		),
 	};
 
 	return { manifest, routes, rebuild };

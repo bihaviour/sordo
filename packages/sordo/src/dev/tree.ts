@@ -11,6 +11,8 @@ import { type FSWatcher, watch } from "node:fs";
 // (write a temp file, rename it over the original) don't cause restarts.
 
 const SOURCE_GLOB = "**/*.{ts,tsx,js,jsx,mts,mjs,cts,cjs}";
+// public/ routes are listed at startup, whatever the file type.
+const GLOBS = [SOURCE_GLOB, "public/**/*"];
 const DEBOUNCE_MS = 75;
 // FSEvents can drop an event when it coalesces with a burst of writes (the
 // dev build rewriting .sordo/ right as a route is added), leaving the new
@@ -37,11 +39,13 @@ export interface AppTreeWatcher {
 
 export function snapshotAppTree(appDir: string): Set<string> {
 	const files = new Set<string>();
-	const glob = new Bun.Glob(SOURCE_GLOB);
 	try {
-		// `dot: false` (the default) keeps the `.sordo` build output out.
-		for (const rel of glob.scanSync({ cwd: appDir, onlyFiles: true })) {
-			if (!ignored(rel)) files.add(rel);
+		for (const pattern of GLOBS) {
+			// `dot: false` (the default) keeps the `.sordo` build output out.
+			const glob = new Bun.Glob(pattern);
+			for (const rel of glob.scanSync({ cwd: appDir, onlyFiles: true })) {
+				if (!ignored(rel)) files.add(rel);
+			}
 		}
 	} catch {
 		// Missing app dir: an empty tree; a later `mkdir app` shows up as a change.

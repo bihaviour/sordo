@@ -23,7 +23,8 @@ export function now(): number {
 	return performance.now();
 }
 
-// The response finalizer: flushes Set-Cookie headers, echoes the request id as
+// The response finalizer: header-additive, so the body, status and content type
+// reach the client as the handler made them (#108). It flushes Set-Cookie headers, echoes the request id as
 // X-Request-Id, and (in dev only) emits Server-Timing. Handler-set X-Request-Id
 // and Server-Timing headers are never overwritten. `dev` comes from the router,
 // never from NODE_ENV: on Workers with nodejs_compat `process.env` exists but
@@ -34,19 +35,35 @@ export function finalizeResponse(
 	opts: { startMs: number; dev?: boolean },
 ): Response {
 	const cookieValues = collectSetCookieHeaders(ctx.cookies);
+	const addHeaders = (headers: Headers): void => {
+		for (const v of cookieValues) headers.append("Set-Cookie", v);
+		if (!headers.has("X-Request-Id")) {
+			headers.set("X-Request-Id", ctx.requestId);
+		}
+		if (opts.dev === true && !headers.has("Server-Timing")) {
+			const ms = now() - opts.startMs;
+			headers.set("Server-Timing", `total;dur=${ms.toFixed(1)}`);
+		}
+	};
+
+	// Bun infers a string or Blob body's content type only while the body is
+	// intact, so an untyped response is cloned, never rebuilt from its stream.
+	// Cloned, not mutated: a handler may hand out the same object twice.
+	if (!res.headers.has("content-type")) {
+		const copy = res.clone();
+		try {
+			addHeaders(copy.headers);
+			// Stops a streamed body from buffering into the unread original.
+			void res.body?.cancel().catch(() => {});
+			return copy;
+		} catch {
+			// Immutable headers (a proxied fetch on edge): rebuild from the copy.
+			res = copy;
+		}
+	}
+
 	const headers = new Headers(res.headers);
-
-	for (const v of cookieValues) headers.append("Set-Cookie", v);
-
-	if (!headers.has("X-Request-Id")) {
-		headers.set("X-Request-Id", ctx.requestId);
-	}
-
-	if (opts.dev === true && !headers.has("Server-Timing")) {
-		const ms = now() - opts.startMs;
-		headers.set("Server-Timing", `total;dur=${ms.toFixed(1)}`);
-	}
-
+	addHeaders(headers);
 	return new Response(res.body, {
 		status: res.status,
 		statusText: res.statusText,

@@ -25,6 +25,8 @@ export interface ServerEntryInput {
 	// `env.required` names, checked at boot (bun) or on the first request
 	// (edge), never at build.
 	requiredEnv?: string[];
+	// public/ files the non-compiled bun server serves from <outDir>/assets.
+	publicFiles?: Array<{ rel: string; etag: string }>;
 	/** Emit Bun.embeddedFiles static-map wiring (bun + --compile only). */
 	compile?: boolean;
 }
@@ -79,15 +81,26 @@ for (const [route, id] of Object.entries(EMBEDDED_ASSET_PATHS)) {
 	const inline = input.inlineAssets;
 	const inlineImports = inline
 		? `import { INLINE_ASSETS } from ${JSON.stringify(inline.macroPath)} with { type: "macro" }
-import { inlineAssetRoutes, matchInlineAsset } from ${fwImport("server/inline-assets.ts")}
-const INLINE_ASSET_DATA = await INLINE_ASSETS(${JSON.stringify(inline.listPath)})`
+import { inlineAssetRoutes, matchInlineAsset, withAliases } from ${fwImport("server/inline-assets.ts")}
+const INLINE_ASSET_DATA = withAliases(await INLINE_ASSETS(${JSON.stringify(inline.listPath)}))`
 		: "";
 	// Compile mode embeds client/ in the binary, so the build only passes
 	// `inlineAssets` for non-compiled servers.
+	const publicFiles = input.publicFiles ?? [];
+	const publicImport = publicFiles.length
+		? `import { publicFileRoutes } from ${fwImport("server/public-files.ts")}`
+		: "";
+	// <outDir>/assets, relative to the bundle so the build output can move.
+	const staticSources = [
+		inline ? "...inlineAssetRoutes(INLINE_ASSET_DATA)" : "",
+		publicFiles.length
+			? `...publicFileRoutes(import.meta.dir + "/../assets", ${JSON.stringify(publicFiles)})`
+			: "",
+	].filter(Boolean);
 	const staticRoutesExpr = emitEmbedded
 		? "__staticMap"
-		: inline
-			? "inlineAssetRoutes(INLINE_ASSET_DATA)"
+		: staticSources.length
+			? `{ ${staticSources.join(", ")} }`
 			: null;
 
 	// Workaround: Bun.build can fail to resolve a `.tsx` import when a sibling
@@ -239,6 +252,7 @@ import { setPublicEnv${target === "bun" ? ", validateRequiredEnv, MissingEnv" : 
 ${target === "edge" ? `import { createEdgeFetch } from ${fwImport("server/edge-fetch.ts")}` : `import { startServer } from ${fwImport("server/index.ts")}`}
 ${embeddedImport}
 ${inlineImports}
+${publicImport}
 
 const ROUTE_TABLE = await ROUTES(${appDirLiteral})
 setPublicEnv(${publicEnvValues})

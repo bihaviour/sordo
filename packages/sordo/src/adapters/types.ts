@@ -9,6 +9,8 @@ export interface AdapterContext {
 	compile?: boolean;
 	/** edge only: where client chunks + public assets are served from. */
 	edgeAssets?: "inline" | "external";
+	// Build-time constants; --compile bundles from source and needs them again.
+	define?: Record<string, string>;
 }
 
 export interface AdapterBuildInput {

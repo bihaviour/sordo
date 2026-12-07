@@ -39,7 +39,7 @@ export function makeMatcher(
 
 // A malformed escape keeps its raw form here; the route wrapper answers the
 // request with 400 before any handler sees it.
-function safeDecode(segment: string): string {
+export function safeDecode(segment: string): string {
 	try {
 		return decodeURIComponent(segment);
 	} catch {
@@ -95,7 +95,10 @@ export async function dispatch(
 				) => Response | Promise<Response>
 			)(augmented);
 		}
-		return new Response("Method Not Allowed", { status: 405 });
+		return new Response("Method Not Allowed", {
+			status: 405,
+			headers: { "Content-Type": "text/plain; charset=utf-8" },
+		});
 	}
 	return null;
 }

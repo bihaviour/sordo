@@ -15,7 +15,7 @@ export interface ServerOptions {
 	fallback: (req: Request) => Response | Promise<Response>;
 	dev?: boolean;
 	devServer?: DevServer;
-	staticRoutes?: Record<string, Response>;
+	staticRoutes?: BunRoutes;
 	/** Suppress the bound-URL log line; the caller will print its own banner. */
 	quiet?: boolean;
 }
@@ -27,7 +27,7 @@ export interface ServerHandle {
 
 // Build the routes table Bun.serve will receive (including dev-only internals).
 function buildRoutes(opts: ServerOptions): BunRoutes {
-	const routes: BunRoutes = { ...(opts.staticRoutes ?? {}), ...opts.routes };
+	const routes: BunRoutes = { ...opts.staticRoutes, ...opts.routes };
 	if (opts.dev) {
 		routes["/__sordo_open"] = ((req: Request) =>
 			handleOpenInEditor(req)) as unknown as (typeof routes)[string];

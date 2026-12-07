@@ -22,6 +22,7 @@ import type {
 	SordoContext,
 } from "../types.ts";
 import { HTTP_METHODS } from "../types.ts";
+import { safeDecode } from "./match.ts";
 
 export interface RouterOptions {
 	appDir: string;
@@ -161,7 +162,7 @@ export async function createCompiledRouter(
 				routes,
 				entry.bunPattern,
 				{ GET: wrap(handler, middlewareChain) },
-				{ dev, renderNotFound },
+				{ dev, renderNotFound, catchAll: catchAllName(entry) },
 			);
 		} else {
 			const mod = (preloadedModules?.[entry.filePath] ??
@@ -187,7 +188,11 @@ export async function createCompiledRouter(
 						`(GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD).`,
 				);
 			}
-			attach(routes, entry.bunPattern, methodMap, { dev, renderNotFound });
+			attach(routes, entry.bunPattern, methodMap, {
+				dev,
+				renderNotFound,
+				catchAll: catchAllName(entry),
+			});
 		}
 	}
 
@@ -219,6 +224,8 @@ export async function createCompiledRouter(
 interface AttachOptions {
 	dev: boolean;
 	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>;
+	// `name` of the route's `[...name]` segment.
+	catchAll?: string;
 }
 
 type BunMethodHandler = (
@@ -231,14 +238,14 @@ function attach(
 	methodMap: Partial<Record<HTTPMethod, Handler>>,
 	opts: AttachOptions,
 ): void {
-	const { dev, renderNotFound } = opts;
+	const { dev, renderNotFound, catchAll } = opts;
 	const existing = routes[pattern];
 	const bunWrapped: Record<string, BunMethodHandler> = {};
 	for (const [m, h] of Object.entries(methodMap)) {
 		if (!h) continue;
 		bunWrapped[m] = async (req) => {
 			const startMs = now();
-			const params = req.params ?? {};
+			const params = withCatchAll(pattern, catchAll, req);
 			const ctx = makeContext(req, params, renderNotFound);
 			const res = isMalformedPath(ctx.url.pathname)
 				? badRequestResponse()
@@ -257,6 +264,29 @@ function attach(
 		merged.HEAD = async (req) => withoutBody(await get(req));
 	}
 	routes[pattern] = merged as unknown as (typeof routes)[string];
+}
+
+function catchAllName(entry: RouteEntry): string | undefined {
+	return entry.segments.find((s) => s.kind === "catchall")?.name;
+}
+
+// Bun.serve reports no param for `*`, so the suffix is read from the path on
+// both targets: `params.<name>`, with `params["*"]` as an alias (#109).
+function withCatchAll(
+	pattern: string,
+	name: string | undefined,
+	req: Request & { params?: Record<string, string> },
+): Record<string, string> {
+	const params = req.params ?? {};
+	if (!pattern.endsWith("/*")) return params;
+	const depth = pattern.split("/").filter(Boolean).length - 1;
+	const rest = new URL(req.url).pathname
+		.split("/")
+		.filter(Boolean)
+		.slice(depth)
+		.map(safeDecode)
+		.join("/");
+	return { ...params, "*": rest, ...(name ? { [name]: rest } : {}) };
 }
 
 async function withoutBody(res: Response): Promise<Response> {
