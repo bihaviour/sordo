@@ -302,9 +302,17 @@ test("edge + external assets writes worker-assets and keeps bytes out of worker.
 	});
 
 	const dir = join(externalOut, "worker-assets");
-	const manifest = (await Bun.file(
-		join(dir, "manifest.json"),
-	).json()) as Record<string, { hash: string; bytes: number }>;
+	const manifestPath = join(externalOut, "worker-assets-manifest.json");
+	const manifest = (await Bun.file(manifestPath).json()) as Record<
+		string,
+		{ hash: string; bytes: number }
+	>;
+	// Everything in the assets directory is public, so no inventory there (#121).
+	expect(await Bun.file(join(dir, "manifest.json")).exists()).toBeFalse();
+	expect(
+		await Bun.file(join(dir, "_sordo/manifest.json")).exists(),
+	).toBeFalse();
+	expect(external.artifacts).toContain(manifestPath);
 	const urls = Object.keys(manifest);
 	expect(urls.some((u) => u.startsWith("/_sordo/client/"))).toBeTrue();
 	expect(urls).toContain("/_sordo/assets/robots.txt");
@@ -397,8 +405,25 @@ test("external assets keep a public manifest.json and _headers and record them",
 	const headers = await Bun.file(join(dir, "_headers")).text();
 	expect(headers).toContain("X-Frame-Options: DENY");
 	expect(headers).toContain("immutable");
-	const manifest = await Bun.file(join(dir, "_sordo/manifest.json")).json();
+	const manifest = await Bun.file(
+		join(out, "worker-assets-manifest.json"),
+	).json();
 	expect(Object.keys(manifest)).toEqual(
 		expect.arrayContaining(["/manifest.json", "/_headers"]),
 	);
+
+	// An inline rebuild leaves nothing behind for a deploy to pick up.
+	await edgeAdapter.emit(
+		{
+			serverEntryOut: `${out}/server.js`,
+			serverEntrySrc: "",
+			assets: [],
+			clientOutDir: `${out}/no-client`,
+		},
+		{ appDir: out, outDir: out, mode: "production" },
+	);
+	expect(await Bun.file(join(dir, "_headers")).exists()).toBeFalse();
+	expect(
+		await Bun.file(join(out, "worker-assets-manifest.json")).exists(),
+	).toBeFalse();
 });

@@ -32,10 +32,15 @@ export const edgeAdapter: Adapter = {
 		const bytes = await Bun.file(input.serverEntryOut).bytes();
 		await Bun.write(workerPath, bytes);
 		const extraFiles = [workerPath];
+		const assetsDir = `${ctx.outDir}/worker-assets`;
+		const manifestPath = `${ctx.outDir}/worker-assets-manifest.json`;
+		// A previous external build's output must not be deployed with an inline one.
+		await Bun.$`rm -rf ${assetsDir} ${manifestPath}`.quiet();
 		if (ctx.edgeAssets === "external") {
-			extraFiles.push(
-				await writeExternalAssets(input, `${ctx.outDir}/worker-assets`),
-			);
+			const manifest = await writeExternalAssets(input, assetsDir);
+			// Outside the assets directory: everything in there is public (#121).
+			await Bun.write(manifestPath, JSON.stringify(manifest, null, 2));
+			extraFiles.push(assetsDir, manifestPath);
 		}
 		return {
 			serverEntry: workerPath,
@@ -54,20 +59,18 @@ export const edgeAdapter: Adapter = {
 async function writeExternalAssets(
 	input: AdapterBuildInput,
 	dir: string,
-): Promise<string> {
-	await Bun.$`rm -rf ${dir}`.quiet();
+): Promise<Record<string, { hash: string; bytes: number }>> {
 	const manifest: Record<string, { hash: string; bytes: number }> = {};
 	const rootFiles = input.assets.map((a) => ({
 		url: a.publicPath.replace(/^\/_sordo\/assets\//, "/"),
 		src: a.src,
 	}));
-	const reserved = new Set(["/_headers", "/manifest.json"]);
 	const files: { url: string; src: string }[] = [
 		...(input.clientOutDir
 			? await collectClientChunks(input.clientOutDir)
 			: []),
 		...input.assets.map((a) => ({ url: a.publicPath, src: a.src })),
-		...rootFiles.filter((f) => !reserved.has(f.url)),
+		...rootFiles.filter((f) => f.url !== "/_headers"),
 	];
 	for (const { url, src } of files) {
 		const bytes = await Bun.file(src).bytes();
@@ -85,23 +88,7 @@ async function writeExternalAssets(
 	await Bun.write(`${dir}/_headers`, headers);
 	if (userHeaders)
 		record(manifest, "/_headers", new TextEncoder().encode(headers));
-	const userManifest = rootFiles.find((f) => f.url === "/manifest.json");
-	if (userManifest) {
-		record(
-			manifest,
-			"/manifest.json",
-			await Bun.file(userManifest.src).bytes(),
-		);
-	}
-	const manifestJson = JSON.stringify(manifest, null, 2);
-	await Bun.write(`${dir}/_sordo/manifest.json`, manifestJson);
-	// The root copy is what deploy plugins probe for; a public/manifest.json
-	// (a web app manifest) takes the root path instead.
-	await Bun.write(
-		`${dir}/manifest.json`,
-		userManifest ? Bun.file(userManifest.src) : manifestJson,
-	);
-	return dir;
+	return manifest;
 }
 
 function record(

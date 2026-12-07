@@ -32,6 +32,9 @@ export interface CloudflareDeployOptions {
 const PLUGIN_NAME = "@sordo/deploy-cloudflare";
 const WRANGLER_CONFIGS = ["wrangler.jsonc", "wrangler.json", "wrangler.toml"];
 const WORKERS_DEV_URL = /https:\/\/[\w.-]+\.workers\.dev\S*/;
+// React 19's server build creates a MessageChannel at module scope, which
+// workerd only exposes from this date; older Workers fail at startup (#122).
+const MIN_COMPATIBILITY_DATE = "2025-08-15";
 
 const spawnRunner: Runner = async (cmd, cwd) => {
 	const proc = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
@@ -77,9 +80,10 @@ async function generateConfig(
 	cwd: string,
 	options: CloudflareDeployOptions,
 ): Promise<string> {
-	const hasAssets = await Bun.file(
-		join(outDir, "worker-assets", "manifest.json"),
-	).exists();
+	// The second path is where @sordo/core 1.0.x wrote the manifest.
+	const hasAssets =
+		(await Bun.file(join(outDir, "worker-assets-manifest.json")).exists()) ||
+		(await Bun.file(join(outDir, "worker-assets", "manifest.json")).exists());
 	const name = await workerName(cwd, options.name);
 	const config: Record<string, unknown> = {
 		name,
@@ -98,6 +102,49 @@ async function generateConfig(
 	const path = join(outDir, "wrangler.generated.jsonc");
 	await Bun.write(path, `${JSON.stringify(config, null, 2)}\n`);
 	return path;
+}
+
+interface WranglerConfig {
+	compatibility_date?: unknown;
+	env?: Record<string, { compatibility_date?: unknown }>;
+}
+
+// Strings are matched first so a `//` or `,}` inside one survives.
+function parseJsonc(text: string): unknown {
+	const strip = (src: string, re: RegExp) =>
+		src.replace(re, (_m, str: string | undefined) => str ?? "");
+	const noComments = strip(
+		text,
+		/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+	);
+	return JSON.parse(strip(noComments, /("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g));
+}
+
+// The date wrangler will deploy with, or undefined when it cannot be read; the
+// check is advisory, so a config wrangler rejects is left for wrangler to report.
+async function compatibilityDate(
+	configPath: string,
+	options: CloudflareDeployOptions,
+): Promise<string | undefined> {
+	const args = options.args ?? [];
+	const flag = args.indexOf("--compatibility-date");
+	if (flag !== -1) return args[flag + 1];
+	const inline = args.find((a) => a.startsWith("--compatibility-date="));
+	if (inline) return inline.slice(inline.indexOf("=") + 1);
+	let config: WranglerConfig;
+	try {
+		const text = await Bun.file(configPath).text();
+		config = (
+			configPath.endsWith(".toml") ? Bun.TOML.parse(text) : parseJsonc(text)
+		) as WranglerConfig;
+	} catch {
+		return undefined;
+	}
+	const env = options.wranglerEnv
+		? config.env?.[options.wranglerEnv]
+		: undefined;
+	const date = env?.compatibility_date ?? config.compatibility_date;
+	return typeof date === "string" ? date : undefined;
 }
 
 export function cloudflare(
@@ -128,6 +175,13 @@ export function cloudflare(
 			} else {
 				configPath = await generateConfig(outDir, ctx.cwd, options);
 				ctx.logger.info(`no wrangler config found; generated ${configPath}`);
+			}
+
+			const date = await compatibilityDate(configPath, options);
+			if (date && date < MIN_COMPATIBILITY_DATE) {
+				ctx.logger.warn(
+					`compatibility_date ${date} is older than ${MIN_COMPATIBILITY_DATE}: the Worker will fail at startup with "MessageChannel is not defined"`,
+				);
 			}
 
 			const dryRun = options.dryRun ?? process.env.SORDO_DEPLOY_DRY_RUN === "1";

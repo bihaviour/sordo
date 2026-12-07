@@ -79,8 +79,9 @@ last line. Point wrangler's `main` at it (see the `wrangler.jsonc` below).
 Client chunks, CSS and `public/` files are inlined into `worker.js` by
 default. Set `adapter: { edge: { assets: "external" } }` to write them (and
 `public/`) to `.sordo/worker-assets/` instead — URL paths mirror the directory,
-with a `_headers` file and `manifest.json` — and upload that directory as
-Workers static assets. The build reports the inlined `public/` total and its
+with a `_headers` file — and upload that directory as Workers static assets.
+The list of files with their hashes and sizes is written next to it, to
+`.sordo/worker-assets-manifest.json`, so it is not published. The build reports the inlined `public/` total and its
 largest files, warns when the gzipped `worker.js` reaches
 `adapter.edge.warnBytes` (default 2.4 MB, 80% of the 3 MB free-plan limit) and
 fails above `adapter.edge.maxBytes` (default 10 MB, the paid-plan limit; set
@@ -132,12 +133,16 @@ bunx wrangler deploy          # reads wrangler.jsonc
 {
   "name": "my-site",
   "main": ".sordo/worker.js",
-  "compatibility_date": "2026-01-01",
+  "compatibility_date": "2026-01-01", // 2025-08-15 or later
   "services": [{ "binding": "CMS", "service": "my-cms-worker" }]
   // only with adapter.edge.assets: "external":
   // "assets": { "directory": ".sordo/worker-assets" }
 }
 ```
+
+The Worker needs a `compatibility_date` of `2025-08-15` or later (React 19's
+server build needs `MessageChannel`); on an older date it fails at startup with
+`MessageChannel is not defined`.
 
 Secrets: `bunx wrangler secret put NAME`. Handlers read them as `ctx.env.NAME`
 and read bindings (service, KV, R2, D1) from `ctx.bindings`; `ctx.waitUntil(p)`
@@ -153,7 +158,7 @@ declare module "@sordo/core/middleware" {
 
 By default `worker.js` is self-contained (client chunks and CSS are inlined), so
 `main` is the only file Wrangler needs. Files from `app/public/` are inlined
-too and served at `/_sordo/assets/<name>` (not at `/<name>`), with
+too and served at `/<name>` (and `/_sordo/assets/<name>`), with
 `must-revalidate` caching since their names are not content-hashed; they count
 toward the worker's size, so keep large files out of `public/`. With
 `adapter.edge.assets: "external"` also set `assets.directory`, and the same
