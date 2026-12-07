@@ -83,6 +83,7 @@ Findings from the 1.0.1 readiness audit. The Bun.serve route map and the edge ma
 - **Canonical paths.** The canonical form has no trailing slash (except `/`) and no empty segments. A `GET` or `HEAD` to a non-canonical form of a known route answers `308` to the canonical path, query string preserved; other methods answer `404`. ([#113](https://github.com/bihaviour/sordo/issues/113))
 - **Percent-encoding.** Path params are decoded exactly once. A malformed escape sequence returns `400`; it never throws out of the router. ([#116](https://github.com/bihaviour/sordo/issues/116))
 - **Catch-all params.** `[...name]` exposes the matched suffix as `params.name` (decoded, `/`-separated). `params["*"]` stays as an alias. ([#109](https://github.com/bihaviour/sordo/issues/109))
+- **Catch-all prefix.** `files/[...rest]` also answers `/files`, with an empty suffix, unless another route owns that path. The edge matcher already did this; the Bun route map registers the prefix to match, so `/files/` has somewhere to redirect. ([#113](https://github.com/bihaviour/sordo/issues/113))
 
 ### Deviations (as of 1.0.1)
 

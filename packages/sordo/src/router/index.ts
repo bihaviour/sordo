@@ -22,7 +22,12 @@ import type {
 	SordoContext,
 } from "../types.ts";
 import { HTTP_METHODS } from "../types.ts";
-import { safeDecode } from "./match.ts";
+import {
+	type Compiled,
+	canonicalPath,
+	compilePatterns,
+	safeDecode,
+} from "./match.ts";
 
 export interface RouterOptions {
 	appDir: string;
@@ -138,6 +143,18 @@ export async function createCompiledRouter(
 
 	const preloadedModules = options.modules;
 	const routes: BunRoutes = {};
+	// The 405 handlers filled in below; `Allow` must not list them.
+	const refusals = new WeakSet<BunMethodHandler>();
+	// Compiled on first use: agent triggers add routes after this function returns.
+	let compiled: Compiled[] | undefined;
+	const matchRoute = (path: string): string | undefined => {
+		compiled ??= compilePatterns(routes);
+		return compiled.find((c) => c.match(path))?.pattern;
+	};
+	const allowedMethods = (pattern: string): string[] =>
+		Object.entries(routes[pattern] as unknown as MethodMap)
+			.filter(([, h]) => !refusals.has(h))
+			.map(([m]) => m);
 
 	const notFoundEntry = entries.find((e) => e.kind === "notFound");
 	const renderNotFound = notFoundEntry
@@ -153,6 +170,28 @@ export async function createCompiledRouter(
 			}
 		: undefined;
 
+	// The answer when no route handler may run: 308 to the canonical path
+	// (#113), 405 for a known path with the wrong method (#114), else 404. It
+	// sits behind the middleware chain, so middleware can answer a preflight.
+	const unrouted = (pattern?: string): Handler =>
+		wrap((req, ctx) => {
+			const { pathname, search } = ctx.url;
+			const canonical = canonicalPath(pathname);
+			if (canonical !== pathname) {
+				const safe = req.method === "GET" || req.method === "HEAD";
+				return safe && matchRoute(canonical)
+					? permanentRedirect(canonical + search)
+					: ctx.notFound();
+			}
+			const known = pattern ?? matchRoute(pathname);
+			const allow = known ? allowedMethods(known) : [];
+			if (allow.length === 0 || allow.includes(req.method)) {
+				return ctx.notFound();
+			}
+			return methodNotAllowed(allow);
+		}, middlewareChain);
+	const attachOptions = { dev, renderNotFound, redirect: unrouted() };
+
 	for (const entry of entries) {
 		if (entry.kind === "notFound") continue;
 		if (entry.kind === "page") {
@@ -162,7 +201,7 @@ export async function createCompiledRouter(
 				routes,
 				entry.bunPattern,
 				{ GET: wrap(handler, middlewareChain) },
-				{ dev, renderNotFound, catchAll: catchAllName(entry) },
+				{ ...attachOptions, catchAll: catchAllName(entry) },
 			);
 		} else {
 			const mod = (preloadedModules?.[entry.filePath] ??
@@ -189,8 +228,7 @@ export async function createCompiledRouter(
 				);
 			}
 			attach(routes, entry.bunPattern, methodMap, {
-				dev,
-				renderNotFound,
+				...attachOptions,
 				catchAll: catchAllName(entry),
 			});
 		}
@@ -204,10 +242,22 @@ export async function createCompiledRouter(
 		][]) {
 			wrapped[m] = wrap(h, middlewareChain);
 		}
-		attach(routes, pr.pattern, wrapped, { dev, renderNotFound });
+		attach(routes, pr.pattern, wrapped, attachOptions);
 	}
 
-	const fallback = wrap((_req, ctx) => ctx.notFound(), middlewareChain);
+	// Every method gets a handler: Bun.serve otherwise hands a missing one to a
+	// less specific route or to the 404 fallback.
+	for (const [pattern, value] of Object.entries(routes)) {
+		const map = value as unknown as MethodMap;
+		const refuse = serve(pattern, unrouted(pattern), attachOptions);
+		refusals.add(refuse);
+		for (const m of HTTP_METHODS) map[m] ??= refuse;
+		// `/files/*` also answers `/files`, as the edge matcher does.
+		const bare = pattern.slice(0, -2);
+		if (pattern.endsWith("/*") && bare) routes[bare] ??= value;
+	}
+
+	const fallback = unrouted();
 
 	return {
 		routes,
@@ -224,6 +274,8 @@ export async function createCompiledRouter(
 interface AttachOptions {
 	dev: boolean;
 	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>;
+	// Answers a request that reached a route by a non-canonical path.
+	redirect: Handler;
 	// `name` of the route's `[...name]` segment.
 	catchAll?: string;
 }
@@ -232,26 +284,39 @@ type BunMethodHandler = (
 	req: Request & { params: Record<string, string> },
 ) => Promise<Response>;
 
+type MethodMap = Partial<Record<string, BunMethodHandler>> &
+	Record<string, BunMethodHandler>;
+
+// Adapts a framework handler to what Bun.serve and the edge matcher call.
+function serve(
+	pattern: string,
+	h: Handler,
+	opts: AttachOptions,
+): BunMethodHandler {
+	const { dev, renderNotFound, redirect, catchAll } = opts;
+	return async (req) => {
+		const startMs = now();
+		const params = withCatchAll(pattern, catchAll, req);
+		const ctx = makeContext(req, params, renderNotFound);
+		const { pathname } = ctx.url;
+		const target = canonicalPath(pathname) === pathname ? h : redirect;
+		const res = isMalformedPath(pathname)
+			? badRequestResponse()
+			: await runHandler(target, req, ctx, dev);
+		return finalizeResponse(res, ctx, { startMs, dev });
+	};
+}
+
 function attach(
 	routes: BunRoutes,
 	pattern: string,
 	methodMap: Partial<Record<HTTPMethod, Handler>>,
 	opts: AttachOptions,
 ): void {
-	const { dev, renderNotFound, catchAll } = opts;
 	const existing = routes[pattern];
 	const bunWrapped: Record<string, BunMethodHandler> = {};
 	for (const [m, h] of Object.entries(methodMap)) {
-		if (!h) continue;
-		bunWrapped[m] = async (req) => {
-			const startMs = now();
-			const params = withCatchAll(pattern, catchAll, req);
-			const ctx = makeContext(req, params, renderNotFound);
-			const res = isMalformedPath(ctx.url.pathname)
-				? badRequestResponse()
-				: await runHandler(h, req, ctx, dev);
-			return finalizeResponse(res, ctx, { startMs, dev });
-		};
+		if (h) bunWrapped[m] = serve(pattern, h, opts);
 	}
 	const merged: Record<string, BunMethodHandler> =
 		existing && typeof existing === "object" && !(existing instanceof Response)
@@ -264,6 +329,22 @@ function attach(
 		merged.HEAD = async (req) => withoutBody(await get(req));
 	}
 	routes[pattern] = merged as unknown as (typeof routes)[string];
+}
+
+// Not Response.redirect: its headers are immutable, and
+// middleware may add to them.
+function permanentRedirect(location: string): Response {
+	return new Response(null, { status: 308, headers: { Location: location } });
+}
+
+function methodNotAllowed(allow: string[]): Response {
+	return new Response("Method Not Allowed", {
+		status: 405,
+		headers: {
+			Allow: allow.join(", "),
+			"Content-Type": "text/plain; charset=utf-8",
+		},
+	});
 }
 
 function catchAllName(entry: RouteEntry): string | undefined {

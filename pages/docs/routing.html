@@ -35,6 +35,16 @@
 </ul>
 </section>
 <section>
+<h2>Slashes and methods</h2>
+<p>Both build targets answer the same way:</p>
+<ul>
+<li>The canonical path has no trailing slash (except <code>/</code>) and no empty segments. A <code>GET</code> or <code>HEAD</code> to another form of a known route gets a <code>308</code> to it, query string preserved; other methods get a <code>404</code>.</li>
+<li>A known path with a method it does not handle gets a <code>405</code> with an <code>Allow</code> header. It runs through middleware, so middleware can answer a CORS preflight before calling <code>next()</code>.</li>
+<li><code>HEAD</code> answers like <code>GET</code> without a body.</li>
+<li>A catch-all such as <code>files/[...rest].tsx</code> also answers <code>/files</code> with an empty <code>rest</code>, unless another route owns that path.</li>
+</ul>
+</section>
+<section>
 <h2>Runtime flow</h2>
 <p>Typical server bootstrap code looks like this:</p>
 <pre data-lang="ts"><code>import { createRenderer, createRouter, startServer } from "@sordo/core";

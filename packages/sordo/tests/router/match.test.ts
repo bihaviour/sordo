@@ -52,12 +52,12 @@ describe("dispatch", () => {
 		expect(await res?.text()).toBe("post");
 	});
 
-	test("method miss → 405", async () => {
+	test("method miss → null, left to the fallback", async () => {
 		const res = await dispatch(
 			routes,
 			new Request("http://x/api", { method: "DELETE" }),
 		);
-		expect(res?.status).toBe(405);
+		expect(res).toBeNull();
 	});
 
 	test("no match → null", async () => {
