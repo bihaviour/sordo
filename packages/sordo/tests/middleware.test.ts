@@ -97,32 +97,42 @@ describe("finalizeResponse (specs 19 + 20)", () => {
 	});
 
 	test("adds Server-Timing in dev", () => {
-		withNodeEnv("development", () => {
-			const ctx = makeContext(new Request("http://x/"));
-			const out = finalizeResponse(new Response("hi"), ctx, { startMs: 0 });
-			expect(out.headers.get("Server-Timing") ?? "").toMatch(
-				/^total;dur=\d+\.\d$/,
-			);
+		const ctx = makeContext(new Request("http://x/"));
+		const out = finalizeResponse(new Response("hi"), ctx, {
+			startMs: 0,
+			dev: true,
 		});
+		expect(out.headers.get("Server-Timing") ?? "").toMatch(
+			/^total;dur=\d+\.\d$/,
+		);
 	});
 
 	test("omits Server-Timing in production", () => {
-		withNodeEnv("production", () => {
-			const ctx = makeContext(new Request("http://x/"));
-			const out = finalizeResponse(new Response("hi"), ctx, { startMs: 0 });
-			expect(out.headers.has("Server-Timing")).toBe(false);
-		});
+		const ctx = makeContext(new Request("http://x/"));
+		const out = finalizeResponse(new Response("hi"), ctx, { startMs: 0 });
+		expect(out.headers.has("Server-Timing")).toBe(false);
+	});
+
+	// The mode is the build's, not the runtime's (#111).
+	test("ignores NODE_ENV", () => {
+		for (const value of ["development", undefined]) {
+			withNodeEnv(value, () => {
+				const ctx = makeContext(new Request("http://x/"));
+				const out = finalizeResponse(new Response("hi"), ctx, {
+					startMs: 0,
+				});
+				expect(out.headers.has("Server-Timing")).toBe(false);
+			});
+		}
 	});
 
 	test("never overwrites a handler-set Server-Timing", () => {
-		withNodeEnv("development", () => {
-			const ctx = makeContext(new Request("http://x/"));
-			const res = new Response("hi", {
-				headers: { "Server-Timing": "db;dur=5.0" },
-			});
-			const out = finalizeResponse(res, ctx, { startMs: 0 });
-			expect(out.headers.get("Server-Timing")).toBe("db;dur=5.0");
+		const ctx = makeContext(new Request("http://x/"));
+		const res = new Response("hi", {
+			headers: { "Server-Timing": "db;dur=5.0" },
 		});
+		const out = finalizeResponse(res, ctx, { startMs: 0, dev: true });
+		expect(out.headers.get("Server-Timing")).toBe("db;dur=5.0");
 	});
 });
 

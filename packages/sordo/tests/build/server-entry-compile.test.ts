@@ -10,7 +10,6 @@ const base: Omit<ServerEntryInput, "target" | "compile"> = {
 	hasUserMiddleware: false,
 	frameworkRoot: "/abs/fw/src",
 	routesMacroPath: "/abs/fw/src/build/macros/routes.macro.ts",
-	envMacroPath: "/abs/fw/src/build/macros/env.macro.ts",
 	manifestMacroPath: "/abs/fw/src/build/macros/manifest.macro.ts",
 	agentsHashMacroPath: "/abs/fw/src/build/macros/agents-hash.macro.ts",
 	manifestPath: "/abs/out/manifest.json",

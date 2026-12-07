@@ -8,9 +8,9 @@ const FIXTURES = join(import.meta.dir, "..", "fixtures");
 
 type LiveServer = { port: number; stop: (closeActive?: boolean) => void };
 
-async function boot(appDir: string): Promise<LiveServer> {
+async function boot(appDir: string, dev = false): Promise<LiveServer> {
 	const renderer = createRenderer({});
-	const { routes, fallback } = await createRouter({ appDir, renderer });
+	const { routes, fallback } = await createRouter({ appDir, renderer, dev });
 	return startServer({
 		routes,
 		fallback,
@@ -49,10 +49,9 @@ describe("spec 07 — middleware via real Bun.serve", () => {
 		});
 
 		test("responses carry X-Request-Id + dev Server-Timing (specs 19/20)", async () => {
-			const prev = process.env.NODE_ENV;
-			process.env.NODE_ENV = "development";
+			const devServer = await boot(join(FIXTURES, "basic-app/app"), true);
 			try {
-				const res = await fetch(`${base(server)}/`);
+				const res = await fetch(`${base(devServer)}/`);
 				await res.text();
 				expect(res.headers.get("x-request-id") ?? "").toMatch(
 					/^[A-Za-z0-9._-]{8,128}$/,
@@ -60,9 +59,12 @@ describe("spec 07 — middleware via real Bun.serve", () => {
 				expect(res.headers.get("server-timing") ?? "").toMatch(
 					/^total;dur=\d+\.\d$/,
 				);
+
+				const prod = await fetch(`${base(server)}/`);
+				await prod.text();
+				expect(prod.headers.has("server-timing")).toBe(false);
 			} finally {
-				if (prev === undefined) delete process.env.NODE_ENV;
-				else process.env.NODE_ENV = prev;
+				devServer.stop(true);
 			}
 		});
 

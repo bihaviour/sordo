@@ -50,14 +50,12 @@ export const CASES: Case[] = [
 		method: "HEAD",
 		path: "/",
 		expect: { status: 200, contentType: "text/html" },
-		known: { bun: 112, edge: 112 },
 	},
 	{
 		name: "HEAD API route answers like GET",
 		method: "HEAD",
 		path: "/api/json",
 		expect: { status: 200, contentType: "application/json" },
-		known: { bun: 112, edge: 112 },
 	},
 	{
 		name: "POST to a page is 405 with Allow, through middleware",
@@ -129,7 +127,6 @@ export const CASES: Case[] = [
 		name: "malformed percent-encoding is a client error",
 		path: "/api/echo/%E0%A4%A",
 		expect: { status: [400, 404] },
-		known: { bun: 116, edge: 116 },
 	},
 	{
 		name: "catch-all API route receives its named param",
@@ -167,13 +164,11 @@ export const CASES: Case[] = [
 		name: "throwing loader is a logged 500",
 		path: "/boom-loader",
 		expect: { status: 500, log: "conformance loader exploded" },
-		known: { bun: 115, edge: 115 },
 	},
 	{
 		name: "throwing component is a logged 500",
 		path: "/boom-render",
 		expect: { status: 500, log: "conformance render exploded" },
-		known: { bun: 115, edge: 115 },
 	},
 	{
 		name: "unknown page path is a typed 404",

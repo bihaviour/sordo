@@ -8,6 +8,12 @@ import {
 	type PluginServer,
 } from "../plugin/index.ts";
 import type { Renderer } from "../render/index.tsx";
+import {
+	badRequestResponse,
+	internalErrorResponse,
+	isMalformedPath,
+	logRequestError,
+} from "../server/errors.ts";
 import type {
 	BunRoutes,
 	Handler,
@@ -28,6 +34,9 @@ export interface RouterOptions {
 	entries?: RouteEntry[];
 	// Pre-imported route modules keyed by entry.filePath. When provided, used instead of `await import(entry.filePath)`.
 	modules?: Record<string, unknown>;
+	// Development mode: dev-only headers, errors left to the dev error page.
+	// Defaults to the renderer's mode. Never inferred from NODE_ENV (#111).
+	dev?: boolean;
 }
 
 export interface CompiledRouter {
@@ -60,6 +69,7 @@ export async function createRouter(
 		frameworkVersion: options.frameworkVersion,
 		renderer: options.renderer,
 		modules: options.modules,
+		dev: options.dev,
 	});
 }
 
@@ -71,6 +81,7 @@ export interface CompiledRouterOptions {
 	frameworkVersion?: string;
 	renderer: Renderer;
 	modules?: Record<string, unknown>;
+	dev?: boolean;
 }
 
 interface PendingRoute {
@@ -85,6 +96,7 @@ export async function createCompiledRouter(
 	options: CompiledRouterOptions,
 ): Promise<CompiledRouter> {
 	const { entries, renderer } = options;
+	const dev = options.dev ?? renderer.dev ?? false;
 	const plugins = options.plugins ?? [];
 	const userMw = options.middleware;
 	const pluginMiddleware: Middleware[] = [];
@@ -130,6 +142,8 @@ export async function createCompiledRouter(
 	const renderNotFound = notFoundEntry
 		? async (req: Request, ctx: SordoContext): Promise<Response> => {
 				const res = await renderer.renderPage(notFoundEntry, req, ctx);
+				// A _404 page that itself failed stays a 500.
+				if (res.status >= 500) return res;
 				return new Response(res.body, {
 					status: 404,
 					statusText: "Not Found",
@@ -147,7 +161,7 @@ export async function createCompiledRouter(
 				routes,
 				entry.bunPattern,
 				{ GET: wrap(handler, middlewareChain) },
-				renderNotFound,
+				{ dev, renderNotFound },
 			);
 		} else {
 			const mod = (preloadedModules?.[entry.filePath] ??
@@ -173,7 +187,7 @@ export async function createCompiledRouter(
 						`(GET/POST/PUT/DELETE/PATCH/OPTIONS/HEAD).`,
 				);
 			}
-			attach(routes, entry.bunPattern, methodMap, renderNotFound);
+			attach(routes, entry.bunPattern, methodMap, { dev, renderNotFound });
 		}
 	}
 
@@ -185,7 +199,7 @@ export async function createCompiledRouter(
 		][]) {
 			wrapped[m] = wrap(h, middlewareChain);
 		}
-		attach(routes, pr.pattern, wrapped, renderNotFound);
+		attach(routes, pr.pattern, wrapped, { dev, renderNotFound });
 	}
 
 	const fallback = wrap((_req, ctx) => ctx.notFound(), middlewareChain);
@@ -195,46 +209,80 @@ export async function createCompiledRouter(
 		fallback: async (req: Request) => {
 			const startMs = now();
 			const ctx = makeContext(req, {}, renderNotFound);
-			const res = await fallback(req, ctx);
-			return finalizeResponse(res, ctx, { startMs });
+			const res = await runHandler(fallback, req, ctx, dev);
+			return finalizeResponse(res, ctx, { startMs, dev });
 		},
 		entries,
 	};
 }
 
+interface AttachOptions {
+	dev: boolean;
+	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>;
+}
+
+type BunMethodHandler = (
+	req: Request & { params: Record<string, string> },
+) => Promise<Response>;
+
 function attach(
 	routes: BunRoutes,
 	pattern: string,
 	methodMap: Partial<Record<HTTPMethod, Handler>>,
-	renderNotFound?: (req: Request, ctx: SordoContext) => Promise<Response>,
+	opts: AttachOptions,
 ): void {
+	const { dev, renderNotFound } = opts;
 	const existing = routes[pattern];
-	const bunWrapped: Record<
-		string,
-		(req: Request & { params: Record<string, string> }) => Promise<Response>
-	> = {};
+	const bunWrapped: Record<string, BunMethodHandler> = {};
 	for (const [m, h] of Object.entries(methodMap)) {
 		if (!h) continue;
-		bunWrapped[m] = (req) => {
+		bunWrapped[m] = async (req) => {
 			const startMs = now();
 			const params = req.params ?? {};
 			const ctx = makeContext(req, params, renderNotFound);
-			return Promise.resolve(h(req, ctx)).then((res) =>
-				finalizeResponse(res, ctx, { startMs }),
-			);
+			const res = isMalformedPath(ctx.url.pathname)
+				? badRequestResponse()
+				: await runHandler(h, req, ctx, dev);
+			return finalizeResponse(res, ctx, { startMs, dev });
 		};
 	}
-	if (
-		existing &&
-		typeof existing === "object" &&
-		!(existing instanceof Response)
-	) {
-		routes[pattern] = {
-			...(existing as object),
-			...bunWrapped,
-		} as (typeof routes)[string];
-	} else {
-		routes[pattern] = bunWrapped as (typeof routes)[string];
+	const merged: Record<string, BunMethodHandler> =
+		existing && typeof existing === "object" && !(existing instanceof Response)
+			? { ...(existing as Record<string, BunMethodHandler>), ...bunWrapped }
+			: bunWrapped;
+	// HEAD answers like GET with the body dropped (#112). Neither Bun.serve nor
+	// the edge matcher does this by itself.
+	const get = merged.GET;
+	if (get && !merged.HEAD) {
+		merged.HEAD = async (req) => withoutBody(await get(req));
+	}
+	routes[pattern] = merged as unknown as (typeof routes)[string];
+}
+
+async function withoutBody(res: Response): Promise<Response> {
+	await res.body?.cancel().catch(() => {});
+	return new Response(null, {
+		status: res.status,
+		statusText: res.statusText,
+		headers: res.headers,
+	});
+}
+
+// Catches what a handler or middleware throws. In dev the error is rethrown
+// so Bun's development error page shows it; otherwise it is logged once with
+// the request id and becomes a plain 500 that still passes the finalizer.
+async function runHandler(
+	h: Handler,
+	req: Request,
+	ctx: SordoContext,
+	dev: boolean,
+): Promise<Response> {
+	try {
+		return await h(req, ctx);
+	} catch (err) {
+		if (dev) throw err;
+		logRequestError(req, err, ctx.requestId);
+		return internalErrorResponse();
 	}
 }
 

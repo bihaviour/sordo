@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { makeContext } from "../src/middleware/index.ts";
 import { createRenderer } from "../src/render/index.tsx";
 import type { RouteEntry } from "../src/types.ts";
@@ -76,5 +76,58 @@ describe("renderer", () => {
 		const res = await renderer.renderPage(entry, req, makeContext(req));
 		const body = await res.text();
 		expect(body).toContain("__sordo_hmr");
+	});
+});
+
+describe("renderer error logging (#115)", () => {
+	async function render(mod: Record<string, unknown>, requestId: string) {
+		const filePath = "/virtual/boom.tsx";
+		const renderer = createRenderer({ modules: { [filePath]: mod } });
+		const req = new Request("http://localhost/boom", {
+			headers: { "x-request-id": requestId },
+		});
+		const spy = spyOn(console, "error").mockImplementation(() => {});
+		try {
+			const res = await renderer.renderPage(
+				entryFor(filePath, "/boom"),
+				req,
+				makeContext(req),
+			);
+			await res.text();
+			return { res, calls: spy.mock.calls.map((c) => c.map(String)) };
+		} finally {
+			spy.mockRestore();
+		}
+	}
+
+	test("a component throw is a plain 500 logged once with the request id", async () => {
+		const { res, calls } = await render(
+			{
+				default: () => {
+					throw new Error("component exploded");
+				},
+			},
+			"render-req-0001",
+		);
+		expect(res.status).toBe(500);
+		expect(res.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.join(" ")).toContain("render-req-0001");
+		expect(calls[0]?.join(" ")).toContain("component exploded");
+	});
+
+	test("a loader throw is logged once", async () => {
+		const { res, calls } = await render(
+			{
+				default: () => null,
+				loader: () => {
+					throw new Error("loader exploded");
+				},
+			},
+			"render-req-0002",
+		);
+		expect(res.status).toBe(500);
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.join(" ")).toContain("loader exploded");
 	});
 });

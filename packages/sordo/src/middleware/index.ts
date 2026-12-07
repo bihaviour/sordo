@@ -1,4 +1,5 @@
 import type { AiContext } from "../ai/types.ts";
+import { publicEnv } from "../config/env.ts";
 import { bunGlobal, runtimeEnv } from "../internal/runtime.ts";
 import { CookieJar } from "./cookie-jar.ts";
 import { finalizeResponse } from "./cookies.ts";
@@ -82,7 +83,10 @@ export function makeContext(
 	const bindings = (
 		workerEnv && typeof workerEnv === "object" ? workerEnv : {}
 	) as SordoBindings;
-	const env = { ...runtimeEnv() };
+	const env: Record<string, string | undefined> = {
+		...publicEnv(),
+		...runtimeEnv(),
+	};
 	for (const [k, v] of Object.entries(bindings)) {
 		if (typeof v === "string") env[k] = v;
 	}

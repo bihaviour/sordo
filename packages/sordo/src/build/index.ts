@@ -3,6 +3,7 @@ import { bunAdapter } from "../adapters/bun.ts";
 import { edgeAdapter } from "../adapters/edge.ts";
 import type { Adapter } from "../adapters/types.ts";
 import { scanAgents, scanJobs, scanTools } from "../ai/scan.ts";
+import { resolvePublicEnv } from "../config/env.ts";
 import type { JobSummary, Plugin } from "../plugin/index.ts";
 import { scanRoutes } from "../router/filesystem.ts";
 import type { RouteEntry } from "../types.ts";
@@ -75,6 +76,10 @@ export interface BuildOptions {
 	// `adapter.edge.assets`: with "external" the edge build writes client
 	// outputs + public/ to <outDir>/worker-assets instead of inlining them.
 	edgeAssets?: "inline" | "external";
+	// `config.env`. `public` names are inlined into the server and client
+	// bundles from the build host's env; `required` names are checked when the
+	// built server boots, not here, so CI can build without secrets.
+	env?: { public?: string[]; required?: string[] };
 }
 
 const PUBLIC_PREFIX = "/_sordo/client/";
@@ -136,6 +141,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	}
 
 	const frameworkRoot = resolveFrameworkRoot();
+	const publicEnv = resolvePublicEnv(options.env?.public ?? [], Bun.env);
 	const { manifest, clientBytes, hydratedPages } = await bundleClient({
 		appDir,
 		genDir,
@@ -146,6 +152,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		hydrate: options.hydrate ?? "off",
 		mode,
 		css: options.css,
+		publicEnv,
 	});
 
 	// Listed once here: the inline list below and adapter.emit both read it.
@@ -196,7 +203,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	await Bun.write(manifestPath, JSON.stringify(manifest, null, 2));
 
 	const routesMacroPath = `${frameworkRoot}/build/macros/routes.macro.ts`;
-	const envMacroPath = `${frameworkRoot}/build/macros/env.macro.ts`;
 	const manifestMacroPath = `${frameworkRoot}/build/macros/manifest.macro.ts`;
 	const agentsHashMacroPath = `${frameworkRoot}/build/macros/agents-hash.macro.ts`;
 	const agentsMacroPath = `${frameworkRoot}/build/macros/agents.macro.ts`;
@@ -211,7 +217,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		hasUserMiddleware,
 		frameworkRoot,
 		routesMacroPath,
-		envMacroPath,
 		manifestMacroPath,
 		agentsHashMacroPath,
 		agentsMacroPath,
@@ -222,6 +227,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		target,
 		port: options.port,
 		compile,
+		publicEnv,
+		requiredEnv: options.env?.required,
 	});
 	const serverEntryPath = `${genDir}/server-entry.ts`;
 	await Bun.write(serverEntryPath, serverEntrySource);
@@ -258,12 +265,12 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			target: adapter.buildTarget,
 			outdir: serverOutDir,
 			minify: false,
-			// workerd has no process.env at runtime: without this the Worker runs
-			// React's development renderer and app code never sees production.
-			// The bun target keeps reading NODE_ENV at runtime.
-			...(target === "edge"
-				? { define: { "process.env.NODE_ENV": JSON.stringify(mode) } }
-				: {}),
+			// The build's mode, not the runtime's NODE_ENV, picks React's build
+			// and production behaviour on both targets (#111).
+			define: {
+				...publicEnvDefines(publicEnv),
+				"process.env.NODE_ENV": JSON.stringify(mode),
+			},
 			throw: false,
 		});
 
@@ -366,6 +373,7 @@ interface BundleClientOptions {
 	hydrate: HydrateDefault;
 	mode: "development" | "production";
 	css: CssOption | undefined;
+	publicEnv?: Record<string, string>;
 }
 
 async function bundleClient(opts: BundleClientOptions): Promise<{
@@ -417,7 +425,10 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 			naming: "[name]-[hash].[ext]",
 			// React picks its dev or prod build from NODE_ENV; without this the
 			// browser bundle ships React's development build in production.
-			define: { "process.env.NODE_ENV": JSON.stringify(mode) },
+			define: {
+				...publicEnvDefines(opts.publicEnv ?? {}),
+				"process.env.NODE_ENV": JSON.stringify(mode),
+			},
 			throw: false,
 			plugins: [
 				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
@@ -611,4 +622,18 @@ function resolveFrameworkRoot(): string {
 	// import.meta.dir is set by Bun for ES modules — points at src/build/.
 	const here = import.meta.dir;
 	return here.replace(/\/build\/?$/, "");
+}
+
+// Browsers have no `process`; `process.env.NAME` in a client chunk must be a
+// literal by the time it ships.
+function publicEnvDefines(
+	values: Record<string, string>,
+): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const [k, v] of Object.entries(values)) {
+		if (/^[A-Za-z_$][\w$]*$/.test(k)) {
+			out[`process.env.${k}`] = JSON.stringify(v);
+		}
+	}
+	return out;
 }

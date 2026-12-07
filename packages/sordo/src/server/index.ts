@@ -4,6 +4,7 @@ import type { DevServer } from "../dev/watcher.ts";
 import { handleOpenInEditor } from "../internal/open-in-editor.ts";
 import { compilePatterns, dispatch } from "../router/match.ts";
 import type { BunRoutes } from "../types.ts";
+import { internalErrorResponse } from "./errors.ts";
 
 export interface ServerOptions {
 	port?: number;
@@ -96,11 +97,20 @@ export function startServer(opts: ServerOptions) {
 			}
 		: (req: Request) => Promise.resolve(userFallback(req));
 
+	// Set explicitly: Bun otherwise picks development mode from NODE_ENV and
+	// serves its stack-trace error page from a production bundle (#111).
 	const serverOptions: Record<string, unknown> = {
 		routes,
 		fetch: fallback,
 		reusePort: opts.reusePort,
+		development: opts.dev === true,
 	};
+	if (!opts.dev) {
+		serverOptions.error = (err: Error) => {
+			console.error("[sordo] unhandled server error:", err);
+			return internalErrorResponse();
+		};
+	}
 	if (opts.devServer) {
 		serverOptions.websocket = opts.devServer.websocket;
 	}
