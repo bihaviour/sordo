@@ -161,7 +161,10 @@ beforeAll(async () => {
 			...local,
 		};
 	});
-	await Bun.write(join(appDir, "public", "robots.txt"), "User-agent: *\n");
+	await Bun.write(
+		join(appDir, "app", "public", "robots.txt"),
+		"User-agent: *\n",
+	);
 	await run(["bun", "install"], workspace);
 });
 
@@ -221,9 +224,7 @@ describe("sordo start", () => {
 		expect(res.headers.get("content-type")).toContain("javascript");
 	});
 
-	// #106: `sordo start` does not serve public/. Flips to a failure once fixed;
-	// drop `.failing` then.
-	test.failing("serves a public/ file (#106)", async () => {
+	test("serves a public/ file", async () => {
 		const res = await get(`${server.base}/robots.txt`);
 		expect(res.status).toBe(200);
 		expect(await res.text()).toBe("User-agent: *\n");

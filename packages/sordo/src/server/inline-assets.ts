@@ -9,6 +9,18 @@ export interface InlineAsset {
 	mutable?: boolean;
 	// Content hash; lets revalidating clients get a 304 instead of the body.
 	etag?: string;
+	// Further URLs for the same bytes, so they are inlined only once.
+	aliases?: string[];
+}
+
+export function withAliases(
+	assets: Record<string, InlineAsset>,
+): Record<string, InlineAsset> {
+	const out = { ...assets };
+	for (const asset of Object.values(assets)) {
+		for (const url of asset.aliases ?? []) out[url] = asset;
+	}
+	return out;
 }
 
 // URLs carry a content hash, so a cached copy never goes stale.

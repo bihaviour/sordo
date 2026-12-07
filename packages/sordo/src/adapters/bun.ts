@@ -23,6 +23,14 @@ export const bunAdapter: Adapter = {
 					"bun",
 					"build",
 					"--compile",
+					// Only this flag switches the JSX transform too. NODE_ENV or
+					// --define alone pairs jsxDEV with production React, and every
+					// render fails.
+					"--production",
+					...Object.entries(ctx.define ?? {}).flatMap(([key, value]) => [
+						"--define",
+						`${key}=${value}`,
+					]),
 					"--outfile",
 					exePath,
 					input.serverEntrySrc,

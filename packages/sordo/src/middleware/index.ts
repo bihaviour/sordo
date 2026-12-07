@@ -96,17 +96,11 @@ export function makeContext(
 		requestId: resolveRequestId(req),
 		get cookies() {
 			if (cookiesCache === undefined) {
-				const anyReq = req as unknown as { cookies?: unknown };
-				if (anyReq.cookies != null) {
-					cookiesCache = anyReq.cookies;
-				} else {
-					// Bun's `fetch:` catch-all (404 fallback) and non-Bun runtimes (edge)
-					// don't populate req.cookies. Synthesize one from the Cookie header so
-					// middleware can read/set cookies on every path.
-					const header = req.headers.get("cookie") ?? "";
-					const Ctor = bunGlobal()?.CookieMap;
-					cookiesCache = Ctor ? new Ctor(header) : new CookieJar(header);
-				}
+				// Never Bun's own `req.cookies`: Bun.serve flushes that map itself,
+				// so the finalizer would emit every cookie a second time (#110).
+				const header = req.headers.get("cookie") ?? "";
+				const Ctor = bunGlobal()?.CookieMap;
+				cookiesCache = Ctor ? new Ctor(header) : new CookieJar(header);
 			}
 			return cookiesCache;
 		},
@@ -130,7 +124,10 @@ export function makeContext(
 		notFound() {
 			return renderNotFound
 				? renderNotFound(req, ctx)
-				: new Response("Not Found", { status: 404 });
+				: new Response("Not Found", {
+						status: 404,
+						headers: { "Content-Type": "text/plain; charset=utf-8" },
+					});
 		},
 	};
 	return ctx;

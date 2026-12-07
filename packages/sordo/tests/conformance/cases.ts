@@ -131,20 +131,20 @@ export const CASES: Case[] = [
 	{
 		name: "catch-all API route receives its named param",
 		path: "/api/files/a/b/c",
-		expect: { status: 200, json: { params: { rest: "a/b/c" } } },
-		known: { bun: 109, edge: 109 },
+		expect: {
+			status: 200,
+			json: { params: { rest: "a/b/c", "*": "a/b/c" } },
+		},
 	},
 	{
 		name: "catch-all page receives its named param",
 		path: "/files/a/b/c",
 		expect: { status: 200, contentType: "text/html", body: "rest=a/b/c" },
-		known: { bun: 109, edge: 109 },
 	},
 	{
 		name: "string Response body is text/plain",
 		path: "/api/plain",
 		expect: { status: 200, contentType: "text/plain", body: "hello" },
-		known: { bun: 108 },
 	},
 	{
 		name: "ctx.json is application/json",
@@ -178,7 +178,6 @@ export const CASES: Case[] = [
 			contentType: ["text/html", "text/plain"],
 			headers: { "x-conformance-mw": "1" },
 		},
-		known: { bun: 108 },
 	},
 	{
 		name: "unknown API path is a 404",
@@ -189,13 +188,16 @@ export const CASES: Case[] = [
 		name: "a cookie set once is emitted once",
 		path: "/api/cookie",
 		expect: { status: 200, setCookies: ["session=abc"] },
-		known: { bun: 110 },
 	},
 	{
 		name: "public/ file is served",
 		path: "/_sordo/assets/robots.txt",
 		expect: { status: 200, contentType: "text/plain", body: "User-agent: *" },
-		known: { bun: 106 },
+	},
+	{
+		name: "public/ file is served at the site root",
+		path: "/robots.txt",
+		expect: { status: 200, contentType: "text/plain", body: "User-agent: *" },
 	},
 	{
 		name: "client chunks are cached immutably",

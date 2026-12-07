@@ -6,6 +6,7 @@ import { scanAgents, scanJobs, scanTools } from "../ai/scan.ts";
 import { resolvePublicEnv } from "../config/env.ts";
 import type { JobSummary, Plugin } from "../plugin/index.ts";
 import { scanRoutes } from "../router/filesystem.ts";
+import { publicUrls } from "../server/public-files.ts";
 import type { RouteEntry } from "../types.ts";
 import { type BuiltAsset, copyAssets } from "./assets.ts";
 import { generateClientEntry } from "./client-entry.ts";
@@ -158,32 +159,34 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	// Listed once here: the inline list below and adapter.emit both read it.
 	const assets = await copyAssets(appDir, outDir, { write: !compile });
 
+	const externalAssets = target === "edge" && options.edgeAssets === "external";
+	// public/ is root-mounted on every target, so a file at a route's path would
+	// silently replace the route (#106).
+	assertNoRouteShadowing(assets, entries, { html: externalAssets });
+
 	// Non-compiled servers (bun + edge) serve every client output (island and
 	// page chunks, the CSS sheet and its assets) from bytes inlined at build
 	// time; compile mode embeds client/ into the binary instead.
 	let inlineAssetsPath: string | undefined;
-	const externalAssets = target === "edge" && options.edgeAssets === "external";
 	if (!compile && !externalAssets) {
 		const clientFiles: Array<{
 			url: string;
 			path: string;
 			mutable?: boolean;
 			etag?: string;
+			aliases?: string[];
 		}> = (await collectClientChunks(clientOutDir)).map((c) => ({
 			url: c.url,
 			path: c.src,
 		}));
-		// Edge has no filesystem at runtime, so public/ is inlined too, served
-		// at /_sordo/assets/<name> like the bun target. Requests arrive
-		// percent-encoded, so the key must be too.
+		// Edge has no filesystem at runtime, so public/ is inlined too. The bun
+		// server reads it from <outDir>/assets instead.
 		if (target === "edge") {
 			for (const a of assets) {
+				const [url, ...aliases] = publicUrls(publicRel(a));
 				clientFiles.push({
-					// Round-trip through URL so the key matches `new URL(req.url).pathname`.
-					url: new URL(
-						a.publicPath.split("/").map(encodeURIComponent).join("/"),
-						"http://x",
-					).pathname,
+					url: url as string,
+					aliases,
 					path: a.src,
 					mutable: true,
 					etag: a.hash,
@@ -227,6 +230,10 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		target,
 		port: options.port,
 		compile,
+		publicFiles:
+			target === "bun" && !compile
+				? assets.map((a) => ({ rel: publicRel(a), etag: a.hash }))
+				: [],
 		publicEnv,
 		requiredEnv: options.env?.required,
 	});
@@ -238,10 +245,11 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	// chunks already exist on disk (the client build ran above); public assets are
 	// enumerated without writing the dist/assets sidecar.
 	if (compile) {
-		const publicAssets = await copyAssets(appDir, outDir, { write: false });
 		const chunkEntries = await collectClientChunks(clientOutDir);
 		const embedded: EmbeddedEntry[] = [
-			...publicAssets.map((a) => ({ url: a.publicPath, src: a.src })),
+			...assets.flatMap((a) =>
+				publicUrls(publicRel(a)).map((url) => ({ url, src: a.src })),
+			),
 			...chunkEntries,
 		];
 		await Bun.write(
@@ -289,11 +297,19 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 			: `${serverOutDir}/server-entry.js`;
 	}
 
-	if (externalAssets) assertNoRouteShadowing(assets, entries);
-
 	const emitted = await adapter.emit(
 		{ serverEntryOut, serverEntrySrc: serverEntryPath, assets, clientOutDir },
-		{ appDir, outDir, mode, compile, edgeAssets: options.edgeAssets },
+		{
+			appDir,
+			outDir,
+			mode,
+			compile,
+			edgeAssets: options.edgeAssets,
+			define: {
+				...publicEnvDefines(publicEnv),
+				"process.env.NODE_ENV": JSON.stringify(mode),
+			},
+		},
 	);
 
 	const result: BuildResult = {
@@ -469,12 +485,17 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 	return { manifest, clientBytes, hydratedPages };
 }
 
-// Workers static assets answer before the Worker runs, so a root-mounted
-// public/ file would silently replace a route at the same path. `.html` files
-// also claim their extensionless path (html_handling: auto-trailing-slash).
+function publicRel(asset: BuiltAsset): string {
+	return asset.publicPath.replace(/^\/_sordo\/assets\//, "");
+}
+
+// public/ files answer before routes. With `html` (Workers static assets,
+// html_handling: auto-trailing-slash) `.html` files also claim their
+// extensionless path.
 export function assertNoRouteShadowing(
 	assets: BuiltAsset[],
 	entries: Array<{ bunPattern: string; kind: string; filePath: string }>,
+	{ html = true }: { html?: boolean } = {},
 ): void {
 	const routes = new Map<string, string>();
 	for (const e of entries) {
@@ -483,9 +504,9 @@ export function assertNoRouteShadowing(
 	}
 	const clashes: string[] = [];
 	for (const a of assets) {
-		const path = a.publicPath.replace(/^\/_sordo\/assets\//, "/");
+		const path = `/${publicRel(a)}`;
 		const claimed = new Set([path]);
-		if (path.endsWith(".html")) {
+		if (html && path.endsWith(".html")) {
 			claimed.add(path.slice(0, -".html".length).replace(/\/index$/, "/"));
 		}
 		for (const url of claimed) {
@@ -495,7 +516,7 @@ export function assertNoRouteShadowing(
 	}
 	if (clashes.length > 0) {
 		throw new Error(
-			`sordo build: with adapter.edge.assets "external", public/ is served at the site root before the Worker runs, so these files would replace routes:\n${clashes.join("\n")}\nRemove or rename the public/ file, or the route.`,
+			`sordo build: public/ is served at the site root ahead of routes, so these files would replace routes:\n${clashes.join("\n")}\nRemove or rename the public/ file, or the route.`,
 		);
 	}
 }
