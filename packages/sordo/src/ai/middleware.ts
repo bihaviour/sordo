@@ -1,8 +1,8 @@
 import type { Middleware } from "../middleware/index.ts";
 import { type CreateAiContextOptions, createAiContext } from "./context.ts";
 
-// Populates ctx.aiContext on every request. Registered automatically by the
-// router when the agent/tool registry is non-empty.
+// Populates ctx.aiContext on every request. Registered by `createRouter` and the
+// built server entry when the app defines agents or tools.
 export function createAiContextMiddleware(
 	defaults: CreateAiContextOptions = {},
 ): Middleware {
@@ -14,6 +14,8 @@ export function createAiContextMiddleware(
 				// line up: ctx.aiContext.requestId === ctx.requestId.
 				requestId: defaults.requestId ?? ctx.requestId,
 				signal: req.signal,
+				// ctx.env carries the Worker's secrets on edge.
+				apiKey: defaults.apiKey ?? ctx.env.ANTHROPIC_API_KEY,
 			});
 		}
 		return next();

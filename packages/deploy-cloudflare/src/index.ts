@@ -1,8 +1,9 @@
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import type {
 	DeployArtifacts,
 	DeployContext,
 	DeployPlugin,
+	JobSummary,
 } from "@sordo/core/plugin";
 
 export interface RunResult {
@@ -30,6 +31,8 @@ export interface CloudflareDeployOptions {
 }
 
 const PLUGIN_NAME = "@sordo/deploy-cloudflare";
+// Written next to worker.js so `deploy --skip-build` still knows the schedules.
+const CRONS_FILE = "worker-crons.json";
 const WRANGLER_CONFIGS = ["wrangler.jsonc", "wrangler.json", "wrangler.toml"];
 const WORKERS_DEV_URL = /https:\/\/[\w.-]+\.workers\.dev\S*/;
 // React 19's server build creates a MessageChannel at module scope, which
@@ -75,6 +78,39 @@ async function workerName(cwd: string, explicit?: string): Promise<string> {
 	return basename(cwd).replace(/[^a-z0-9-]/gi, "-");
 }
 
+// Cloudflare reads a cron expression in UTC and numbers weekdays 1 = Sunday, so
+// both are worth a warning rather than a silently shifted schedule.
+function cronsFrom(jobs: JobSummary[]): string[] {
+	const crons = new Set<string>();
+	for (const job of jobs) {
+		if (!job.schedule) {
+			console.warn(
+				`[${PLUGIN_NAME}] job "${job.name}": no schedule could be read; no cron trigger emitted`,
+			);
+			continue;
+		}
+		const [, ...rest] = job.schedule.trim().split(/\s+/);
+		const utc = !job.tz || /^(Etc\/)?(UTC|GMT)$/i.test(job.tz);
+		if (!utc && rest.some((field) => field !== "*")) {
+			console.warn(
+				`[${PLUGIN_NAME}] job "${job.name}": Cloudflare runs "${job.schedule}" in UTC, not ${job.tz}. Write the schedule in UTC.`,
+			);
+		}
+		if (/\d/.test(rest[3] ?? "")) {
+			console.warn(
+				`[${PLUGIN_NAME}] job "${job.name}": Cloudflare numbers weekdays from 1 = Sunday. Use names (MON-FRI) in "${job.schedule}".`,
+			);
+		}
+		crons.add(job.schedule);
+	}
+	return [...crons];
+}
+
+async function readCrons(outDir: string): Promise<string[]> {
+	const file = Bun.file(join(outDir, CRONS_FILE));
+	return (await file.exists()) ? ((await file.json()) as string[]) : [];
+}
+
 async function generateConfig(
 	outDir: string,
 	cwd: string,
@@ -92,6 +128,8 @@ async function generateConfig(
 			options.compatibilityDate ?? new Date().toISOString().slice(0, 10),
 	};
 	if (hasAssets) config.assets = { directory: "worker-assets" };
+	const crons = await readCrons(outDir);
+	if (crons.length > 0) config.triggers = { crons };
 	// Wrangler only warns on an unknown --env and then deploys the top-level
 	// (production-named) Worker, so the env must exist in the generated config.
 	if (options.wranglerEnv) {
@@ -104,9 +142,13 @@ async function generateConfig(
 	return path;
 }
 
-interface WranglerConfig {
+interface WranglerEnv {
 	compatibility_date?: unknown;
-	env?: Record<string, { compatibility_date?: unknown }>;
+	triggers?: { crons?: string[] };
+}
+
+interface WranglerConfig extends WranglerEnv {
+	env?: Record<string, WranglerEnv>;
 }
 
 // Strings are matched first so a `//` or `,}` inside one survives.
@@ -120,17 +162,12 @@ function parseJsonc(text: string): unknown {
 	return JSON.parse(strip(noComments, /("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g));
 }
 
-// The date wrangler will deploy with, or undefined when it cannot be read; the
-// check is advisory, so a config wrangler rejects is left for wrangler to report.
-async function compatibilityDate(
+// The settings wrangler will deploy with, or undefined when they cannot be read;
+// the checks are advisory, so a config wrangler rejects is left for it to report.
+async function readConfig(
 	configPath: string,
 	options: CloudflareDeployOptions,
-): Promise<string | undefined> {
-	const args = options.args ?? [];
-	const flag = args.indexOf("--compatibility-date");
-	if (flag !== -1) return args[flag + 1];
-	const inline = args.find((a) => a.startsWith("--compatibility-date="));
-	if (inline) return inline.slice(inline.indexOf("=") + 1);
+): Promise<WranglerEnv | undefined> {
 	let config: WranglerConfig;
 	try {
 		const text = await Bun.file(configPath).text();
@@ -143,7 +180,19 @@ async function compatibilityDate(
 	const env = options.wranglerEnv
 		? config.env?.[options.wranglerEnv]
 		: undefined;
-	const date = env?.compatibility_date ?? config.compatibility_date;
+	return { ...config, ...env };
+}
+
+function compatibilityDate(
+	config: WranglerEnv | undefined,
+	options: CloudflareDeployOptions,
+): string | undefined {
+	const args = options.args ?? [];
+	const flag = args.indexOf("--compatibility-date");
+	if (flag !== -1) return args[flag + 1];
+	const inline = args.find((a) => a.startsWith("--compatibility-date="));
+	if (inline) return inline.slice(inline.indexOf("=") + 1);
+	const date = config?.compatibility_date;
 	return typeof date === "string" ? date : undefined;
 }
 
@@ -151,11 +200,24 @@ export function cloudflare(
 	options: CloudflareDeployOptions = {},
 ): DeployPlugin {
 	const run = options.run ?? spawnRunner;
+	let crons: string[] = [];
 	return {
 		name: PLUGIN_NAME,
 		// Keep in step with the `@sordo/core` peerDependency range in package.json.
 		compat: ">=0.3.0",
 		deployTarget: "edge",
+		hooks: {
+			onJobsCollect(jobs) {
+				crons = cronsFrom(jobs);
+			},
+			async onBuildEnd(result) {
+				if (basename(result.serverEntry) !== "worker.js") return;
+				await Bun.write(
+					join(dirname(result.serverEntry), CRONS_FILE),
+					JSON.stringify(crons),
+				);
+			},
+		},
 		async deploy(
 			artifacts: DeployArtifacts,
 			ctx: DeployContext,
@@ -177,7 +239,18 @@ export function cloudflare(
 				ctx.logger.info(`no wrangler config found; generated ${configPath}`);
 			}
 
-			const date = await compatibilityDate(configPath, options);
+			const wrangler = await readConfig(configPath, options);
+			const missing = wrangler
+				? (await readCrons(outDir)).filter(
+						(cron) => !wrangler.triggers?.crons?.includes(cron),
+					)
+				: [];
+			if (missing.length > 0) {
+				ctx.logger.warn(
+					`${configPath} has no cron trigger for ${missing.map((c) => `"${c}"`).join(", ")}; add them under triggers.crons or those jobs will not run`,
+				);
+			}
+			const date = compatibilityDate(wrangler, options);
 			if (date && date < MIN_COMPATIBILITY_DATE) {
 				ctx.logger.warn(
 					`compatibility_date ${date} is older than ${MIN_COMPATIBILITY_DATE}: the Worker will fail at startup with "MessageChannel is not defined"`,

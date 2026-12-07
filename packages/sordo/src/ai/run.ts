@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { loadAnthropicSdk } from "./context.ts";
 import { ToolInputInvalid } from "./errors.ts";
 import { getTool } from "./registry.ts";
 import { streamText } from "./stream.ts";
@@ -20,6 +21,11 @@ export async function runAgent(
 			input_schema: zodToJsonSchemaLite(t.config.input),
 		};
 	});
+
+	// A missing key or SDK must reject run(): once the caller has the stream, its
+	// response headers are sent and an error can only drop the connection.
+	await loadAnthropicSdk();
+	void ctx.anthropic;
 
 	const messages: Array<{ role: "user" | "assistant"; content: unknown }> = [
 		{ role: "user", content: input.message },

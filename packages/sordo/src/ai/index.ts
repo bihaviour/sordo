@@ -1,5 +1,5 @@
 export type { CreateAiContextOptions } from "./context.ts";
-export { createAiContext } from "./context.ts";
+export { createAiContext, loadAnthropicSdk } from "./context.ts";
 export { defineAgent, defineJob, defineTool } from "./define.ts";
 export {
 	AgentNotFound,

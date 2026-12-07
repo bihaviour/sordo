@@ -56,6 +56,16 @@ export function registerJob(config: JobConfig, filePath?: string): void {
 	jobs.set(config.name, { config, filePath });
 }
 
+// Drops a file-loaded entry so the same file can be registered again, as a
+// `bun --hot` reload does. Programmatic registrations stay and still collide.
+export function forgetFileModule(
+	kind: "agent" | "tool" | "job",
+	name: string,
+): void {
+	const map = { agent: agents, tool: tools, job: jobs }[kind];
+	if (map.get(name)?.filePath) map.delete(name);
+}
+
 export function getAgent(name: string): RegisteredAgent {
 	const a = agents.get(name);
 	if (!a) throw new AgentNotFound(name, [...agents.keys()]);

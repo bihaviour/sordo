@@ -30,7 +30,8 @@
 				"class-variance-authority",
 				"cn",
 				"lucide-react",
-				"radix-ui"
+				"radix-ui",
+				"@anthropic-ai/sdk"
 			]
 		},
 		"packages/create-sordo": {

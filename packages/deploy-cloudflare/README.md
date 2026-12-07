@@ -27,8 +27,15 @@ sordo deploy --target edge
 - A `wrangler.jsonc` / `wrangler.json` / `wrangler.toml` in the project root (or
   `options.config`) is used as-is.
 - Otherwise `<outDir>/wrangler.generated.jsonc` is written with `name`,
-  `main: "worker.js"`, `compatibility_date`, and `assets` when the build used
+  `main: "worker.js"`, `compatibility_date`, `triggers` for jobs, and `assets` when the build used
   `adapter.edge.assets: "external"`.
+
+## Jobs
+
+Each schedule in `app/jobs/` becomes a cron trigger in the generated config. With
+your own Wrangler config, add them under `triggers.crons`; the plugin warns about
+missing ones. Cloudflare reads cron expressions in **UTC**, whatever the job's
+`tz` says, and numbers weekdays from 1 = Sunday, so prefer names (`MON-FRI`).
 
 ## Compatibility date
 

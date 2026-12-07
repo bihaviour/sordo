@@ -1,3 +1,4 @@
+import type { TriggerRoute } from "../ai/triggers.ts";
 import { runtimeCwd } from "../internal/runtime.ts";
 import { finalizeResponse, now } from "../middleware/cookies.ts";
 import { compose, type Middleware, makeContext } from "../middleware/index.ts";
@@ -67,9 +68,30 @@ export async function createRouter(
 		entries = await scanRoutes(appDir);
 	}
 
+	// Same wiring the built server entry does, so agents work under `sordo dev`.
+	let middleware = userMiddleware;
+	let triggers: TriggerRoute[] | undefined;
+	const { loadAiModules } = await import("../ai/load.ts");
+	const ai = await loadAiModules(appDir);
+	if (ai.agents.length || ai.tools.length || ai.jobs.length) {
+		const { loadAnthropicSdk } = await import("../ai/context.ts");
+		const { registerAiModules, withAiContext } = await import("../ai/setup.ts");
+		const { agentTriggerRoutes } = await import("../ai/triggers.ts");
+		await loadAnthropicSdk();
+		registerAiModules(ai);
+		if (ai.agents.length || ai.tools.length) {
+			middleware = withAiContext(userMiddleware);
+		}
+		triggers = agentTriggerRoutes(
+			ai.agents.map((a) => a.config),
+			entries,
+		);
+	}
+
 	return createCompiledRouter({
 		entries,
-		middleware: userMiddleware,
+		middleware,
+		triggers,
 		plugins: options.plugins,
 		pluginContext: options.pluginContext,
 		frameworkVersion: options.frameworkVersion,
@@ -88,6 +110,8 @@ export interface CompiledRouterOptions {
 	renderer: Renderer;
 	modules?: Record<string, unknown>;
 	dev?: boolean;
+	// Agent trigger routes; wrapped in middleware like plugin routes.
+	triggers?: TriggerRoute[];
 }
 
 interface PendingRoute {
@@ -137,6 +161,8 @@ export async function createCompiledRouter(
 		}
 	}
 
+	pendingRoutes.push(...(options.triggers ?? []));
+
 	const middlewareChain: Middleware[] = [];
 	if (userMw) middlewareChain.push(userMw);
 	for (const mw of pluginMiddleware) middlewareChain.push(mw);
@@ -145,7 +171,7 @@ export async function createCompiledRouter(
 	const routes: BunRoutes = {};
 	// The 405 handlers filled in below; `Allow` must not list them.
 	const refusals = new WeakSet<BunMethodHandler>();
-	// Compiled on first use: agent triggers add routes after this function returns.
+	// Compiled on first use, once every route below is attached.
 	let compiled: Compiled[] | undefined;
 	const matchRoute = (path: string): string | undefined => {
 		compiled ??= compilePatterns(routes);

@@ -8,10 +8,18 @@ import {
 	type NavPayload,
 } from "./bootstrap.ts";
 import { renderDevErrorPage } from "./dev-error.tsx";
-import { defaultHead, type MetaInput, renderMetaTags } from "./meta.tsx";
+import {
+	defaultHead,
+	type MetaInput,
+	renderMetaTags,
+	titleFrom,
+} from "./meta.tsx";
+import { isPageData, type PageInit } from "./page-data.ts";
 import { Shell } from "./shell.tsx";
 
 export { Island, type IslandProps } from "./island.tsx";
+export type { MetaInput } from "./meta.tsx";
+export { type PageData, type PageInit, pageData } from "./page-data.ts";
 
 import { HMR_CLIENT_SCRIPT } from "../internal/hmr-client.ts";
 import { internalErrorResponse, logRequestError } from "../server/errors.ts";
@@ -31,16 +39,25 @@ export interface ClientManifest {
 	css?: string;
 }
 
+// What `head()` and a function-form `meta` are called with.
+export interface HeadArgs<T = unknown> {
+	// The loader's result, before `serialize`; undefined without a loader.
+	data: T;
+	params: Record<string, string>;
+	url: URL;
+}
+
 // The page-module surface the renderer reads. Everything is optional except
 // the default-exported component.
 export interface PageModule {
 	default?: unknown;
-	meta?: MetaInput;
-	head?: () => React.ReactNode;
+	meta?: MetaInput | ((args: HeadArgs) => MetaInput);
+	head?: (args: HeadArgs) => React.ReactNode;
 	// Opt into whole-tree hydration. Read statically at build time.
 	hydrate?: boolean;
 	// Runs on the server before render. Its result reaches the page as `data`.
-	// Returning a Response (e.g. a redirect) short-circuits the render.
+	// Returning a Response (e.g. a redirect) short-circuits the render; wrap the
+	// result in `pageData()` to set the page's status or headers.
 	loader?: (req: Request, ctx: SordoContext) => unknown;
 	// Converts `loader()` output to JSON-safe data for the bootstrap payload.
 	serialize?: (data: unknown) => unknown;
@@ -105,10 +122,16 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 
 				let data: unknown;
 				let hasData = false;
+				let init: PageInit = {};
 				if (typeof mod.loader === "function") {
 					const result = await mod.loader(req, ctx);
 					if (result instanceof Response) return result;
-					data = result;
+					if (isPageData(result)) {
+						data = result.data;
+						init = result.init;
+					} else {
+						data = result;
+					}
 					hasData = true;
 				}
 
@@ -120,18 +143,31 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 					}
 				}
 
+				const headArgs: HeadArgs = {
+					data,
+					params: { ...ctx.params },
+					url: ctx.url,
+				};
+				const meta =
+					typeof mod.meta === "function" ? mod.meta(headArgs) : mod.meta;
+				const userHead = mod.head?.(headArgs);
+
 				if (isNav && pageScript && bootstrap) {
-					return navResponse({
-						hydrated: true,
-						route: entry.bunPattern,
-						script: pageScript,
-						bootstrap,
-						title: mod.meta?.title,
-					});
+					return navResponse(
+						{
+							hydrated: true,
+							route: entry.bunPattern,
+							script: pageScript,
+							bootstrap,
+							// The first <title> wins in a document, and meta's comes first.
+							title: meta?.title ?? titleFrom(userHead),
+						},
+						init,
+					);
 				}
 
 				const headNodes: React.ReactNode[] = [];
-				if (mod.meta) {
+				if (meta) {
 					// Always include charset/viewport so opting into `meta` doesn't
 					// silently drop the baseline head tags.
 					headNodes.push(
@@ -142,7 +178,7 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 							content="width=device-width, initial-scale=1"
 						/>,
 					);
-					headNodes.push(...renderMetaTags(mod.meta));
+					headNodes.push(...renderMetaTags(meta));
 				} else if (!mod.head) {
 					headNodes.push(...defaultHead(ctx.url.pathname));
 				} else {
@@ -164,7 +200,7 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 				}
 				if (mod.head) {
 					headNodes.push(
-						<React.Fragment key="user-head">{mod.head()}</React.Fragment>,
+						<React.Fragment key="user-head">{userHead}</React.Fragment>,
 					);
 				}
 
@@ -195,12 +231,13 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 
 				const combined = composeStream(reactStream, dev);
 
-				const headers: Record<string, string> = {
-					"Content-Type": "text/html; charset=utf-8",
-				};
+				const headers = new Headers(init.headers);
+				if (!headers.has("Content-Type")) {
+					headers.set("Content-Type", "text/html; charset=utf-8");
+				}
 				// Same URL serves HTML or a nav payload depending on NAV_HEADER.
-				if (pageScript) headers.Vary = NAV_HEADER;
-				return new Response(combined, { headers });
+				if (pageScript) headers.append("Vary", NAV_HEADER);
+				return new Response(combined, { status: init.status ?? 200, headers });
 			} catch (err) {
 				logOnce(err);
 				if (dev) return renderDevErrorPage(err);
@@ -210,13 +247,16 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 	};
 }
 
-function navResponse(payload: NavPayload): Response {
+// A non-2xx status makes the client load the document instead, so a 404 or 410
+// page is seen with its real status.
+function navResponse(payload: NavPayload, init: PageInit = {}): Response {
+	const headers = new Headers(init.headers);
+	headers.set("Content-Type", "application/json; charset=utf-8");
+	headers.set("Cache-Control", "no-store");
+	headers.append("Vary", NAV_HEADER);
 	return new Response(JSON.stringify(payload), {
-		headers: {
-			"Content-Type": "application/json; charset=utf-8",
-			"Cache-Control": "no-store",
-			Vary: NAV_HEADER,
-		},
+		status: init.status ?? 200,
+		headers,
 	});
 }
 

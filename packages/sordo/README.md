@@ -62,6 +62,46 @@ rules and notes above the section are preserved across regenerations.
 Default target is `CLAUDE.md`; override with `config.agentsMd.path`
 (string or `string[]`) in `sordo.config.ts`.
 
+## Page head, status and headers
+
+`meta` and `head` can use what the page loaded, and a loader can set the status
+and headers of the page it feeds:
+
+```tsx
+import { type HeadArgs, pageData } from "@sordo/core/render";
+import type { SordoContext } from "@sordo/core/middleware";
+
+export async function loader(_req: Request, ctx: SordoContext) {
+	const post = await findPost(ctx.params.slug);
+	if (!post) return ctx.notFound();
+	return pageData(post, {
+		status: post.removed ? 410 : 200,
+		headers: { "Cache-Control": "public, max-age=300" },
+	});
+}
+
+export const meta = ({ data }: HeadArgs<Post>) => ({
+	title: data.title,
+	description: data.summary,
+});
+
+export const head = ({ url }: HeadArgs<Post>) => (
+	<link rel="canonical" href={url.href} />
+);
+```
+
+`head` and a function-form `meta` receive `{ data, params, url }`. Return plain
+data from the loader when the defaults (`200`, HTML) are right.
+
+## Agents and jobs
+
+Agents (`app/agents/`), tools (`app/tools/`) and jobs (`app/jobs/`) work the same
+under `sordo dev`, on `bun` and on edge. Install `@anthropic-ai/sdk` and set
+`ANTHROPIC_API_KEY` (a Worker secret on edge). Agent `triggers` are routes:
+`app/middleware.ts` runs on them, so gate them there.
+
+See [Scheduled jobs](#scheduled-jobs) for when jobs run on each target.
+
 ## CLI
 
 ```sh
@@ -196,6 +236,13 @@ On the `bun` target the server runs jobs in process, and `schedule` is read in `
 - Jobs need **Bun >=1.3.12**. On an older Bun the server still boots and logs which jobs will not run.
 - Across a daylight-saving jump, a fixed time that is skipped runs once right after the jump, and a repeated one runs only the first time. Schedules with `*` in the minute or hour field follow the wall clock.
 - A run that is still going delays the next one; missed minutes are not replayed.
+
+`sordo dev` does not schedule jobs.
+
+On edge the Worker exports a `scheduled` handler that runs the jobs whose
+`schedule` equals the cron trigger that fired. `@sordo/deploy-cloudflare` emits
+those triggers; elsewhere, add them to your platform's config. The platform
+decides the time zone there (Cloudflare uses UTC), so `tz` is not applied.
 
 ## What's in the box
 

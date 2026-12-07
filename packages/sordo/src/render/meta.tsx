@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 
 export interface MetaInput {
 	title?: string;
@@ -45,4 +45,20 @@ export function defaultHead(urlPath: string): React.ReactNode[] {
 		/>,
 		<title key="default-title">{urlPath || "/"}</title>,
 	];
+}
+
+// The `<title>` a page's head() renders, so client navigation can apply it.
+export function titleFrom(node: React.ReactNode): string | undefined {
+	if (Array.isArray(node)) {
+		for (const child of node) {
+			const title = titleFrom(child);
+			if (title !== undefined) return title;
+		}
+		return undefined;
+	}
+	if (!React.isValidElement(node)) return undefined;
+	const { children } = node.props as { children?: React.ReactNode };
+	if (node.type === React.Fragment) return titleFrom(children);
+	if (node.type !== "title") return undefined;
+	return [children].flat().join("");
 }

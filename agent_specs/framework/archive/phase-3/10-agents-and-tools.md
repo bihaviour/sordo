@@ -174,3 +174,9 @@ Findings from the 1.0.1 readiness audit.
 - The API key is resolved through `ctx.env`; the SDK is loaded with dynamic `import()`.
 - A missing key or SDK answers `500` with a clear message and is logged; it never drops the connection.
 - An edge build warns when the app defines jobs and no installed plugin handles `onJobsCollect`.
+
+## Amendment 2026-12-07 — edge jobs and trigger errors ([#123](https://github.com/bihaviour/sordo/issues/123), [#124](https://github.com/bihaviour/sordo/issues/124))
+
+- The edge Worker exports `scheduled`, which runs every job whose `schedule` equals the fired cron expression. Registering the triggers stays with the deploy plugin (`onJobsCollect` now receives `schedule` and `tz`); `@sordo/deploy-cloudflare` implements it.
+- Agent triggers are ordinary routes: user and plugin middleware run on them.
+- `run()` rejects on a missing key or SDK before returning a stream. A trigger answers a failure that precedes the first output chunk with an HTTP status (`400` for tool input, `500` otherwise).

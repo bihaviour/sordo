@@ -175,3 +175,52 @@ test("warns on an old compatibilityDate option, not on the default", async () =>
 	expect(await warnings({})).toEqual([]);
 	expect(await warnings({ compatibilityDate: "2025-01-01" })).toHaveLength(1);
 });
+
+async function buildWithJobs(plugin: ReturnType<typeof cloudflare>) {
+	const warns: string[] = [];
+	const orig = console.warn;
+	console.warn = (msg: string) => warns.push(msg);
+	try {
+		await plugin.hooks?.onJobsCollect?.([
+			{ name: "a", schedule: "*/15 * * * *", tz: "Asia/Makassar" },
+			{ name: "b", schedule: "0 9 * * 1", tz: "Asia/Makassar" },
+		]);
+		await plugin.hooks?.onBuildEnd?.({
+			serverEntry: join(outDir, "worker.js"),
+		} as never);
+	} finally {
+		console.warn = orig;
+	}
+	return warns;
+}
+
+test("emits cron triggers for jobs, warning about UTC and weekdays", async () => {
+	const { run } = recorder();
+	const warns = await buildWithJobs(cloudflare({ run }));
+	expect(warns).toHaveLength(2);
+	expect(warns[0]).toContain("in UTC, not Asia/Makassar");
+	expect(warns[1]).toContain("1 = Sunday");
+
+	// A fresh instance, as with `deploy --skip-build`.
+	await cloudflare({ run }).deploy(artifacts(), { cwd, logger });
+	const config = await Bun.file(
+		join(outDir, "wrangler.generated.jsonc"),
+	).json();
+	expect(config.triggers).toEqual({ crons: ["*/15 * * * *", "0 9 * * 1"] });
+});
+
+test("warns when your own config lacks a job's cron trigger", async () => {
+	await Bun.write(
+		join(cwd, "wrangler.jsonc"),
+		'{ "triggers": { "crons": ["*/15 * * * *"] } }',
+	);
+	const { run } = recorder();
+	const plugin = cloudflare({ run });
+	await buildWithJobs(plugin);
+	const warns: string[] = [];
+	await plugin.deploy(artifacts(), {
+		cwd,
+		logger: { ...logger, warn: (m: string) => warns.push(m) },
+	});
+	expect(warns).toEqual([expect.stringContaining('for "0 9 * * 1"')]);
+});
