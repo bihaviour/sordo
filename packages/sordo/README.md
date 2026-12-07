@@ -178,6 +178,25 @@ sordo ui build          # emit a fetchable registry.json (for registry authors)
 
 See `sordo --help` for all flags.
 
+## Scheduled jobs
+
+Each file in `app/jobs/` declares a cron job with `defineJob` from `@sordo/core/ai`:
+
+```ts
+export default defineJob({
+	name: "nightly-report",
+	schedule: "0 2 * * *",
+	tz: "Asia/Makassar",
+	handler: async (ctx) => {},
+});
+```
+
+On the `bun` target the server runs jobs in process, and `schedule` is read in `tz` whatever the server's own time zone is. `tz` is required and must be an IANA name (or `"UTC"`).
+
+- Jobs need **Bun >=1.3.12**. On an older Bun the server still boots and logs which jobs will not run.
+- Across a daylight-saving jump, a fixed time that is skipped runs once right after the jump, and a repeated one runs only the first time. Schedules with `*` in the minute or hour field follow the wall clock.
+- A run that is still going delays the next one; missed minutes are not replayed.
+
 ## What's in the box
 
 - Filesystem routing compiled to Bun route patterns

@@ -55,4 +55,21 @@ describe("validate", () => {
 			]),
 		).toThrow(/missing required "tz"/);
 	});
+
+	test("job with an unknown tz fails", () => {
+		expect(() =>
+			validateJobs([
+				{
+					expectedName: "j",
+					filePath: "/x/j.ts",
+					config: {
+						name: "j",
+						schedule: "* * * * *",
+						tz: "Mars/Olympus",
+						handler: () => {},
+					},
+				},
+			]),
+		).toThrow(/unknown "tz" "Mars\/Olympus"/);
+	});
 });
