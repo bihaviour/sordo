@@ -10,7 +10,7 @@ import { hotState } from "../dev/hot.ts";
 import { watchAppTree } from "../dev/tree.ts";
 import { createDevServer } from "../dev/watcher.ts";
 import { assertPluginCompat, type Plugin } from "../plugin/index.ts";
-import { startServer } from "../server/index.ts";
+import { portInUseMessage, startServer } from "../server/index.ts";
 import type { CliContext } from "./index.ts";
 import { EXIT, installSigintHandler, log } from "./log.ts";
 
@@ -357,12 +357,16 @@ async function bootstrap(
 			  }) => void | Promise<void>)
 			| undefined;
 		if (typeof start === "function") {
-			await start({
-				devServer,
-				port: resolved.port,
-				host: resolved.host,
-				appDir: resolved.appDir,
-			});
+			try {
+				await start({
+					devServer,
+					port: resolved.port,
+					host: resolved.host,
+					appDir: resolved.appDir,
+				});
+			} catch (err) {
+				return failOnBusyPort(err, resolved.port);
+			}
 			if (reloaded) {
 				log.dim("  ↻ reloaded");
 				devServer.notifyChange(resolved.appDir);
@@ -378,23 +382,35 @@ async function bootstrap(
 		);
 	}
 
-	startServer({
-		port: resolved.port,
-		hostname: resolved.host,
-		unix: resolved.unix,
-		reusePort: resolved.reusePort,
-		dev: true,
-		devServer,
-		routes: {
-			"/": (() =>
-				new Response("sordo dev: no app entry. Create app/server.ts.", {
-					status: 200,
-				})) as never,
-		},
-		fallback: () => new Response("not found", { status: 404 }),
-	});
+	try {
+		startServer({
+			port: resolved.port,
+			hostname: resolved.host,
+			unix: resolved.unix,
+			reusePort: resolved.reusePort,
+			dev: true,
+			devServer,
+			routes: {
+				"/": (() =>
+					new Response("sordo dev: no app entry. Create app/server.ts.", {
+						status: 200,
+					})) as never,
+			},
+			fallback: () => new Response("not found", { status: 404 }),
+		});
+	} catch (err) {
+		return failOnBusyPort(err, resolved.port);
+	}
 	if (!reloaded) printReady(resolved);
 	return null;
+}
+
+// Without an explicit exit, `bun --hot` stays alive after the failed boot.
+function failOnBusyPort(err: unknown, port: number): number {
+	const message = portInUseMessage(err, port);
+	if (!message) throw err;
+	log.error(message);
+	return EXIT.ERROR;
 }
 
 function printReady(resolved: ResolvedDev): void {

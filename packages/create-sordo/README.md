@@ -1,53 +1,37 @@
-# create-sordo
+# @sordo/create
 
 The official scaffolder for [Sordo](https://github.com/bihaviour/sordo) —
 a Bun-native full-stack meta-framework with React 19 rendering.
 
 ```sh
-bunx create-sordo@latest my-app
+bunx @sordo/create@latest my-app
 ```
 
-Runs an interactive prompt (project name, agent overlay, demo template,
-runtime target, deploy target), then scaffolds, installs, and gets you
-to `bunx sordo dev` in one shot.
+In a terminal it asks for anything you did not pass (name, coding agent,
+project type, UI, monorepo, target, deploy plugin), then scaffolds and
+installs. Run `bunx sordo dev` inside the new project.
 
 ## Options
 
-```sh
-bunx create-sordo@latest my-app \
-  --template claude|codex|none \
-  --target   bun|edge \
-  --deploy   cloudflare|vercel|deno|netlify|bun|none \
-  --blank \
-  --git \
-  --no-install \
-  --yes
-```
-
 | Flag | Default | What it does |
 |---|---|---|
-| `--template` | `claude` | Agent-platform overlay (`claude`, `codex`, or `none`). |
-| `--target` | `bun` | Runtime target written into `sordo.config.ts`. |
-| `--deploy` | `none` | Records the intended deploy target. |
-| `--blank` / `--empty` | off | Skip the interactive todo demo; ship a hello-world page. |
-| `--git` | off | Run `git init` + initial commit (opt-in). |
+| `--agent claude\|codex\|none` | `claude` | Agent overlay (`CLAUDE.md` + `.claude/`, `AGENTS.md` + `.codex/`, or nothing). `--template` is an alias. |
+| `--type frontend\|backend\|fullstack` | `fullstack` | Shape of the starter app. |
+| `--ui`, `--ui shadcn`, `--no-ui` | on | Styled starter components; `shadcn` uses upstream shadcn/ui on a hydrated page. Not for `backend`. |
+| `--monorepo`, `--no-monorepo` | off | Bun workspace with the app under `apps/<name>/`. `fullstack` only. |
+| `--target bun\|edge\|container` | `bun` | `container` adds a Dockerfile and is `fullstack` only. |
+| `--deploy cloudflare\|none` | `none` | Installs `@sordo/deploy-cloudflare`. `edge` only. |
+| `--theme neutral\|slate\|stone\|zinc` | `neutral` | Base color of the UI tokens. |
+| `--git` | off | `git init` and an initial commit. |
 | `--no-install` | off | Skip `bun install`. |
-| `--yes` / `-y` | off | Accept all defaults; skip prompts. |
+| `--yes`, `-y` | off | Take the defaults; no prompts. |
+| `--help`, `-h` | | Print usage. |
 
-`--agent claude-code` is retained as a back-compat alias for
-`--template claude`.
-
-## What you get
-
-A minimal Sordo app with filesystem routing under `app/routes/`,
-optional client islands under `app/islands/`, and either the `_claude`
-or `_codex` agent overlay scaffolding conventions for your chosen
-coding agent.
-
-See [the Sordo docs](https://bun-patties.com) for the full framework
-guide.
+An unknown flag or value exits with status 2 and writes nothing.
 
 ## Requires
 
-Bun 1.3+. `bunx create-sordo@latest` won't work under Node — install
-Bun first from [bun.sh](https://bun.sh).
+Bun 1.3+. The scaffolder does not run under Node — install Bun from
+[bun.sh](https://bun.sh) first.
+
+Framework docs: [sordo.bihaviour.com](https://sordo.bihaviour.com).

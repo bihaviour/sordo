@@ -30,7 +30,7 @@
 <li><code>defineTool()</code></li>
 <li><code>defineJob()</code></li>
 <li><code>generateAgentsMd</code></li>
-<li>AI runtime helpers under <code>sordo/ai</code></li>
+<li>AI runtime helpers under <code>@sordo/core/ai</code></li>
 </ul>
 </section>
 <section>
@@ -58,7 +58,7 @@
 </section>
 <section>
 <h2>Bundle footprint</h2>
-<p>The AI primitives are opt-in at build time. The generated server entry imports <code>sordo/ai</code> only when the app has agents, tools, or jobs, and the Anthropic SDK is loaded lazily when an agent first runs. An app without them carries neither the SDK nor the agent registry in its <code>bun</code>/<code>edge</code> bundle or its <code>--compile</code> binary (which is built from the same entry). <code>@anthropic-ai/sdk</code> stays an optional peer dependency; a regression test asserts the exclusion.</p>
+<p>The AI primitives are opt-in at build time. The generated server entry imports <code>@sordo/core/ai</code> only when the app has agents, tools, or jobs, and the Anthropic SDK is loaded lazily when an agent first runs. An app without them carries neither the SDK nor the agent registry in its <code>bun</code>/<code>edge</code> bundle or its <code>--compile</code> binary (which is built from the same entry). <code>@anthropic-ai/sdk</code> stays an optional peer dependency; a regression test asserts the exclusion.</p>
 </section>
 <nav class="page-nav" id="page-nav"></nav>
 </article>

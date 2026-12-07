@@ -10,13 +10,7 @@ export type AgentTemplate = "claude" | "codex" | "none";
 export type ProjectType = "frontend" | "backend" | "fullstack";
 export type Target = "bun" | "edge" | "container";
 export type Theme = "neutral" | "slate" | "stone" | "zinc";
-export type Deploy =
-	| "cloudflare"
-	| "vercel"
-	| "deno"
-	| "netlify"
-	| "bun"
-	| "none";
+export type Deploy = "cloudflare" | "none";
 
 export interface PromptIO {
 	prompt?: (q: string) => string | null;
@@ -124,18 +118,8 @@ export function promptTarget(type: ProjectType, io: PromptIO = {}): Target {
 
 export function promptDeploy(io: PromptIO = {}): Deploy {
 	const ask = io.prompt ?? prompt;
-	const answer = (
-		ask("Deploy plugin? [cloudflare/vercel/deno/netlify/none] (none) ") ?? ""
-	)
+	const answer = (ask("Deploy plugin? [cloudflare/none] (none) ") ?? "")
 		.trim()
 		.toLowerCase();
-	const valid: Deploy[] = [
-		"cloudflare",
-		"vercel",
-		"deno",
-		"netlify",
-		"bun",
-		"none",
-	];
-	return (valid as string[]).includes(answer) ? (answer as Deploy) : "none";
+	return answer === "cloudflare" ? "cloudflare" : "none";
 }

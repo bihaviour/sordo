@@ -1,6 +1,6 @@
 # sordo CLI
 
-`sordo` is the project's CLI. It's installed via the `sordo` dependency
+`sordo` is the project's CLI. It's installed via the `@sordo/core` dependency
 and exposed through `package.json#scripts` (`bun dev`, `bun run build`,
 `bun start`). Reach for these commands directly instead of inventing
 ad-hoc Bun invocations.
@@ -24,7 +24,7 @@ in dev — the same code path users see in production, minus minification.
 ```sh
 bun run build    # equivalent to `sordo build`
 sordo build --target bun
-sordo build --target edge --out-dir dist
+sordo build --target edge --out dist
 sordo build --compile           # bun target only; single-binary
 ```
 

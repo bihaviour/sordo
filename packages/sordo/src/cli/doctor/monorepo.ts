@@ -3,7 +3,8 @@
 // return-based `assertSingleReact` from dev.ts (framework/26) for the
 // single-React invariant.
 
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { assertSingleReact } from "../dev.ts";
 import type { Finding } from "./types.ts";
 
@@ -53,6 +54,40 @@ async function globMembers(root: string, pattern: string): Promise<string[]> {
 	return out;
 }
 
+/**
+ * The workspace root `cwd` belongs to: itself when it declares `workspaces`,
+ * else the nearest ancestor whose globs include it, else `cwd`.
+ */
+export async function findWorkspaceRoot(cwd: string): Promise<string> {
+	for (let dir = cwd; ; dir = dirname(dir)) {
+		const pkg = await readJson<RootPkg>(join(dir, "package.json"));
+		const globs = pkg ? workspaceGlobs(pkg) : [];
+		const rel = relative(dir, cwd).split(sep).join("/");
+		const isMember = globs.some((g) =>
+			new Bun.Glob(g.replace(/^\.\//, "").replace(/\/$/, "")).match(rel),
+		);
+		if (globs.length > 0 && (dir === cwd || isMember)) return dir;
+		if (dirname(dir) === dir) return cwd;
+	}
+}
+
+/** Workspace members that are Sordo apps, relative to the root. */
+export async function findSordoApps(root: string): Promise<string[]> {
+	const pkg = await readJson<RootPkg>(join(root, "package.json"));
+	const apps: string[] = [];
+	for (const pattern of pkg ? workspaceGlobs(pkg) : []) {
+		for (const rel of await globMembers(root, pattern)) {
+			const dir = dirname(rel);
+			const glob = new Bun.Glob("sordo.config.{ts,js,mjs}");
+			for await (const _ of glob.scan({ cwd: join(root, dir) })) {
+				apps.push(dir);
+				break;
+			}
+		}
+	}
+	return apps.sort();
+}
+
 function allDeps(pkg: MemberPkg): Record<string, string> {
 	return {
 		...pkg.dependencies,
@@ -73,13 +108,16 @@ export async function checkMonorepo(
 
 	const out: Finding[] = [];
 
-	// D.9 — every glob must resolve to at least one package.
+	// D.9 — a glob must match a package, or at least point into a directory that
+	// exists (a scaffold's still-empty `packages/` is not a mistake).
 	const memberRels: string[] = [];
 	const emptyGlobs: string[] = [];
 	for (const pattern of globs) {
 		const members = await globMembers(root, pattern);
-		if (members.length === 0) emptyGlobs.push(pattern);
-		else memberRels.push(...members);
+		memberRels.push(...members);
+		const base = pattern.split("*")[0] ?? "";
+		const isEmptyDir = pattern.includes("*") && existsSync(join(root, base));
+		if (members.length === 0 && !isEmptyDir) emptyGlobs.push(pattern);
 	}
 	out.push(
 		emptyGlobs.length > 0

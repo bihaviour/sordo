@@ -7,7 +7,11 @@ import { loadConfigOrUsage } from "../config/load.ts";
 import { checkConfig } from "./doctor/config-checks.ts";
 import { checkDeps, SEVERITY_ORDER, type Severity } from "./doctor/deps.ts";
 import { checkHydration } from "./doctor/hydrate.ts";
-import { checkMonorepo } from "./doctor/monorepo.ts";
+import {
+	checkMonorepo,
+	findSordoApps,
+	findWorkspaceRoot,
+} from "./doctor/monorepo.ts";
 import { renderJson, renderText, summarize } from "./doctor/report.ts";
 import { checkToolchain } from "./doctor/toolchain.ts";
 import type { DoctorReport, Summary } from "./doctor/types.ts";
@@ -80,9 +84,13 @@ export async function runDoctor(
 		log.error("`bun` not found in PATH — doctor cannot run.");
 		return EXIT.USAGE;
 	}
+	const workspaceRoot = await findWorkspaceRoot(ctx.cwd);
 	if (!(await hasConfig(ctx.cwd, ctx.configPath))) {
+		const apps = await findSordoApps(ctx.cwd);
 		log.error(
-			"not a sordo project (no sordo.config.ts found). Run inside a sordo app.",
+			apps.length > 0
+				? `no sordo.config.ts at the workspace root. Run doctor in an app: ${apps.map((a) => `sordo doctor --cwd ${a}`).join(", ")}`
+				: "not a sordo project (no sordo.config.ts found). Run inside a sordo app.",
 		);
 		return EXIT.USAGE;
 	}
@@ -100,14 +108,18 @@ export async function runDoctor(
 
 	const toolchain = checkToolchain(ctx.cwd);
 	const [deps, config, monorepo, hydration] = await Promise.all([
-		checkDeps(ctx.cwd, {
-			offline: args.offline,
-			noAudit: args.noAudit,
-			noOutdated: args.noOutdated,
-			auditLevel,
-		}),
+		checkDeps(
+			ctx.cwd,
+			{
+				offline: args.offline,
+				noAudit: args.noAudit,
+				noOutdated: args.noOutdated,
+				auditLevel,
+			},
+			workspaceRoot,
+		),
 		checkConfig(ctx.cwd, ctx.configPath),
-		checkMonorepo(ctx.cwd, appDir, import.meta.dir),
+		checkMonorepo(workspaceRoot, appDir, import.meta.dir),
 		checkHydration(ctx.cwd, appDir, hydrateDefault),
 	]);
 

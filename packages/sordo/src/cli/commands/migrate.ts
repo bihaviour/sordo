@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import pkg from "../../../package.json" with { type: "json" };
 import { loadConfigOrUsage } from "../../config/load.ts";
+import { commandHelp } from "../commands-table.ts";
 import type { CliContext } from "../index.ts";
 import { EXIT, log } from "../log.ts";
 import { resolveUiPaths, UiPathError } from "./add/ui-paths.ts";
@@ -29,7 +30,7 @@ export async function runMigrate(
 	const args = parseArgs(argv);
 
 	if (args.kind === undefined) {
-		printHelp();
+		process.stdout.write(commandHelp("migrate"));
 		return EXIT.USAGE;
 	}
 
@@ -156,23 +157,4 @@ function parseArgs(argv: string[]): MigrateArgs {
 		else if (!a.startsWith("-")) out.glob = a;
 	}
 	return out;
-}
-
-function printHelp(): void {
-	process.stdout.write(`sordo migrate — codemods for older shadcn-era source
-
-Usage:
-  sordo migrate radix [<glob>] [--dry-run] [--force]
-  sordo migrate rtl   [<glob>] [--dry-run] [--force]
-  sordo migrate scope [<glob>] [--dry-run] [--force]
-
-  radix   Rewrite @radix-ui/react-* imports to the unified radix-ui import.
-  rtl     Rewrite physical CSS/Tailwind props to logical (ml-* -> ms-*, etc.).
-  scope   Rewrite sordo / sordo/<subpath> imports to @sordo/core / @sordo/core/<subpath>
-          and rename the sordo dependency in package.json. Default glob: the
-          whole project.
-
-Refuses to run on a dirty git tree without --force. Default glob: the resolved
-components dir. Commit before applying.
-`);
 }

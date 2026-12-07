@@ -188,6 +188,17 @@ test("tsc --noEmit passes on the scaffolded app", async () => {
 	await run(["bun", "run", "typecheck"], appDir);
 });
 
+test("the workspace root has its own sordo bin", async () => {
+	await run(
+		[join(workspace, "node_modules", ".bin", "sordo"), "-v"],
+		workspace,
+	);
+});
+
+test("sordo doctor passes from the app dir", async () => {
+	await run(["bun", sordoBin, "doctor", "--offline", "--strict"], appDir);
+});
+
 test("sordo build succeeds", async () => {
 	await run(["bun", sordoBin, "build"], appDir);
 });

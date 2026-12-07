@@ -192,11 +192,20 @@ try {
 }
 ${cronWire}
 ${staticMapSetup}
-const server = startServer({
-  port: Number(Bun.env.PORT) || ${port ?? 3000},
-  routes: router.routes,
-  fallback: router.fallback,${staticRoutesExpr ? `\n  staticRoutes: ${staticRoutesExpr},` : ""}
-})
+const port = Number(Bun.env.PORT) || ${port ?? 3000}
+let server: ReturnType<typeof startServer>
+try {
+  server = startServer({
+    port,
+    routes: router.routes,
+    fallback: router.fallback,${staticRoutesExpr ? `\n    staticRoutes: ${staticRoutesExpr},` : ""}
+  })
+} catch (err) {
+  const message = portInUseMessage(err, port)
+  if (!message) throw err
+  console.error("[sordo] " + message)
+  process.exit(1)
+}
 export { server }
 `.trim();
 
@@ -225,7 +234,7 @@ import { AGENTS_HASH } from ${JSON.stringify(agentsHashMacroPath)} with { type: 
 import { createCompiledRouter } from ${fwImport("router/index.ts")}
 import { createRenderer } from ${fwImport("render/index.tsx")}
 import { setPublicEnv${target === "bun" ? ", validateRequiredEnv, MissingEnv" : ""} } from ${fwImport("config/env.ts")}
-${target === "edge" ? `import { createEdgeFetch } from ${fwImport("server/edge-fetch.ts")}` : `import { startServer } from ${fwImport("server/index.ts")}`}
+${target === "edge" ? `import { createEdgeFetch } from ${fwImport("server/edge-fetch.ts")}` : `import { portInUseMessage, startServer } from ${fwImport("server/index.ts")}`}
 ${embeddedImport}
 ${inlineImports}
 ${publicImport}

@@ -24,11 +24,18 @@
 <h2>Commands</h2>
 <p>The top-level CLI commands are:</p>
 <ul>
-<li><code>sordo dev</code></li>
-<li><code>sordo build</code></li>
-<li><code>sordo deploy</code></li>
-<li><code>sordo secret</code></li>
+<li><code>sordo dev</code>: dev server</li>
+<li><code>sordo build</code>: production bundle</li>
+<li><code>sordo start</code>: run the last <code>bun</code>-target build</li>
+<li><code>sordo deploy</code>: build, then hand off to a deploy plugin</li>
+<li><code>sordo secret</code>: dev-time secrets in the OS keychain</li>
+<li><code>sordo doctor</code>: toolchain, dependency, config and workspace checks</li>
+<li><code>sordo run &lt;task&gt;</code>: monorepo task runner with an output cache and <code>--affected</code></li>
+<li><code>sordo upgrade</code>: move <code>@sordo/core</code> to the newest release</li>
+<li><code>sordo add</code>, <code>sordo view</code>, <code>sordo update</code>, <code>sordo ui</code>: UI components you copy into your project</li>
+<li><code>sordo migrate radix|rtl|scope</code>: codemods</li>
 </ul>
+<p><code>sordo &lt;command&gt; --help</code> lists a command's flags without running it. An unknown flag exits with status 2.</p>
 </section>
 <section>
 <h2>Global flags</h2>

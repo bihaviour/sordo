@@ -6,8 +6,11 @@
 export const MANIFEST_START = "<!-- sordo:manifest-start -->";
 export const MANIFEST_END = "<!-- sordo:manifest-end -->";
 
+// A marker counts only when alone on its line: one quoted in a sentence or a
+// code span is prose (framework/11).
 const SECTION_RE = new RegExp(
-	`${escapeRe(MANIFEST_START)}[\\s\\S]*?${escapeRe(MANIFEST_END)}`,
+	`^[ \\t]*${escapeRe(MANIFEST_START)}[ \\t\\r]*$[\\s\\S]*?^[ \\t]*${escapeRe(MANIFEST_END)}(?=[ \\t\\r]*$)`,
+	"m",
 );
 
 function escapeRe(s: string): string {
@@ -30,7 +33,10 @@ export async function writeManifestToFile(
 	}
 	const existing = await file.text();
 	if (SECTION_RE.test(existing)) {
-		await Bun.write(path, existing.replace(SECTION_RE, wrap(manifest)));
+		await Bun.write(
+			path,
+			existing.replace(SECTION_RE, () => wrap(manifest)),
+		);
 		return;
 	}
 	const sep = existing.endsWith("\n") ? "\n" : "\n\n";

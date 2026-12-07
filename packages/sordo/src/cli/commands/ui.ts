@@ -1,3 +1,4 @@
+import { commandHelp } from "../commands-table.ts";
 import type { CliContext } from "../index.ts";
 import { EXIT } from "../log.ts";
 import { runUiBuild, type UiBuildArgs } from "./ui/build.ts";
@@ -9,7 +10,7 @@ export async function runUi(argv: string[], ctx: CliContext): Promise<number> {
 	const [sub, ...rest] = argv;
 
 	if (sub === undefined || sub === "help" || sub === "--help" || sub === "-h") {
-		printHelp();
+		process.stdout.write(commandHelp("ui"));
 		return EXIT.OK;
 	}
 
@@ -19,7 +20,7 @@ export async function runUi(argv: string[], ctx: CliContext): Promise<number> {
 		case "build":
 			return runUiBuild(parseBuildArgs(rest), ctx);
 		default:
-			printHelp();
+			process.stdout.write(commandHelp("ui"));
 			return EXIT.USAGE;
 	}
 }
@@ -68,19 +69,4 @@ function parseBuildArgs(argv: string[]): UiBuildArgs {
 		}
 	}
 	return out;
-}
-
-function printHelp(): void {
-	process.stdout.write(`sordo ui — UI catalog setup
-
-Usage:
-  sordo ui init [--dry-run] [--force] [--theme <name>] [--shadcn]
-  sordo ui build --out <dir> [--registry <path>] [--templates <dir>]
-
-Subcommands:
-  init    Lay down tokens, the cn helper, and Tailwind wiring before stamping.
-          --shadcn also adds the @/* tsconfig alias and @/lib/utils that
-          upstream shadcn/ui source imports (for \`sordo add @shadcn/<name>\`).
-  build   Compile a fetchable registry.json + per-component JSON (for authors).
-`);
 }
