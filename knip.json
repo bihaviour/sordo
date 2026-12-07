@@ -3,7 +3,7 @@
 	"ignoreExportsUsedInFile": true,
 	"workspaces": {
 		".": {
-			"entry": ["scripts/*.ts"],
+			"entry": ["scripts/*.ts", "e2e/*.test.ts"],
 			"ignore": ["pages/**"]
 		},
 		"packages/sordo": {
