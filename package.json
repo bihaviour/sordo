@@ -11,6 +11,7 @@
 		"start": "bun run scripts/serve-pages.ts",
 		"dev": "bun --hot scripts/serve-pages.ts",
 		"test": "bun --filter './packages/*' test",
+		"test:e2e": "bun test ./e2e",
 		"typecheck": "bun --filter './packages/*' typecheck",
 		"lint": "biome check . && bun run scripts/check-workflow-pins.ts && bun run scripts/check-release-tag.ts",
 		"lint:fix": "biome check --write .",
