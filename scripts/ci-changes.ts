@@ -24,6 +24,9 @@ const files = text
 
 const isDocsPath = (p: string): boolean => {
 	if (p.startsWith(".github/ISSUE_TEMPLATE/")) return true;
+	if (p.startsWith("agent_specs/") || p.startsWith("pages/")) return true;
+	// Only changeset notes: the JSON files there are read by the lint job.
+	if (p.startsWith(".changeset/") && p.endsWith(".md")) return true;
 	if (!p.includes("/") && p.endsWith(".md")) return true;
 	return false;
 };
