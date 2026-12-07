@@ -1,5 +1,5 @@
 import type { CssOption } from "../build/css.ts";
-import { build, type ClientManifest } from "../build/index.ts";
+import { buildClient, type ClientManifest } from "../build/index.ts";
 import type { HydrateDefault } from "../build/page-entry.ts";
 import { loadConfig } from "../config/load.ts";
 import type { BunRoutes } from "../types.ts";
@@ -44,7 +44,7 @@ export async function setupDevClient(
 		options.css === undefined ? configured?.css : (options.css ?? undefined);
 
 	const rebuild = async (): Promise<void> => {
-		const result = await build({
+		const result = await buildClient({
 			appDir,
 			outDir,
 			mode: "development",
