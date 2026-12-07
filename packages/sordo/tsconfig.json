@@ -5,5 +5,5 @@
 		"jsxImportSource": "react"
 	},
 	"include": ["src/**/*", "tests/**/*", "bin/**/*", "scripts/**/*"],
-	"exclude": ["tests/fixtures/ui-catalog"]
+	"exclude": ["tests/fixtures/ui-catalog", "tests/fixtures/**/sordo-gen"]
 }

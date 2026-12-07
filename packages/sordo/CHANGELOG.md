@@ -2,6 +2,17 @@
 
 ## 1.1.0
 
+### Upgrading from 1.0.x
+
+This minor release changes behaviour you may rely on:
+
+- Unknown CLI flags now exit 2. Remove any flag the CLI used to ignore from scripts.
+- `app/middleware.ts` and plugin middleware now run on agent trigger routes. Auth or CSRF checks on every `POST` apply to them.
+- A public file at the same path as a route now fails the build.
+- `ctx.cookies` is now separate from Bun's `req.cookies`.
+- Cron jobs on `bun` fire in their declared `tz`. A `schedule` written in UTC to compensate needs `tz: "UTC"`.
+- Upgrade `@sordo/deploy-cloudflare` together with `@sordo/core`.
+
 ### Minor Changes
 
 - 591d16c: Page API and AI features (#101).

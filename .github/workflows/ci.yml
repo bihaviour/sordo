@@ -163,7 +163,13 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ matrix.bun }}
-      - run: bun run test:e2e
+      - name: Install runtime (workerd)
+        run: bun run scripts/install-runtime-workerd.ts
+      # The edge rows skip without workerd on PATH; fail instead of skipping.
+      - name: Install and boot
+        run: |
+          workerd --version
+          bun run test:e2e
       # `Bun.cron` changed its time zone default in 1.4; the unit job only
       # runs the .bun-version release.
       - name: Cron jobs on the newest Bun
