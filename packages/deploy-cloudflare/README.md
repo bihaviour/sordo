@@ -30,6 +30,13 @@ sordo deploy --target edge
   `main: "worker.js"`, `compatibility_date`, and `assets` when the build used
   `adapter.edge.assets: "external"`.
 
+## Compatibility date
+
+The Worker needs a `compatibility_date` of `2025-08-15` or later: React 19's
+server build creates a `MessageChannel` at module scope, and on an older date the
+Worker fails at startup with `MessageChannel is not defined`. The plugin warns
+before deploying when the configured date is below that.
+
 ## Options
 
 | Option | Default | |

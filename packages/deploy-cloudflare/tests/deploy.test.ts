@@ -57,7 +57,7 @@ test("generates a config next to worker.js and returns the workers.dev URL", asy
 });
 
 test("adds assets when external assets were built", async () => {
-	await Bun.write(join(outDir, "worker-assets", "manifest.json"), "{}");
+	await Bun.write(join(outDir, "worker-assets-manifest.json"), "{}");
 	const { run } = recorder();
 	await cloudflare({ run, name: "site" }).deploy(artifacts(), { cwd, logger });
 	const cfg = await Bun.file(join(outDir, "wrangler.generated.jsonc")).json();
@@ -123,4 +123,55 @@ test("generated config has no env block without wranglerEnv", async () => {
 	await cloudflare({ run, name: "site" }).deploy(artifacts(), { cwd, logger });
 	const cfg = await Bun.file(join(outDir, "wrangler.generated.jsonc")).json();
 	expect(cfg.env).toBeUndefined();
+});
+
+test("still adds assets for a build from @sordo/core 1.0.x", async () => {
+	await Bun.write(join(outDir, "worker-assets", "manifest.json"), "{}");
+	const { run } = recorder();
+	await cloudflare({ run, name: "site" }).deploy(artifacts(), { cwd, logger });
+	const cfg = await Bun.file(join(outDir, "wrangler.generated.jsonc")).json();
+	expect(cfg.assets).toEqual({ directory: "worker-assets" });
+});
+
+async function warnings(
+	options: Parameters<typeof cloudflare>[0],
+): Promise<string[]> {
+	const warned: string[] = [];
+	await cloudflare({ run: recorder().run, ...options }).deploy(artifacts(), {
+		cwd,
+		logger: { ...logger, warn: (m: string) => warned.push(m) },
+	});
+	return warned;
+}
+
+test.each([
+	["wrangler.toml", 'name = "x"\ncompatibility_date = "2025-08-14"\n'],
+	[
+		"wrangler.jsonc",
+		'{\n  // "compatibility_date": "2026-01-01",\n  "route": "x.com/*",\n  "compatibility_date": "2025-08-14", /* old */\n}\n',
+	],
+	["wrangler.json", '{"compatibility_date":"2025-08-14"}'],
+])("warns on an old compatibility_date in %s", async (file, text) => {
+	await Bun.write(join(cwd, file), text);
+	const warned = await warnings({});
+	expect(warned).toHaveLength(1);
+	expect(warned[0]).toContain("2025-08-14");
+	expect(warned[0]).toContain("MessageChannel");
+});
+
+test("checks the date wrangler will actually use", async () => {
+	await Bun.write(
+		join(cwd, "wrangler.jsonc"),
+		'{"compatibility_date":"2024-01-01","env":{"staging":{"compatibility_date":"2025-08-15"}}}',
+	);
+	expect(await warnings({ wranglerEnv: "staging" })).toEqual([]);
+	expect(
+		await warnings({ args: ["--compatibility-date", "2026-01-01"] }),
+	).toEqual([]);
+	expect(await warnings({})).toHaveLength(1);
+});
+
+test("warns on an old compatibilityDate option, not on the default", async () => {
+	expect(await warnings({})).toEqual([]);
+	expect(await warnings({ compatibilityDate: "2025-01-01" })).toHaveLength(1);
 });

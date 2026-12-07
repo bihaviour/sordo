@@ -367,3 +367,36 @@ test("extractDataUrls keeps small non-font data URIs inline", () => {
 	expect(assets[0]?.file).toMatch(/^asset-[a-z0-9]{8}\.png$/);
 	expect(out).toContain(`url("./${assets[0]?.file}")`);
 });
+
+describe("url() forms in the css entry (#120)", () => {
+	test("extracts an inlined font that carries a fragment, keeping it", () => {
+		const b64 = Buffer.from("font-bytes").toString("base64");
+		const { css, assets } = extractDataUrls(
+			`a{src:url("data:font/ttf;base64,${b64}#iefix")}`,
+		);
+		expect(assets).toHaveLength(1);
+		expect(css).toBe(`a{src:url("./${assets[0]?.file}#iefix")}`);
+	});
+
+	test("emits fragment references as files and leaves root-absolute URLs", async () => {
+		const dir = await makeOut();
+		await Bun.write(`${dir}/a.ttf`, "f".repeat(9000));
+		await Bun.write(
+			`${dir}/app.css`,
+			'@font-face{font-family:a;src:url("./a.ttf#iefix")}\n@font-face{font-family:b;src:url("/fonts/pub.woff2")}\n.c{background:url(/img/x.png#y)}\n',
+		);
+		const { files } = await buildCss({
+			css: `${dir}/app.css`,
+			appDir: dir,
+			clientOutDir: `${dir}/client`,
+			publicPrefix: "/_sordo/client/",
+			mode: "production",
+		});
+		const sheet = files.find((f) => f.path.endsWith(".css"));
+		const out = await Bun.file(sheet?.path ?? "").text();
+		expect(out).toContain("/fonts/pub.woff2");
+		expect(out).toContain("/img/x.png#y");
+		expect(out).not.toContain("data:");
+		expect(files.some((f) => f.path.endsWith(".ttf"))).toBeTrue();
+	});
+});

@@ -43,10 +43,22 @@ export function inlineAssetResponse(
 			return new Response(null, { status: 304, headers });
 		}
 	}
-	const body = asset.base64
-		? Uint8Array.from(atob(asset.body), (c) => c.charCodeAt(0))
-		: asset.body;
-	return new Response(body, { headers });
+	return new Response(asset.base64 ? decoded(asset) : asset.body, { headers });
+}
+
+// Decoding costs CPU in proportion to the file (a few MB is far past a Worker's
+// budget), so each asset is decoded once per isolate (#117).
+const decodedBodies = new WeakMap<InlineAsset, Uint8Array<ArrayBuffer>>();
+
+function decoded(asset: InlineAsset): Uint8Array<ArrayBuffer> {
+	let bytes = decodedBodies.get(asset);
+	if (!bytes) {
+		const binary = atob(asset.body);
+		bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+		decodedBodies.set(asset, bytes);
+	}
+	return bytes;
 }
 
 export function inlineAssetRoutes(
@@ -64,6 +76,45 @@ export function matchInlineAsset(
 	req: Request,
 ): Response | null {
 	if (req.method !== "GET" && req.method !== "HEAD") return null;
-	const asset = assets[new URL(req.url).pathname];
+	const asset = lookup(assets, new URL(req.url).pathname);
 	return asset ? inlineAssetResponse(asset, req) : null;
+}
+
+const indexes = new WeakMap<
+	Record<string, InlineAsset>,
+	Map<string, InlineAsset>
+>();
+
+// Clients differ in what they percent-encode (`logo@2x.png` or `logo%402x.png`),
+// so a miss is compared again by decoded pathname (#118).
+function lookup(
+	assets: Record<string, InlineAsset>,
+	pathname: string,
+): InlineAsset | undefined {
+	if (Object.hasOwn(assets, pathname)) return assets[pathname];
+	const key = canonicalPath(pathname);
+	if (key === null) return undefined;
+	let index = indexes.get(assets);
+	if (!index) {
+		index = new Map();
+		for (const [url, asset] of Object.entries(assets)) {
+			const canonical = canonicalPath(url);
+			if (canonical !== null) index.set(canonical, asset);
+		}
+		indexes.set(assets, index);
+	}
+	return index.get(key);
+}
+
+// Decoded and re-encoded per segment, so an encoded `%2F` never becomes a
+// separator. Null for a malformed escape; the router answers that with a 400.
+function canonicalPath(pathname: string): string | null {
+	try {
+		return pathname
+			.split("/")
+			.map((s) => encodeURIComponent(decodeURIComponent(s)))
+			.join("/");
+	} catch {
+		return null;
+	}
 }

@@ -91,6 +91,7 @@ export async function buildCss(input: CssBuildInput): Promise<CssBuildOutput> {
 	const tailwind = opt.tailwind ?? usesTailwind(await file.text());
 	const names = new Map<string, string>();
 	const plugins: BunPlugin[] = [
+		runtimeUrlPlugin,
 		recordAssetNamesPlugin(names),
 		...(tailwind
 			? [await (input.loadTailwind ?? loadTailwindPlugin)(input.appDir)]
@@ -148,8 +149,9 @@ export async function buildCss(input: CssBuildInput): Promise<CssBuildOutput> {
 // as the chunks). Small non-font assets (icons, cursors) stay inline.
 export const INLINE_LIMIT = 4096;
 
+// Bun may carry the reference's `#fragment` onto the data URI it inlines.
 const DATA_URL_RE =
-	/url\(\s*(["']?)data:([a-z]+\/[a-z0-9.+-]+)(?:;[^,;"')]*)*;base64,([A-Za-z0-9+/=]+)\1\s*\)/gi;
+	/url\(\s*(["']?)data:([a-z]+\/[a-z0-9.+-]+)(?:;[^,;"')]*)*;base64,([A-Za-z0-9+/=]+)(#[^"')\s]*)?\1\s*\)/gi;
 
 const MIME_EXT: Record<string, string> = {
 	"font/woff2": "woff2",
@@ -177,7 +179,7 @@ export function extractDataUrls(
 	const assets = new Map<string, ExtractedAsset>();
 	const out = css.replace(
 		DATA_URL_RE,
-		(match, _q: string, mime: string, b64: string) => {
+		(match, _q: string, mime: string, b64: string, fragment = "") => {
 			const type = mime.toLowerCase();
 			const bytes = Uint8Array.from(Buffer.from(b64, "base64"));
 			const isFont = type.startsWith("font/") || type.includes("font");
@@ -194,7 +196,7 @@ export function extractDataUrls(
 			);
 			const file = `${stem}-${hash.slice(0, 8)}.${ext}`;
 			assets.set(file, { file, bytes });
-			return `url("./${file}")`;
+			return `url("./${file}${fragment}")`;
 		},
 	);
 	return { css: out, assets: [...assets.values()] };
@@ -202,6 +204,19 @@ export function extractDataUrls(
 
 const ASSET_RE =
 	/\.(?:woff2?|ttf|otf|eot|png|jpe?g|gif|webp|avif|svg|ico|cur|bmp)(?:[?#].*)?$/i;
+
+// A root-absolute url() names a runtime URL (a public/ file), not a file to
+// bundle, so it stays as written (#120). `@import "/…"` still resolves on disk.
+const runtimeUrlPlugin: BunPlugin = {
+	name: "sordo-css-runtime-urls",
+	setup(b) {
+		b.onResolve({ filter: /^\// }, (args) =>
+			args.kind.startsWith("entry-point") || args.kind === "import-rule"
+				? undefined
+				: { path: args.path, external: true },
+		);
+	},
+};
 
 // Observes (never answers) url() resolutions to map content back to a name.
 function recordAssetNamesPlugin(names: Map<string, string>): BunPlugin {
