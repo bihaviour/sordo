@@ -37,6 +37,11 @@ export function makeMatcher(
 	};
 }
 
+// No trailing slash (except `/`) and no empty segments (#113).
+export function canonicalPath(pathname: string): string {
+	return `/${pathname.split("/").filter(Boolean).join("/")}`;
+}
+
 // A malformed escape keeps its raw form here; the route wrapper answers the
 // request with 400 before any handler sees it.
 export function safeDecode(segment: string): string {
@@ -47,11 +52,23 @@ export function safeDecode(segment: string): string {
 	}
 }
 
+// Most specific first, as Bun.serve picks: segment by segment, static beats
+// `:param` beats `*`. Table order is not enough, since plugin routes come last.
+function bySpecificity(a: string, b: string): number {
+	const rank = (s: string) => (s === "*" ? 2 : s.startsWith(":") ? 1 : 0);
+	const as = a.split("/").filter(Boolean);
+	const bs = b.split("/").filter(Boolean);
+	for (let i = 0; i < Math.min(as.length, bs.length); i++) {
+		const diff = rank(as[i] as string) - rank(bs[i] as string);
+		if (diff !== 0) return diff;
+	}
+	return as.length - bs.length;
+}
+
 export function compilePatterns(routes: BunRoutes): Compiled[] {
-	return Object.keys(routes).map((pattern) => ({
-		pattern,
-		match: makeMatcher(pattern),
-	}));
+	return Object.keys(routes)
+		.sort(bySpecificity)
+		.map((pattern) => ({ pattern, match: makeMatcher(pattern) }));
 }
 
 export interface DispatchExtras {
@@ -59,7 +76,8 @@ export interface DispatchExtras {
 	execCtx?: unknown;
 }
 
-// Returns a Response on hit; null on miss so the caller can apply a fallback.
+// Returns a Response on hit; null on a path or method miss, as Bun.serve does,
+// so the caller's fallback answers (the router's produces the 404 or 405).
 // `compiled` is optional — pass a pre-compiled list to avoid re-walking the
 // route map on every request when the route table is stable.
 export async function dispatch(
@@ -95,10 +113,7 @@ export async function dispatch(
 				) => Response | Promise<Response>
 			)(augmented);
 		}
-		return new Response("Method Not Allowed", {
-			status: 405,
-			headers: { "Content-Type": "text/plain; charset=utf-8" },
-		});
+		return null;
 	}
 	return null;
 }

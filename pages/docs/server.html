@@ -53,6 +53,7 @@ Bun.serve({
 <ul>
 <li><strong>Different patterns:</strong> the more specific one wins, whichever table defines it — an exact path beats <code>:param</code>, which beats <code>*</code>. A host <code>/users/me</code> wins over a Sordo <code>/users/:id</code> page, and a Sordo <code>/api/ping</code> wins over a host <code>/api/*</code>.</li>
 <li><strong>Identical patterns:</strong> the table spread <em>last</em> replaces the whole entry, including every HTTP method. Method maps are not merged, so a host <code>POST /about</code> disappears when Sordo also defines <code>/about</code>.</li>
+<li><strong>Methods:</strong> a Sordo pattern claims every HTTP method, answering <code>405</code> for those it does not handle. They are not passed on to a less specific host route.</li>
 <li>Sordo registers only the files under <code>app/routes/</code>; check <code>sordo.entries</code> (each has <code>bunPattern</code>) at boot if you need to assert there are no overlaps.</li>
 <li>Unmatched requests go to whatever you pass as <code>fetch</code>.</li>
 </ul>

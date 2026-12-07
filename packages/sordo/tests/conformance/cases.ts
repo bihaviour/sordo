@@ -66,7 +66,6 @@ export const CASES: Case[] = [
 			allow: ["GET", "HEAD"],
 			headers: { "x-conformance-mw": "1" },
 		},
-		known: { bun: 114, edge: 114 },
 	},
 	{
 		name: "DELETE on an API route without that handler is 405 with Allow",
@@ -77,7 +76,6 @@ export const CASES: Case[] = [
 			allow: ["GET", "HEAD", "POST"],
 			headers: { "x-conformance-mw": "1" },
 		},
-		known: { bun: 114, edge: 114 },
 	},
 	{
 		name: "OPTIONS on an API route lists the allowed methods",
@@ -88,25 +86,48 @@ export const CASES: Case[] = [
 			allow: ["GET", "HEAD", "POST"],
 			headers: { "x-conformance-mw": "1" },
 		},
-		known: { bun: 114, edge: 114 },
 	},
 	{
 		name: "trailing slash on an API route redirects to the canonical path",
 		path: "/api/json/",
 		expect: { status: 308, location: "/api/json" },
-		known: { bun: 113, edge: 113 },
 	},
 	{
 		name: "trailing slash on a page redirects to the canonical path",
 		path: "/docs/intro/",
 		expect: { status: 308, location: "/docs/intro" },
-		known: { bun: 113, edge: 113 },
 	},
 	{
 		name: "duplicate slashes redirect to the canonical path",
 		path: "//docs//intro",
 		expect: { status: 308, location: "/docs/intro" },
-		known: { bun: 113, edge: 113 },
+	},
+	{
+		name: "canonical redirect keeps the query string",
+		path: "/api/json/?a=1&b=%2F",
+		expect: {
+			status: 308,
+			headers: {
+				location: "/api/json?a=1&b=%2F",
+				"x-conformance-mw": "1",
+			},
+		},
+	},
+	{
+		name: "non-GET to a non-canonical path is 404",
+		method: "POST",
+		path: "/api/methods/",
+		expect: { status: 404 },
+	},
+	{
+		name: "trailing slash on an unknown path is 404",
+		path: "/no-such-page/",
+		expect: { status: 404 },
+	},
+	{
+		name: "catch-all route answers its bare prefix",
+		path: "/api/files",
+		expect: { status: 200, json: { params: { rest: "", "*": "" } } },
 	},
 	{
 		name: "dynamic page param",

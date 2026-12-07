@@ -47,7 +47,7 @@ test("a more specific pattern wins regardless of which table defines it", async 
 test("an identical pattern is replaced wholesale by the table spread last", async () => {
 	expect((await fetch(url("/about"))).status).toBe(200);
 	// The host's POST handler lived on the same key and is gone.
-	expect((await fetch(url("/about"), { method: "POST" })).status).toBe(404);
+	expect((await fetch(url("/about"), { method: "POST" })).status).toBe(405);
 });
 
 test("unmatched requests reach the Sordo fallback", async () => {
