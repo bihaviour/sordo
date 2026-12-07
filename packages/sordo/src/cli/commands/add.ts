@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { loadConfigOrUsage } from "../../config/load.ts";
 import type { ComponentEntry } from "../../ui/types.ts";
+import { commandHelp } from "../commands-table.ts";
 import type { CliContext } from "../index.ts";
 import { confirm, EXIT, isTTY, log } from "../log.ts";
 import { applyComponent } from "./add/apply.ts";
@@ -45,7 +46,7 @@ export async function runAdd(argv: string[], ctx: CliContext): Promise<number> {
 	const args = parseArgs(argv);
 
 	if (args.help) {
-		printHelp();
+		process.stdout.write(commandHelp("add"));
 		return EXIT.OK;
 	}
 
@@ -152,7 +153,7 @@ export async function runAdd(argv: string[], ctx: CliContext): Promise<number> {
 	if (sources === null) return EXIT.USAGE;
 	if (sources.length === 0) {
 		log.error("no components selected. Pass a name or --all.");
-		printHelp();
+		process.stdout.write(commandHelp("add"));
 		return EXIT.USAGE;
 	}
 
@@ -270,7 +271,9 @@ export function resolveNames(
 	for (const name of names) {
 		const entry = catalog.components.find((c) => c.name === name);
 		if (!entry) {
-			log.error(`unknown component: ${name}`);
+			log.error(
+				`unknown component: ${name} (for upstream shadcn/ui use @shadcn/${name})`,
+			);
 			return null;
 		}
 		out.push(entry);
@@ -323,6 +326,12 @@ async function stampOne(
 
 function printList(catalog: Catalog): void {
 	const rows = catalog.components;
+	if (rows.length === 0) {
+		log.info(
+			"No components ship with sordo. Use `sordo add @shadcn/<name>`, a local path, a URL, or a registry from config.ui.registries.",
+		);
+		return;
+	}
 	const widths = {
 		name: Math.max(4, ...rows.map((r) => r.name.length)),
 		phase: 5,
@@ -387,41 +396,4 @@ function parseArgs(argv: string[]): AddArgs {
 		} else out.names.push(a);
 	}
 	return out;
-}
-
-function printHelp(): void {
-	process.stdout.write(`sordo add — stamp UI components into your project
-
-Usage:
-  sordo add <component> [...components]
-  sordo add ./path/to/component.tsx
-  sordo add @namespace/component
-  sordo add https://registry.example/component.json
-  sordo add --all
-  sordo add --list
-  sordo add --dry-run <component>
-
-Sources:
-  <name>         A component from the built-in catalog (none ship by default;
-                 use @shadcn/<name> for upstream shadcn/ui).
-  <local-path>   A local component file or a built registry payload (.json).
-  @ns/<name>     A namespaced registry from config.ui.registries.
-  @shadcn/<name> Upstream shadcn/ui, stamped verbatim (built in; override the
-                 base via config.ui.registries["@shadcn"]). Use it on pages
-                 that export \`hydrate = true\`; run \`sordo ui init --shadcn\` once.
-  <url>          An https URL to a built payload or shadcn registry item.
-
-Flags:
-  --all          Stamp every catalog component whose status is completed.
-  --list         Print every component with phase, island flag, and status.
-  --dry-run      Print the file/dep diff without writing.
-  --force        Overwrite existing files.
-  --view         Print the component's source instead of stamping.
-  --diff         Show how stamped files drift from the catalog (read-only).
-  --check        With --diff, exit non-zero if any component has drifted.
-  --path <dir>   Stamp into <dir> for this invocation (overrides config.ui).
-  --theme <name> Merge a base-color preset's tokens (neutral|slate|stone|zinc).
-  --yes, -y      Skip the source-preview confirmation for external sources.
-  --allow-insecure  Permit http:// registry fetches (https is required otherwise).
-`);
 }

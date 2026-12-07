@@ -5,6 +5,7 @@ import {
 	isProductionEnv,
 	resolveServiceName,
 } from "../../config/secrets.ts";
+import { commandHelp } from "../commands-table.ts";
 import type { CliContext } from "../index.ts";
 import { EXIT, log } from "../log.ts";
 
@@ -28,7 +29,7 @@ export async function runSecret(
 	const args = parseArgs(argv);
 
 	if (!args.sub || args.sub === "help") {
-		printHelp();
+		process.stdout.write(commandHelp("secret"));
 		return EXIT.OK;
 	}
 
@@ -59,7 +60,7 @@ export async function runSecret(
 		case "rm":
 			return cmdRm(api, service, args);
 		default:
-			printHelp();
+			process.stdout.write(commandHelp("secret"));
 			return EXIT.USAGE;
 	}
 }
@@ -301,16 +302,4 @@ async function readValue(): Promise<string | undefined> {
 		};
 		stdin.on("data", onData);
 	});
-}
-
-function printHelp(): void {
-	process.stdout.write(`sordo secret — manage dev-time secrets
-
-Usage:
-  sordo secret set <key> [value]
-  sordo secret get <key>           [--force]
-  sordo secret list
-  sordo secret rm <key>
-  sordo secret doctor
-`);
 }

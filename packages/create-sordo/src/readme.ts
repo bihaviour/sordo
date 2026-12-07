@@ -19,12 +19,12 @@ export interface TemplateVars {
 	ui: "yes" | "no";
 	monorepo: "yes" | "no";
 	target: "bun" | "edge" | "container";
-	deploy: "cloudflare" | "vercel" | "deno" | "netlify" | "bun" | "none";
+	deploy: "cloudflare" | "none";
 	app_name: string;
 }
 
 const CONDITIONAL_RE =
-	/<!--\s*if:([a-zA-Z_]+)=([a-zA-Z0-9_-]+)\s*-->([\s\S]*?)<!--\s*\/if\s*-->\n?/g;
+	/<!--\s*if:([a-zA-Z_]+)=([a-zA-Z0-9_-]+)\s*-->([\s\S]*?)<!--\s*\/if\s*-->(\n?)/g;
 
 const TEXT_EXT_RE =
 	/\.(md|mdx|json|jsonc|ts|tsx|js|jsx|sh|toml|yml|yaml|gitignore)$/;
@@ -32,9 +32,12 @@ const TEXT_EXT_RE =
 export function applyTemplate(source: string, vars: TemplateVars): string {
 	const stripped = source.replace(
 		CONDITIONAL_RE,
-		(_match, key: string, value: string, body: string) => {
+		(_match, key: string, value: string, body: string, newline: string) => {
 			const v = (vars as unknown as Record<string, string>)[key];
-			return v === value ? body : "";
+			if (v !== value) return "";
+			// A one-line block keeps its newline, or the next line (often a closing
+			// code fence) is glued onto it.
+			return body.endsWith("\n") ? body : body + newline;
 		},
 	);
 	return (

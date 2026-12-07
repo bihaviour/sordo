@@ -25,7 +25,7 @@
 		"validate:verbose": "bun run scripts/validate.ts --verbose",
 		"prepare": "husky",
 		"changeset": "changeset",
-		"version": "changeset version && bun run --filter @sordo/create sync:versions",
+		"version": "changeset version && bun run --filter @sordo/create sync:versions && bun install --lockfile-only",
 		"release": "bun run scripts/check-release-tag.ts && changeset publish"
 	},
 	"devDependencies": {

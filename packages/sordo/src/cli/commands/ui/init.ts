@@ -25,7 +25,7 @@ const PROD_MSG =
 // constant; init lays these down before any component is stamped.
 const BASE_DEPS: Record<string, string> = {
 	clsx: "^2.1.0",
-	"tailwind-merge": "^2.5.0",
+	"tailwind-merge": "^3.0.0",
 };
 
 export async function runUiInit(

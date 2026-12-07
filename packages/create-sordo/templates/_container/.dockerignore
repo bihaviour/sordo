@@ -1,5 +1,7 @@
-node_modules
-.sordo
+**/node_modules
+**/.sordo
+**/.env
+**/.env.*
 .git
 *.log
 Dockerfile

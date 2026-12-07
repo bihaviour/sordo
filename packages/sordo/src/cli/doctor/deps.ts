@@ -5,7 +5,7 @@
 // Note: `bun outdated --json` is NOT supported on Bun 1.3.x — the flag is
 // silently ignored and a markdown table is printed — so B.5 parses the table.
 
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Finding, Status } from "./types.ts";
 
 export type Severity = "low" | "moderate" | "high" | "critical";
@@ -195,14 +195,29 @@ function escapeRe(s: string): string {
 	return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** `bun.lock` in `cwd` or the nearest parent up to the workspace root. */
+async function findLockfile(
+	cwd: string,
+	workspaceRoot: string,
+): Promise<string | null> {
+	for (let dir = cwd; ; dir = dirname(dir)) {
+		const path = join(dir, "bun.lock");
+		if (await Bun.file(path).exists()) return path;
+		if (dir === workspaceRoot || dirname(dir) === dir) return null;
+	}
+}
+
 /**
  * Name-level lockfile sync: every dependency / devDependency declared in the
- * root package.json must appear as a quoted token in `bun.lock`. A declared dep
+ * project's package.json must appear as a quoted token in `bun.lock`. A declared dep
  * absent from the lock means the lockfile is stale (a `bun install` is owed).
  */
-export async function checkLockfile(root: string): Promise<Finding> {
-	const lockFile = Bun.file(join(root, "bun.lock"));
-	if (!(await lockFile.exists())) {
+export async function checkLockfile(
+	root: string,
+	workspaceRoot: string = root,
+): Promise<Finding> {
+	const lockPath = await findLockfile(root, workspaceRoot);
+	if (!lockPath) {
 		return {
 			id: "lockfile",
 			group: "Dependencies",
@@ -211,7 +226,7 @@ export async function checkLockfile(root: string): Promise<Finding> {
 			remedy: "bun install",
 		};
 	}
-	const lockText = await lockFile.text();
+	const lockText = await Bun.file(lockPath).text();
 
 	let pkg: PackageJsonDeps = {};
 	try {
@@ -219,7 +234,7 @@ export async function checkLockfile(root: string): Promise<Finding> {
 			join(root, "package.json"),
 		).json()) as PackageJsonDeps;
 	} catch {
-		// A missing/invalid root package.json surfaces in config checks; treat the
+		// A missing/invalid package.json surfaces in config checks; treat the
 		// lock as in-sync here rather than double-reporting.
 		return {
 			id: "lockfile",
@@ -264,6 +279,7 @@ function skipped(id: string, detail: string): Finding {
 export async function checkDeps(
 	root: string,
 	opts: DepsOptions,
+	workspaceRoot: string = root,
 ): Promise<Finding[]> {
 	const auditTask = (async (): Promise<Finding | null> => {
 		if (opts.noAudit) return null;
@@ -288,7 +304,7 @@ export async function checkDeps(
 	const [audit, outdated, lockfile] = await Promise.all([
 		auditTask,
 		outdatedTask,
-		checkLockfile(root),
+		checkLockfile(root, workspaceRoot),
 	]);
 
 	return [audit, outdated, lockfile].filter((f): f is Finding => f !== null);

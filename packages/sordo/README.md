@@ -9,24 +9,27 @@ Sordo is a Bun-native full-stack meta-framework with React for UI and `Bun.serve
 ## Quick start
 
 ```sh
-bunx create-sordo@latest my-app
+bunx @sordo/create@latest my-app
 cd my-app
 bunx sordo dev
 ```
 
 By default the scaffold includes a `CLAUDE.md` for Claude Code (rules +
 auto-generated manifest fenced into a marked section). Pick a different
-agent platform with `--template`:
+agent platform with `--agent`:
 
 ```sh
-bunx create-sordo@latest my-app --template codex   # .codex/ + AGENTS.md
-bunx create-sordo@latest my-app --template none    # no agent file
+bunx @sordo/create@latest my-app --agent codex   # .codex/ + AGENTS.md
+bunx @sordo/create@latest my-app --agent none    # no agent file
 ```
+
+`--type frontend|backend|fullstack` and `--monorepo` change the project shape;
+see the [scaffolder README](https://github.com/bihaviour/sordo/tree/main/packages/create-sordo).
 
 ## Manual setup
 
 ```sh
-bun add sordo react react-dom
+bun add @sordo/core react react-dom
 ```
 
 ```ts
@@ -61,6 +64,23 @@ tool + job + middleware + env inventory. It's spliced between
 rules and notes above the section are preserved across regenerations.
 Default target is `CLAUDE.md`; override with `config.agentsMd.path`
 (string or `string[]`) in `sordo.config.ts`.
+
+## Whole-tree hydration and client navigation
+
+A page that exports `hydrate = true` ships its whole component tree and
+hydrates it as one root (or set `render.hydrate: "pages"` for every page).
+Between hydrated pages, `Link` and `navigate` from `@sordo/core/client` change
+page without a full reload:
+
+```tsx
+import { Link } from "@sordo/core/client";
+
+export const hydrate = true;
+
+export default function Home() {
+	return <Link href="/about">About</Link>;
+}
+```
 
 ## Page head, status and headers
 
@@ -108,9 +128,15 @@ See [Scheduled jobs](#scheduled-jobs) for when jobs run on each target.
 sordo dev               # bun --hot dev server (use --cold for bun --watch)
 sordo build             # production bundle
 sordo build --target edge
+sordo start             # run the last bun-target build
 sordo deploy            # build then dispatch to an installed deploy plugin
-sordo secret            # manage dev-time secrets in the OS keychain
+sordo secret list       # manage dev-time secrets in the OS keychain
+sordo doctor            # toolchain, dependency, config and workspace checks
+sordo run build         # monorepo task runner with an output cache
+sordo upgrade           # move @sordo/core to the newest release
 ```
+
+`sordo <command> --help` lists a command's flags.
 
 `sordo build --target edge` writes the Worker to `.sordo/worker.js` (the
 `outDir`, default `./.sordo`; override with `--out`) and prints that path as its
@@ -210,13 +236,12 @@ UI components (upstream shadcn/ui, local paths, or registries):
 ```sh
 sordo ui init           # scaffold tokens + _internal helpers (once)
 sordo add @shadcn/button # stamp components into app/components/ui/
-sordo view button       # print a component's source before stamping
-sordo update button     # re-stamp from the catalog after showing the diff
-sordo migrate           # codemods: radix imports / RTL logical properties
-sordo ui build          # emit a fetchable registry.json (for registry authors)
+sordo view @shadcn/button # print a component's source before stamping
+sordo add --diff @shadcn/button # compare your copy with the source
+sordo update --all      # re-stamp catalog components after showing the diff
+sordo migrate radix     # codemod to the unified radix-ui import (also: rtl, scope)
+sordo ui build --out dist/registry # emit a registry.json (for registry authors)
 ```
-
-See `sordo --help` for all flags.
 
 ## Scheduled jobs
 

@@ -1,9 +1,8 @@
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
+import { type Args, parseArgs, USAGE } from "./args.ts";
 import { hasGit, probeTools } from "./probes.ts";
 import {
-	type AgentTemplate,
-	type Deploy,
 	isInteractive,
 	type ProjectType,
 	promptAgent,
@@ -14,7 +13,6 @@ import {
 	promptType,
 	promptUi,
 	type Target,
-	type Theme,
 } from "./prompts.ts";
 import { renderTemplatesInTree } from "./readme.ts";
 import {
@@ -52,39 +50,21 @@ function fmtMs(ms: number): string {
 	return ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
-interface Args {
-	name?: string;
-	template: AgentTemplate;
-	templateExplicit: boolean;
-	type: ProjectType;
-	typeExplicit: boolean;
-	ui: boolean;
-	uiExplicit: boolean;
-	// "sordo" stamps the vendored starter; "shadcn" vendors upstream
-	// shadcn/ui on a whole-tree hydrated demo page.
-	uiKind: UiKind;
-	monorepo: boolean;
-	monorepoExplicit: boolean;
-	target: Target;
-	targetExplicit: boolean;
-	theme: Theme;
-	deploy: Deploy;
-	deployExplicit: boolean;
-	install: boolean;
-	git: boolean;
-	yes: boolean;
-}
-
 const TEMPLATES_ROOT = resolve(dirname(import.meta.dir), "templates");
 const BASE_TEMPLATE = "default";
-const VALID_TEMPLATES: AgentTemplate[] = ["claude", "codex", "none"];
-const VALID_TYPES: ProjectType[] = ["frontend", "backend", "fullstack"];
-const VALID_THEMES: Theme[] = ["neutral", "slate", "stone", "zinc"];
-type UiKind = "sordo" | "shadcn";
-const UI_KINDS: UiKind[] = ["sordo", "shadcn"];
 
 export async function run(argv: string[]): Promise<number> {
-	const args = parseArgs(argv);
+	let args: Args;
+	try {
+		args = parseArgs(argv);
+	} catch (err) {
+		stderr(`✗ ${(err as Error).message}`);
+		return 2;
+	}
+	if (args.help) {
+		printUsage();
+		return 0;
+	}
 	const interactive = !args.yes && isInteractive();
 
 	if (!args.name) {
@@ -123,32 +103,20 @@ export async function run(argv: string[]): Promise<number> {
 		}
 	}
 
-	if (!VALID_TEMPLATES.includes(args.template)) {
-		stderr(
-			`✗ unknown --agent "${args.template}" (expected: ${VALID_TEMPLATES.join(", ")})`,
-		);
-		return 2;
-	}
-	if (!UI_KINDS.includes(args.uiKind)) {
-		stderr(
-			`✗ unknown --ui "${args.uiKind}" (expected: ${UI_KINDS.join(", ")})`,
-		);
-		return 2;
-	}
-	if (!VALID_TYPES.includes(args.type)) {
-		stderr(
-			`✗ unknown --type "${args.type}" (expected: ${VALID_TYPES.join(", ")})`,
-		);
-		return 2;
-	}
-
 	// Gating (spec 18 §Behavior): backend has no UI surface; only full-stack
 	// projects can be a monorepo or use the container target.
-	if (args.type === "backend") args.ui = false;
+	if (args.type === "backend") {
+		if (args.uiExplicit && args.ui) ignored("--ui", "--type backend");
+		args.ui = false;
+	}
 	// Deploy plugins only apply to the edge target; the README and package.json
 	// would otherwise describe a plugin that isn't installed.
-	if (args.target !== "edge") args.deploy = "none";
+	if (args.target !== "edge") {
+		if (args.deploy !== "none") ignored("--deploy", `--target ${args.target}`);
+		args.deploy = "none";
+	}
 	if (args.type !== "fullstack") {
+		if (args.monorepo) ignored("--monorepo", `--type ${args.type}`);
 		args.monorepo = false;
 		if (args.target === "container") {
 			stderr("✗ --target container is only available for --type fullstack");
@@ -232,7 +200,7 @@ export async function run(argv: string[]): Promise<number> {
 	}
 
 	if (args.target === "container") {
-		await applyContainer(appRoot, args.name);
+		await applyContainer(targetDir, args.name, args.monorepo);
 		step("emitted Dockerfile + .dockerignore");
 	}
 
@@ -275,108 +243,6 @@ export async function run(argv: string[]): Promise<number> {
 		stderr("create-sordo: `git init` failed — skipping the initial commit.");
 	}
 	return 0;
-}
-
-function parseArgs(argv: string[]): Args {
-	const out: Args = {
-		template: "claude",
-		templateExplicit: false,
-		type: "fullstack",
-		typeExplicit: false,
-		ui: true,
-		uiExplicit: false,
-		uiKind: "sordo",
-		monorepo: false,
-		monorepoExplicit: false,
-		target: "bun",
-		targetExplicit: false,
-		theme: "neutral",
-		deploy: "none",
-		deployExplicit: false,
-		install: true,
-		git: false,
-		yes: false,
-	};
-	const setTemplate = (raw: string) => {
-		out.template = aliasTemplate(raw);
-		out.templateExplicit = true;
-	};
-	const setType = (raw: string) => {
-		out.type = raw as ProjectType;
-		out.typeExplicit = true;
-	};
-	const setTarget = (raw: string) => {
-		out.target = raw as Target;
-		out.targetExplicit = true;
-	};
-	const setDeploy = (raw: string) => {
-		out.deploy = raw as Deploy;
-		out.deployExplicit = true;
-	};
-	for (let i = 0; i < argv.length; i++) {
-		const a = argv[i];
-		if (a === undefined) continue;
-		// --agent is the spec-18 name; --template is the spec-05/09 alias.
-		if (a === "--template" || a === "--agent") setTemplate(next(argv, ++i));
-		else if (a.startsWith("--template=")) setTemplate(a.slice(11));
-		else if (a.startsWith("--agent=")) setTemplate(a.slice(8));
-		else if (a === "--type") setType(next(argv, ++i));
-		else if (a.startsWith("--type=")) setType(a.slice(7));
-		else if (a === "--ui") {
-			out.ui = true;
-			out.uiExplicit = true;
-			// Optional value: `--ui shadcn`. Anything else is left for the name.
-			const v = argv[i + 1];
-			if (v && UI_KINDS.includes(v as UiKind)) {
-				out.uiKind = v as UiKind;
-				i++;
-			}
-		} else if (a.startsWith("--ui=")) {
-			out.ui = true;
-			out.uiExplicit = true;
-			out.uiKind = a.slice(5) as UiKind;
-		} else if (a === "--no-ui") {
-			out.ui = false;
-			out.uiExplicit = true;
-		} else if (a === "--monorepo") {
-			out.monorepo = true;
-			out.monorepoExplicit = true;
-		} else if (a === "--no-monorepo") {
-			out.monorepo = false;
-			out.monorepoExplicit = true;
-		} else if (a === "--target") setTarget(next(argv, ++i));
-		else if (a.startsWith("--target=")) setTarget(a.slice(9));
-		else if (a === "--theme") out.theme = aliasTheme(next(argv, ++i));
-		else if (a.startsWith("--theme=")) out.theme = aliasTheme(a.slice(8));
-		else if (a === "--deploy") setDeploy(next(argv, ++i));
-		else if (a.startsWith("--deploy=")) setDeploy(a.slice(9));
-		else if (a === "--no-install") out.install = false;
-		else if (a === "--git") out.git = true;
-		// --no-git: kept as a no-op for back-compat. Git is opt-in (default off).
-		else if (a === "--no-git") out.git = false;
-		else if (a === "--yes" || a === "-y") out.yes = true;
-		// --blank / --demo: spec-09 scaffold flags, superseded by --type. Accepted
-		// as no-ops so old invocations don't error.
-		else if (a === "--blank" || a === "--empty" || a === "--demo") continue;
-		else if (!out.name && !a.startsWith("-")) out.name = a;
-	}
-	return out;
-}
-
-// Translate spec-05 --agent values (claude-code/none) and current --agent
-// values (claude/codex/none) into the unified AgentTemplate type.
-function aliasTemplate(raw: string): AgentTemplate {
-	if (raw === "claude-code") return "claude";
-	if (raw === "claude" || raw === "codex" || raw === "none") return raw;
-	return raw as AgentTemplate;
-}
-
-function aliasTheme(raw: string): Theme {
-	return (VALID_THEMES as string[]).includes(raw) ? (raw as Theme) : "neutral";
-}
-
-function next(argv: string[], i: number): string {
-	return argv[i] ?? "";
 }
 
 function isValidName(name: string): boolean {
@@ -444,7 +310,7 @@ async function writeAppPackageJson(
 		"@types/react": "^19.0.0",
 		"@types/react-dom": "^19.0.0",
 		"bun-types": "^1.3.0",
-		typescript: "^5.5.0",
+		typescript: "^7.0.0",
 	};
 	if (wantsCloudflarePlugin(args)) {
 		devDependencies["@sordo/deploy-cloudflare"] = `^${SORDO_VERSION}`;
@@ -480,6 +346,12 @@ async function setupMonorepoRoot(
 		private: true,
 		type: "module",
 		workspaces: ["apps/*", "packages/*"],
+		scripts: Object.fromEntries(
+			Object.keys(pkgScripts()).map((s) => [s, `bun --filter ${appName} ${s}`]),
+		),
+		// So `bunx sordo` at the root runs the workspace's framework instead of
+		// downloading the deprecated `sordo` shim from npm.
+		devDependencies: { "@sordo/core": `^${SORDO_VERSION}` },
 		engines: { bun: ">=1.3.0" },
 	};
 	await Bun.write(
@@ -512,15 +384,22 @@ const MONOREPO_BIOME = JSON.stringify(
 	2,
 );
 
-async function applyContainer(appRoot: string, name: string): Promise<void> {
+// The build context is the project root: that is where the lockfile lives. A
+// workspace needs its own Dockerfile because the app sits under apps/<name>.
+async function applyContainer(
+	targetDir: string,
+	name: string,
+	monorepo: boolean,
+): Promise<void> {
 	const overlay = resolve(TEMPLATES_ROOT, "_container");
-	if (!existsSync(overlay)) return;
-	await Bun.$`cp -R ${overlay}/. ${appRoot}`.quiet();
-	// Dockerfile has no rendered extension, so interpolate {{name}} here.
-	const dockerfile = `${appRoot}/Dockerfile`;
-	if (await Bun.file(dockerfile).exists()) {
-		const text = await Bun.file(dockerfile).text();
-		await Bun.write(dockerfile, text.replaceAll("{{name}}", name));
+	const files: Array<[string, string]> = [
+		[monorepo ? "Dockerfile.monorepo" : "Dockerfile", "Dockerfile"],
+		[".dockerignore", ".dockerignore"],
+	];
+	for (const [from, to] of files) {
+		// Neither has a rendered extension, so interpolate {{name}} here.
+		const text = await Bun.file(`${overlay}/${from}`).text();
+		await Bun.write(`${targetDir}/${to}`, text.replaceAll("{{name}}", name));
 	}
 }
 
@@ -549,10 +428,15 @@ async function patchSordoConfig(dir: string, args: Args): Promise<void> {
 	);
 	// Point the agent manifest at the file the chosen agent already reads.
 	// Default (claude / none) leaves the framework default ("CLAUDE.md").
-	if (args.template === "codex" && !/agentsMd:/.test(nextText)) {
+	// In a monorepo that file sits at the workspace root, two levels up.
+	const manifest = args.template === "codex" ? "AGENTS.md" : "CLAUDE.md";
+	const manifestPath =
+		args.monorepo && args.template !== "none" ? `../../${manifest}` : manifest;
+	if (manifestPath !== "CLAUDE.md" && !/agentsMd:/.test(nextText)) {
 		nextText = nextText.replace(
 			/target:\s*"(bun|edge)",?\n/,
-			(m) => `${m.replace(/,?\n$/, ",\n")}\tagentsMd: { path: "AGENTS.md" },\n`,
+			(m) =>
+				`${m.replace(/,?\n$/, ",\n")}\tagentsMd: { path: "${manifestPath}" },\n`,
 		);
 	}
 	// UI starters ship app/styles/app.css; sordo compiles it via `css`.
@@ -658,7 +542,7 @@ function printNextSteps(args: Args, appName: string): void {
 		);
 	} else {
 		out(
-			"\nAdd UI components with `sordo add <component>`. Feature patterns are\n" +
+			"\nAdd UI components with `bunx sordo add @shadcn/<name>`. Feature patterns are\n" +
 				"agent-driven — re-scaffold with --agent claude or codex to get /sordo.\n",
 		);
 	}
@@ -668,31 +552,10 @@ function stderr(msg: string): void {
 	process.stderr.write(`${msg}\n`);
 }
 
+function ignored(flag: string, because: string): void {
+	stderr(`create-sordo: ${flag} does not apply to ${because} — ignored.`);
+}
+
 function printUsage(): void {
-	process.stdout.write(`create-sordo — scaffold a new Sordo project
-
-Usage:
-  bunx @sordo/create@latest <name> [options]
-
-Options:
-  --agent      claude | codex | none                 (default claude)
-  --type       frontend | backend | fullstack        (default fullstack)
-  --ui [shadcn] | --no-ui                             (frontend/fullstack; default yes)
-                                                      --ui shadcn: upstream shadcn/ui on a hydrated page
-  --monorepo | --no-monorepo                          (fullstack only; default no)
-  --target     bun | edge | container                (container = fullstack only; default bun)
-  --deploy     cloudflare | vercel | deno | netlify | none   (edge only)
-  --theme      neutral | slate | stone | zinc         (ui only, default neutral)
-  --yes, -y                                           (accept all defaults)
-  --no-install                                        (skip 'bun install')
-  --git                                               (run 'git init' + initial commit)
-
-Examples:
-  bunx @sordo/create@latest my-app
-  bunx @sordo/create@latest my-app --type backend
-  bunx @sordo/create@latest my-app --type fullstack --monorepo --ui --theme slate
-  bunx @sordo/create@latest my-app --ui shadcn
-  bunx @sordo/create@latest my-app --agent codex
-  bunx @sordo/create@latest my-app --agent none
-`);
+	process.stdout.write(USAGE);
 }

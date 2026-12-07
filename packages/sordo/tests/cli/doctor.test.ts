@@ -331,3 +331,44 @@ test("two React copies → single-React fail", async () => {
 	expect(await run(dir, ["--offline"])).toBe(1);
 	expect(captured.stdout).toContain("copies of React");
 });
+
+describe("monorepo app (the --monorepo scaffold shape)", () => {
+	const workspace = () =>
+		makeProject({
+			"package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
+			"packages/README.md": "# shared code\n",
+			"bun.lock": LOCK(["zod"]),
+			"apps/web/package.json": JSON.stringify({
+				name: "web",
+				dependencies: { zod: "^3" },
+			}),
+			"apps/web/sordo.config.ts": VALID_CONFIG,
+		});
+
+	test("finds the lockfile and workspace above the app", async () => {
+		const root = await workspace();
+		const cap = captureOutput();
+		const code = await runDoctor(
+			["--offline", "--json"],
+			ctx(join(root, "apps/web")),
+		);
+		cap.restore();
+		const report = JSON.parse(captured.stdout) as {
+			checks: { id: string; status: string }[];
+		};
+		const status = (id: string) =>
+			report.checks.find((c) => c.id === id)?.status;
+		expect(status("lockfile")).toBe("pass");
+		expect(status("workspace-globs")).toBe("pass");
+		expect(code).toBe(0);
+	});
+
+	test("from the workspace root, names the apps", async () => {
+		const root = await workspace();
+		const cap = captureOutput();
+		const code = await runDoctor(["--offline"], ctx(root));
+		cap.restore();
+		expect(code).toBe(2);
+		expect(captured.stderr).toContain("sordo doctor --cwd apps/web");
+	});
+});

@@ -19,7 +19,7 @@ export const UI_DEPS: Record<string, string> = {
 	"@radix-ui/react-label": "^2.1.0",
 	"class-variance-authority": "^0.7.0",
 	clsx: "^2.1.0",
-	"tailwind-merge": "^2.5.0",
+	"tailwind-merge": "^3.0.0",
 };
 
 // Dev-only: the Bun plugin sordo's `css` build entry loads to compile the

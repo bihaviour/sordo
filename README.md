@@ -56,9 +56,10 @@ Add UI components (copy-in source you own and edit):
 ```sh
 bunx sordo ui init                # scaffold tokens + helpers (once)
 bunx sordo add @shadcn/button     # stamp upstream shadcn/ui into app/components/ui/
-bunx sordo view button            # print source before stamping
-bunx sordo update button          # re-stamp from the catalog (shows diff)
-bunx sordo migrate                # codemod radix imports / RTL logical props
+bunx sordo view @shadcn/button    # print source before stamping
+bunx sordo add --diff @shadcn/button  # compare your copy with upstream
+bunx sordo migrate radix          # codemod to the unified radix-ui import
+bunx sordo migrate rtl            # physical props to logical ones
 bunx sordo migrate scope          # rewrite `sordo/*` imports to `@sordo/core/*`
 ```
 

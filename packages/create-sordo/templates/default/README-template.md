@@ -100,8 +100,15 @@ tsconfig.json
 <!-- if:monorepo=no -->bun run build<!-- /if -->
 ```
 
-Build artifacts land in `.sordo/`. Run the server bundle with
-`bun .sordo/server/server-entry.js`.
+<!-- if:target=edge -->
+The build writes the Worker to `.sordo/worker.js`.
+<!-- /if -->
+<!-- if:target=bun -->
+Build artifacts land in `.sordo/`; `bun run start` serves them.
+<!-- /if -->
+<!-- if:target=container -->
+Build artifacts land in `.sordo/`; `bun run start` serves them.
+<!-- /if -->
 
 <!-- if:target=container -->
 ## Deploy — container
@@ -112,6 +119,10 @@ A `Dockerfile` (+ `.dockerignore`) is included for the `bun` runtime:
 docker build -t {{name}} .
 docker run -p 3000:3000 {{name}}
 ```
+
+`.env` files are kept out of the image. Pass values at run time with
+`docker run --env-file .env`. Values listed in `env.public` are read at build
+time, so set those in the Dockerfile's build stage.
 <!-- /if -->
 <!-- if:deploy=cloudflare -->
 ## Deploy
@@ -121,25 +132,6 @@ This project is configured for **Cloudflare** deployment: the
 (edge target only). Run `bunx wrangler login`, then `bunx sordo deploy`. See
 the plugin docs for options.
 <!-- /if -->
-<!-- if:deploy=vercel -->
-## Deploy
-
-This project is configured for **Vercel** deployment. See the
-`@sordo/deploy-vercel` plugin docs for the next steps.
-<!-- /if -->
-<!-- if:deploy=deno -->
-## Deploy
-
-This project is configured for **Deno Deploy**. See the
-`@sordo/deploy-deno` plugin docs for the next steps.
-<!-- /if -->
-<!-- if:deploy=netlify -->
-## Deploy
-
-This project is configured for **Netlify Edge**. See the
-`@sordo/deploy-netlify` plugin docs for the next steps.
-<!-- /if -->
-
 <!-- if:agent=claude -->
 ## Claude Code is set up
 
@@ -169,6 +161,6 @@ Add UI components with `sordo add @shadcn/<component>`. Feature patterns
 
 ## Learn more
 
-- Sordo docs: https://bun-patties.com
+- Sordo docs: https://sordo.bihaviour.com
 - Bun: https://bun.sh
 - React 19: https://react.dev

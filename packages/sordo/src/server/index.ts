@@ -20,6 +20,12 @@ export interface ServerOptions {
 	quiet?: boolean;
 }
 
+/** One line for an `EADDRINUSE` from `Bun.serve`; null for any other error. */
+export function portInUseMessage(err: unknown, port: number): string | null {
+	if ((err as { code?: unknown } | null)?.code !== "EADDRINUSE") return null;
+	return `port ${port} is already in use — choose another with --port <n> or PORT=<n>.`;
+}
+
 export interface ServerHandle {
 	fetch: (req: Request) => Promise<Response>;
 	port: number;

@@ -7,14 +7,14 @@
 > production bundle, so the server never re-scans the disk at runtime. Handlers
 > receive a standard Request and return a standard Response; the only added
 > affordance is a thin SordoContext. Deploy targets (bun, edge) live behind
-> adapters. Ships as two npm packages: sordo (framework), create-sordo
-> (scaffolder).
+> adapters. Ships as npm packages @sordo/core (framework), @sordo/create (scaffolder)
+> and @sordo/deploy-cloudflare (deploy plugin).
 
 ## Documentation
 
 - [Overview](docs/overview.html): what Sordo is and the problems it solves
 - [App structure](docs/app-structure.html): the folder convention
-- [Project scaffolding](docs/scaffolding.html): create-sordo prompt flow
+- [Project scaffolding](docs/scaffolding.html): @sordo/create flags and prompts
 - [Framework overview](docs/framework-overview.html): the runtime in depth
 - [Routing](docs/routing.html): filesystem routes → Bun route patterns
 - [Server](docs/server.html): the Bun.serve request lifecycle

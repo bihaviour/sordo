@@ -17,9 +17,9 @@ The CLI surface (`sordo dev/build/start/deploy/secret`) lives in the
 automatically when CLI work is in scope.
 
 The live inventory of routes, islands, agents, tools, and jobs is spliced
-into this file between `<!-- sordo:manifest-start -->` and
-`<!-- sordo:manifest-end -->` — regenerated on every `sordo dev/build`
-while everything else here is preserved. Trust that section for inventory
+into this file between the two `sordo:manifest` comment markers at the bottom
+— regenerated on every `sordo dev/build` while everything else here is
+preserved. Trust that section for inventory
 questions; trust the rules files for conventions. Change the target file
 with `config.agentsMd.path` in `sordo.config.ts` if you'd rather the
 manifest live elsewhere.

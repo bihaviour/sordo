@@ -5,6 +5,7 @@ import { runDeploy } from "./commands/deploy.ts";
 import { runMigrate } from "./commands/migrate.ts";
 import { runSecret } from "./commands/secret.ts";
 import { runUpgrade } from "./commands/upgrade.ts";
+import { COMMANDS, checkArgs, commandHelp } from "./commands-table.ts";
 import { REEXEC_FLAG, runDev } from "./dev.ts";
 import { runDoctor } from "./doctor.ts";
 import { EXIT, log, setVerbose } from "./log.ts";
@@ -29,16 +30,34 @@ export async function main(argv: string[]): Promise<number | null> {
 	const globals = extractGlobals(argv);
 	setVerbose(globals.verbose);
 
-	const [cmd, ...rest] = globals.rest;
+	let [cmd, ...rest] = globals.rest;
 
 	if (cmd === "--version" || cmd === "-v") {
 		log.info(FRAMEWORK_VERSION);
 		return EXIT.OK;
 	}
 
+	// `sordo help <command>` is the same as `sordo <command> --help`.
+	if (cmd === "help" && rest[0] !== undefined) {
+		cmd = rest[0];
+		rest = ["--help"];
+	}
+
 	if (cmd === undefined || cmd === "help" || cmd === "--help" || cmd === "-h") {
 		printHelp();
 		return EXIT.OK;
+	}
+
+	// Before anything with a side effect: `--help` and typos must never build,
+	// deploy or install (cli/01-entry).
+	const check = checkArgs(cmd, rest);
+	if (check && "help" in check) {
+		process.stdout.write(commandHelp(cmd));
+		return EXIT.OK;
+	}
+	if (check) {
+		log.error(`sordo ${cmd}: ${check.error} (see \`sordo ${cmd} --help\`)`);
+		return EXIT.USAGE;
 	}
 
 	const ctx: CliContext = {
@@ -136,26 +155,19 @@ function absolutize(p: string): string {
 }
 
 function printHelp(): void {
+	const commands = Object.entries(COMMANDS)
+		.map(([name, spec]) => `  ${name.padEnd(8)} ${spec.summary}`)
+		.join("\n");
 	process.stdout.write(`sordo — Bun-native full-stack meta-framework
 
 Usage:
   sordo <command> [flags]
 
 Commands:
-  dev      Start the dev server (bun --hot by default).
-  build    Produce a production bundle for the configured target.
-  start    Run the production server from the last build (bun target).
-  run      Run a workspace task with output caching + affected detection.
-  deploy   Build then dispatch to an installed deploy plugin.
-  secret   Manage dev-time secrets in the OS keychain.
-  doctor   Run project hygiene checks (deps, config, monorepo).
-  add      Stamp UI components (shadcn/ui, local, or registry) into your project.
-  ui       UI catalog setup (sordo ui init).
-  view     Print a component's source before stamping.
-  update   Re-stamp components from the catalog after showing the diff.
-  upgrade  Update the project's sordo dependency to the newest release.
-  migrate  Codemods: radix imports / RTL logical properties.
+${commands}
   help     Show this message.
+
+Run \`sordo <command> --help\` for a command's flags.
 
 Global flags:
   --cwd <path>        Project root (default: process.cwd()).
