@@ -4,7 +4,7 @@ title: Server
 status: completed
 phase: 0
 file: server/index.ts
-last_reviewed: 2026-05-24
+last_reviewed: 2026-12-07
 ---
 
 # Spec 01 — Server
@@ -58,3 +58,23 @@ export function startServer(options: ServerOptions): Bun.Server
 - A GET to `/` on a one-route fixture returns `200` and HTML.
 - A POST to `/api/users/:id` resolves `req.params.id` via Bun's native parser; the handler receives the framework `ctx` populated by the middleware composer.
 - Importing this module never pulls in `node:http` or `hono` (verified by a build-time check).
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. "Deviation" means the spec above is right and the code does not yet do it.
+
+### Decisions (normative from this amendment)
+
+- **Production mode is a build-time fact.** A production bundle passes `development: false` to `Bun.serve` and installs an `error` handler. It never infers production from `NODE_ENV` at runtime: `bun .sordo/server/server-entry.js` with `NODE_ENV` unset must behave exactly like `sordo start`. ([#111](https://github.com/bihaviour/sordo/issues/111))
+- **"A single error formatter" (Behavior 5) includes logging.** Every unhandled error from a handler, loader, component or middleware is written once to stderr with the request id, method and path, in production as well as dev, and the client receives a 500 with no detail. ([#115](https://github.com/bihaviour/sordo/issues/115))
+- **Framework-generated plain responses declare their type.** The built-in 404, 405 and 500 bodies are sent as `text/plain; charset=utf-8`. ([#108](https://github.com/bihaviour/sordo/issues/108))
+
+### Deviations
+
+- `staticRoutes` is meant to carry `app/public/*` on the `bun` target. The non-compiled bun build serves only client chunks, so public files 404 under `sordo start`. ([#106](https://github.com/bihaviour/sordo/issues/106))
+- A production bundle run without `NODE_ENV` serves Bun's development error page. ([#111](https://github.com/bihaviour/sordo/issues/111))
+
+### Acceptance criteria added
+
+- A file in `app/public/` is served by `sordo build` + `sordo start`.
+- With `NODE_ENV` unset, a throwing handler in a production bundle returns a short `text/plain` 500 and logs the error once.

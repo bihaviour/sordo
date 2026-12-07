@@ -4,7 +4,7 @@ title: sordo deploy
 status: completed
 phase: 2
 file: cli/commands/deploy.ts
-last_reviewed: 2026-05-24
+last_reviewed: 2026-12-07
 ---
 
 # CLI Spec 04 — `sordo deploy`
@@ -60,3 +60,15 @@ If multiple deploy plugins are installed for the same target, `--env <name>` sel
 - Vendor auth missing produces an actionable error (the plugin's responsibility, the framework just propagates the exit code).
 - `--skip-build` reuses the prior `dist/` if present; aborts with a clear error if not.
 - The framework core has zero `wrangler` / `vercel` / `deployctl` / `netlify` references in this code path — all shell-outs originate inside plugins via `Bun.$`.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Correction
+
+The remediation text in Behavior step 3 lists `@sordo/deploy-vercel`, `@sordo/deploy-deno` and `@sordo/deploy-netlify`, and step 6 mentions `@sordo/deploy-bun`. None of them exists; only `@sordo/deploy-cloudflare` is published. ([#127](https://github.com/bihaviour/sordo/issues/127))
+
+### Decisions (normative from this amendment)
+
+- The CLI names only deploy plugins that are published. Until others exist, the message lists `@sordo/deploy-cloudflare` and points to the plugin spec for writing one.
+- `sordo deploy --help` prints usage and exits without building or deploying; unknown flags exit 2. ([#126](https://github.com/bihaviour/sordo/issues/126))
+- Artifact paths are under `.sordo/` (`.sordo/worker.js`, `.sordo/server/server-entry.js`), not `dist/`.

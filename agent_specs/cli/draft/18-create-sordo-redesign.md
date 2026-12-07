@@ -4,7 +4,7 @@ title: create-sordo redesign — guided scaffold + agent handoff
 status: draft
 phase: dev-dx
 file: packages/create-sordo/
-last_reviewed: 2026-05-31
+last_reviewed: 2026-12-07
 supersedes: cli/archive/09-create-sordo-dx.md (extends, does not replace)
 ---
 
@@ -312,3 +312,19 @@ bunx create-sordo [name]
 - The pattern modules are never a CLI prompt or flag — only reachable via the
   `/sordo` skill / `/sordo-init` flow (spec 19).
 - Passing the name as the first positional arg behaves as today.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. All 21 flag combinations scaffold, install, typecheck, build, serve and run dev; the defects are at the edges.
+
+### Decisions (normative from this amendment)
+
+- **Flag validation.** Unknown flags (`--tpye`) and invalid values (`--target foo`, `--deploy foo`, `--theme pink`) exit 2 with the valid choices. As of 1.0.1 they are accepted and a default is written. ([#131](https://github.com/bihaviour/sordo/issues/131))
+- **Deploy choices.** `--deploy` offers only `cloudflare` and `none` until other plugins are published. ([#127](https://github.com/bihaviour/sordo/issues/127))
+- **Generated documents are well-formed.** Code fences in the generated `README.md` start their own line and are balanced; the manifest markers in `CLAUDE.md` follow [framework/11](../../framework/archive/phase-3/11-agents-md-generator.md). ([#129](https://github.com/bihaviour/sordo/issues/129), [#128](https://github.com/bihaviour/sordo/issues/128))
+- **Monorepo scaffold.** `bunx sordo` at the workspace root resolves to the workspace's `@sordo/core`, not to a package downloaded from npm; with `--target container` the Dockerfile and the documented `docker build` command agree on the build context, and the lockfile is inside it. ([#132](https://github.com/bihaviour/sordo/issues/132))
+- **A fresh scaffold passes `sordo doctor`** with no failures and no warnings, in every shape including `--monorepo`. ([#130](https://github.com/bihaviour/sordo/issues/130))
+
+### Acceptance criterion added
+
+- For each supported flag combination, a test installs the scaffold, runs `sordo build`, and asserts the generated `README.md` and `CLAUDE.md` are well-formed. (Scaffolder tests today use `--no-install` and assert only the file tree.)

@@ -4,7 +4,7 @@ title: sordo doctor — project hygiene checks
 status: draft
 phase: 0.1.x
 file: src/cli/doctor.ts
-last_reviewed: 2026-05-31
+last_reviewed: 2026-12-07
 rfc: rfc-bun-package-hygiene
 ---
 
@@ -208,3 +208,11 @@ sordo doctor
 - No check mutates the project in Phase 1.
 - The command reuses the `Bun.which` probe helper and the spec-24 §24.2 output
   utilities — no `which` / `string-width` / advisory-client dependency is added.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Decisions (normative from this amendment)
+
+- **Lockfile lookup walks up.** Check 6 looks for `bun.lock` in the current directory and then in each parent up to the workspace root. As of 1.0.1 it reads only the current directory, so it reports "bun.lock is missing" from any app inside a workspace. ([#130](https://github.com/bihaviour/sordo/issues/130))
+- **Workspace detection walks up.** Section D applies when `sordo.config.ts` is in a workspace member and `workspaces` is declared in an ancestor `package.json` — the layout `--monorepo` scaffolds. Run from the workspace root, doctor names the member apps instead of reporting "not a sordo project". ([#130](https://github.com/bihaviour/sordo/issues/130))
+- **A fresh scaffold is clean.** Template dependency ranges are kept current enough that `sordo doctor` reports no warning on a project created a minute ago.

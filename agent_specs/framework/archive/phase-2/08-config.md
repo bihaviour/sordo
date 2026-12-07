@@ -4,7 +4,7 @@ title: Config
 status: draft
 phase: 2
 file: sordo.config.ts (user) · loader in framework
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 08 — Config
@@ -79,3 +79,23 @@ CLI: `sordo secret set <key>` (writes via `Bun.secrets.set`). See CLI specs.
 - `defineConfig` returns its argument unchanged (it exists for typing).
 - Booting with `env.required: ["DATABASE_URL"]` and no `DATABASE_URL` set throws `MissingEnv: DATABASE_URL` *before* `Bun.serve` binds a port.
 - `sordo build` succeeds in an environment with none of the `env.required` values set.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. The spec above is right; the code deviates.
+
+### Deviations
+
+- **`env.required` is validated only by `sordo dev`.** `sordo start` and the edge Worker never call the check, so a missing variable surfaces as a request-time failure — the case "Env validation" above exists to prevent. ([#119](https://github.com/bihaviour/sordo/issues/119))
+- **`env.public` is not inlined.** The value is computed at build and discarded; it reaches neither `ctx.env` on edge nor the client bundle. ([#119](https://github.com/bihaviour/sordo/issues/119))
+- **The edge-target `node:*` import check** described under "Edge target validation" is not implemented: nothing in `src/` inspects imports for `node:*`.
+
+### Clarifications (normative from this amendment)
+
+- On edge, "first `fetch`" means the check runs once per isolate, before routing, and a failure is a logged 500, not an uncaught exception.
+- Framework behaviour never depends on `NODE_ENV` at runtime; see [04-build](../phase-1/04-build.md) and [20-server-timing](../20-server-timing.md). `SORDO_ENV` / `NODE_ENV` remain inputs to dev secret loading only. ([#111](https://github.com/bihaviour/sordo/issues/111))
+
+### Acceptance criteria added
+
+- `sordo start` with a missing `env.required` name exits with `MissingEnv` before binding a port.
+- A name listed in `env.public` and set at build time is readable from `ctx.env` on edge and from a hydrated client chunk.

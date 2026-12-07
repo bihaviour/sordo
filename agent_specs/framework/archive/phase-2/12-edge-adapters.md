@@ -4,7 +4,7 @@ title: Edge Adapters
 status: draft
 phase: 2
 file: adapters/edge.ts, adapters/bun.ts
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 12 — Edge Adapters
@@ -93,3 +93,27 @@ The framework does not bundle deploy plugins. Users install the one matching the
 - The same `dist/worker.js` produced by `sordo build --target edge` can be deployed to two different hosts (e.g. Cloudflare + Vercel Edge) using only their respective deploy plugins — no source changes.
 - `sordo build --target bun` produces a single executable JS file runnable with `bun`.
 - `sordo build --target node` is rejected at config-validation time with a message naming the allowed targets (`bun`, `edge`).
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. "Deviation" means the spec above is right and the code does not yet do it.
+
+### Deviations
+
+- **Conformance is not enforced.** "`edge` adapter" step 2 says the integration fixture set runs against both targets. It does not: no edge runtime runs in CI, and the two routers disagree on HEAD, wrong methods, slashes, malformed escapes and catch-all params. ([#105](https://github.com/bihaviour/sordo/issues/105), [#103](https://github.com/bihaviour/sordo/issues/103); the list is in [02-router](../phase-0/02-router.md))
+- **`bun` adapter static serving.** `app/public` is not in the static map of a non-compiled bun build. ([#106](https://github.com/bihaviour/sordo/issues/106))
+- **Portability claims are unproven beyond workerd.** The only deploy plugin that exists is `@sordo/deploy-cloudflare`. `@sordo/deploy-vercel`, `-deno`, `-netlify` and `-bun` are not published, and the "vercel-edge" and "netlify-edge" test legs are workerd and `deno serve` under other names. The acceptance criterion about deploying one artifact to two hosts has never been exercised. ([#127](https://github.com/bihaviour/sordo/issues/127), [#103](https://github.com/bihaviour/sordo/issues/103))
+
+### Decisions (normative from this amendment)
+
+- **Output paths.** The artifact is `.sordo/worker.js` (and `.sordo/worker-assets/` for external assets); where this spec says `dist/`, read `.sordo/`.
+- **Minimum runtime.** The Worker requires a `compatibility_date` of `2025-08-15` or later (React 19's server build needs `MessageChannel` at module scope). The Cloudflare recipe documents it and the deploy plugin warns below it. ([#122](https://github.com/bihaviour/sordo/issues/122))
+- **Nothing escapes `fetch`.** The generated entry catches, logs and answers 500. ([#116](https://github.com/bihaviour/sordo/issues/116))
+- **Published assets contain only assets.** The asset manifest is not written into `worker-assets/`. ([#121](https://github.com/bihaviour/sordo/issues/121))
+- **Public files are root-mounted on every target**; see [04-build](../phase-1/04-build.md). The `/app/public/*` URL form used in the text above was never implemented.
+- **Unsupported features fail loudly.** An edge build of an app that defines jobs with no plugin handling `onJobsCollect`, or agents that cannot run on the target, prints a warning naming them. ([#123](https://github.com/bihaviour/sordo/issues/123))
+
+### Acceptance criteria added
+
+- The HTTP conformance suite passes against `sordo start` and against `worker.js` on workerd.
+- An edge bundle answers a malformed-escape URL with `400`, not an uncaught exception.

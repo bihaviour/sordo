@@ -4,7 +4,7 @@ title: Build
 status: done
 phase: 1
 file: build/index.ts
-last_reviewed: 2026-05-24
+last_reviewed: 2026-12-07
 ---
 
 # Spec 04 — Build
@@ -89,3 +89,29 @@ Macros re-evaluate on `bun --hot` when their input files change (see [05-dev-hmr
 - Building with `target: "edge"` produces a portable `export default { fetch }` module compatible with [12-edge-adapters](../phase-2/12-edge-adapters.md) and any WinterCG / `workerd`-compliant runtime.
 - The built server bundle contains the route table as a literal JSON value (verifiable by grepping the output). No call to `Bun.Glob` or `scanRoutes` appears in the production server bundle.
 - With `bun.compile: true`, `sordo build --target bun` produces a single executable file on disk.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. "Deviation" means the spec above is right and the code does not yet do it.
+
+### Decisions (normative from this amendment)
+
+- **`mode` is baked into every bundle.** `Bun.build` gets `define: { "process.env.NODE_ENV": JSON.stringify(mode) }` for the client bundle and for the server bundle of both targets, so React's build is chosen by `mode`, not by the shell that ran the build. As of 1.0.1 only the client and the edge server bundle do this. ([#107](https://github.com/bihaviour/sordo/issues/107), [#111](https://github.com/bihaviour/sordo/issues/111))
+- **Public files are part of the built artifact on every target** and are served at the site root (`app/public/robots.txt` → `/robots.txt`), in dev as well. `/_sordo/assets/<name>` stays as an alias where it exists today. A public file whose path collides with a route fails the build on every target, as it already does for external edge assets. ([#106](https://github.com/bihaviour/sordo/issues/106))
+- **Inline assets.** Lookup compares decoded pathnames, so a file name containing `@`, `+` or similar is found; binary assets are decoded at most once per isolate, not per request. ([#118](https://github.com/bihaviour/sordo/issues/118), [#117](https://github.com/bihaviour/sordo/issues/117))
+- **CSS entry `url()` handling.** A relative `url()` asset is emitted as a hashed file next to the sheet, including when the reference carries a `?query` or `#fragment`. A root-absolute `url("/…")` is left untouched: it is a runtime URL. ([#120](https://github.com/bihaviour/sordo/issues/120))
+- **Generated files stay out of published output.** Build metadata such as the asset manifest is not written into a directory the host serves. ([#121](https://github.com/bihaviour/sordo/issues/121))
+
+### Deviations
+
+- `env.public` is not inlined anywhere: the macro result is discarded, and client chunks keep `process.env.X` as written. ([#119](https://github.com/bihaviour/sordo/issues/119))
+
+### Spec drift
+
+The `css` build entry, `adapter.edge.assets: "inline" | "external"`, the edge size report, and `sordo start` all shipped after this spec was last reviewed and are not described here. "CSS pipelines" is still listed as a non-goal above.
+
+### Acceptance criteria added
+
+- A build run with `NODE_ENV` unset produces a server bundle with React's production build, for both targets.
+- `app/public/logo@2x.png` is served under its literal name on every target.
+- A font referenced as `url("./a.woff2#x")` in the CSS entry is emitted as a file, not as a data URI.

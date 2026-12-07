@@ -4,7 +4,7 @@ title: Server-Timing — dev-only response duration header
 status: completed
 phase: dev-dx
 file: src/middleware/cookies.ts, src/router/index.ts
-last_reviewed: 2026-05-30
+last_reviewed: 2026-12-07
 supersedes: framework/archive/19-request-id (extends, does not replace — the response finalizer also emits Server-Timing alongside X-Request-Id in dev)
 rfc: rfc-bun-nanoseconds
 ---
@@ -73,7 +73,9 @@ if (Bun.env.NODE_ENV !== "production") {
 ```
 
 The detection rides on the same `NODE_ENV` check the dev error
-overlay uses. No new config knob.
+overlay uses. No new config knob. (Superseded: runtime `NODE_ENV`
+detection is wrong on both targets — see the amendment at the end of
+this spec.)
 
 ### Header coexistence with spec 19
 
@@ -149,3 +151,21 @@ sees the existing header and skips its own write.
 
 The dev error overlay (`src/render/dev-error-overlay.ts`) and the
 CLI log formatting (`cli/archive/07-logging-errors`) are unaffected.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Correction
+
+The emission rule above keyed on `NODE_ENV !== "production"` at runtime. That is wrong on both targets ([#111](https://github.com/bihaviour/sordo/issues/111)):
+
+- On Workers, `process.env` exists whenever `nodejs_compat` is on (the default for current compatibility dates) but `NODE_ENV` is not set, so the header is sent on every production response.
+- On the `bun` target, a production bundle started without `NODE_ENV` sends it too.
+
+### Decision (normative from this amendment)
+
+The header is emitted only when the server was built or started in development mode. The mode is a constant baked in by the build ([04-build](./phase-1/04-build.md)); the finalizer does not read `NODE_ENV`. "Production responses are unchanged" is the contract, whatever the runtime environment contains.
+
+### Acceptance criteria added
+
+- A production edge bundle run with `nodejs_compat` enabled sends no `Server-Timing` header.
+- A production bun bundle run with `NODE_ENV` unset sends no `Server-Timing` header.

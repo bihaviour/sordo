@@ -4,7 +4,7 @@ title: Entry & Dispatch
 status: completed
 phase: 0
 file: bin/sordo.ts
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # CLI Spec 01 — Entry & Dispatch
@@ -54,3 +54,22 @@ Resolve `--cwd` to an absolute path early. All later file lookups (config, app d
 - `sordo --version` prints the version on stdout.
 - `sordo frobnicate` exits 2 with "unknown command: frobnicate" plus usage.
 - `sordo dev --cwd /tmp/app` operates on `/tmp/app`, ignoring `process.cwd()`.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit.
+
+### Decisions (normative from this amendment)
+
+- **Every command handles `--help` / `-h` before doing anything.** The dispatch table above covers only the top level. As of 1.0.1, `sordo build --help` builds, `sordo dev --help` starts a server and `sordo upgrade --help` rewrites `package.json`. ([#126](https://github.com/bihaviour/sordo/issues/126))
+- **Unknown flags are a usage error (exit 2) for every command**, as [07-logging-errors](./07-logging-errors.md) already says. No command silently ignores a flag it does not know; this matters most for `deploy` and `upgrade`. ([#126](https://github.com/bihaviour/sordo/issues/126))
+- **Per-command flags are discoverable.** Top-level help lists commands and global flags only, so `sordo <command> --help` is the one place a command's own flags are documented; as of 1.0.1 only `add`, `ui`, `secret` and `migrate` have it.
+
+### Spec drift
+
+The dispatch table above predates `start`, `run`, `doctor`, `add`, `ui`, `view`, `update`, `upgrade` and `migrate`. Top-level help already lists them.
+
+### Acceptance criteria added
+
+- `sordo <command> --help` prints that command's usage and exits 0 without side effects, for every command.
+- `sordo build --frobnicate` exits 2.

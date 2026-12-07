@@ -4,7 +4,7 @@ title: sordo dev
 status: completed
 phase: 0-1
 file: cli/commands/dev.ts
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 notes: Phase 0 boots the server; Phase 1 adds HMR.
 ---
 
@@ -49,3 +49,17 @@ sordo dev [--port <n>] [--host <h>] [--cold] [--cwd <path>] [--config <path>]
 - Editing `app/routes/index.tsx` causes the browser to reload within ~500ms.
 - Ctrl-C exits with code 0 and no orphaned processes.
 - An error in a route file prints a usable diagnostic and keeps the server up.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Decision (normative from this amendment)
+
+- **Port in use.** When the port is taken, `sordo dev` prints one line naming the port and how to change it (`--port`, `PORT`) and exits 1. It does not print a stack trace and it does not stay running without serving. `sordo start` behaves the same way. ([#133](https://github.com/bihaviour/sordo/issues/133))
+
+### Note on #100
+
+`sordo dev` must work from an installed package under Bun's isolated linker on every supported Bun version. The dev client build needs only island chunks and the CSS entry; it should not build the server bundle, which dev never uses and which is the step that fails on Bun 1.3.14. The regression test is the package e2e in [framework/14-testing](../../framework/archive/phase-1/14-testing.md).
+
+### Acceptance criterion added
+
+- With the port occupied, `sordo dev --port <n>` exits non-zero within a few seconds with a one-line message.

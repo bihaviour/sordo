@@ -4,7 +4,7 @@ title: create-sordo Scaffolder
 status: completed
 phase: 0-2
 file: packages/create-sordo/
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 notes: Phase 0 seeds the default template; Phase 2 adds the deploy-plugin choice.
 ---
 
@@ -85,3 +85,16 @@ Templates live in `packages/create-sordo/templates/<name>/`. Each is a real, run
 - The generated project's `AGENTS.md` (after first build) lists exactly the seed route.
 - `bunx create-sordo foo --agent claude-code` produces `foo/CLAUDE.md` and `foo/.claude/` matching framework spec 15. `--agent none` produces neither.
 - The interactive prompt for "AI coding agent" appears in a TTY when `--agent` is not passed, and never blocks in a non-TTY.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Correction
+
+`--deploy vercel | deno | netlify` installs nothing, because those plugins do not exist; as of 1.0.1 the only effect is one sentence in the generated README. ([#127](https://github.com/bihaviour/sordo/issues/127))
+
+### Decisions (normative from this amendment)
+
+- The scaffolder offers only deploy targets whose plugin is published. Today that is `cloudflare` and `none`.
+- Unknown flags and out-of-range values exit 2 and list the valid choices; nothing is silently replaced by a default. ([#131](https://github.com/bihaviour/sordo/issues/131))
+
+The current flag set and prompts are specified in [18-create-sordo-redesign](../draft/18-create-sordo-redesign.md).

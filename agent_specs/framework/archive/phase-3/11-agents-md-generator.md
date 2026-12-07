@@ -4,7 +4,7 @@ title: AGENTS.md Generator
 status: draft
 phase: 3
 file: runs during `sordo build` and on `sordo dev` boot
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 11 — AGENTS.md Generator
@@ -59,3 +59,16 @@ The string is the rendered Markdown; the caller writes it to `AGENTS.md`.
 - A fresh `bunx create-sordo` app produces an `AGENTS.md` listing the seed route and no agents.
 - Adding a tool and rebuilding adds exactly one row to the tool table.
 - Two consecutive builds with no source change produce byte-identical files.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+### Decisions (normative from this amendment)
+
+- **Marker matching.** The writer recognises `<!-- sordo:manifest-start -->` and `<!-- sordo:manifest-end -->` only when each is alone on its line. Marker text quoted inside a sentence or a code span is prose.
+- **Templates.** A scaffold template must not contain the literal marker strings anywhere except the real marker pair.
+
+As of 1.0.1 the writer replaces the first textual match, and the Claude scaffold template quotes the markers in a sentence above the real pair, so the first `sordo dev` or `sordo build` splices the manifest into that sentence and leaves the real pair empty. ([#128](https://github.com/bihaviour/sordo/issues/128))
+
+### Acceptance criterion added
+
+- After `sordo build` in a fresh `--agent claude` scaffold, the manifest sits between the real marker pair and the surrounding prose is unchanged.
