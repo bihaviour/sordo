@@ -3,6 +3,44 @@ import { generateRequestId } from "../middleware/request-id.ts";
 import { AnthropicSdkNotInstalled, MissingAnthropicKey } from "./errors.ts";
 import type { AiContext, AnthropicLike } from "./types.ts";
 
+type AnthropicCtor = new (opts: { apiKey: string }) => AnthropicLike;
+
+let sdkCtor: AnthropicCtor | undefined;
+let sdkError: unknown;
+let sdkLoad: Promise<void> | undefined;
+
+// `import()` so the optional SDK is bundled where it is installed (workerd has
+// no require) and skipped where it is not. Never rejects: the failure surfaces
+// when a client is first needed.
+export function loadAnthropicSdk(): Promise<void> {
+	sdkLoad ??= (async () => {
+		try {
+			// @ts-expect-error optional peer dependency: absent in apps without AI features
+			sdkCtor = ctorFrom(await import("@anthropic-ai/sdk"));
+		} catch (err) {
+			sdkError = err;
+		}
+	})();
+	return sdkLoad;
+}
+
+function ctorFrom(mod: unknown): AnthropicCtor | undefined {
+	const m = mod as { default?: unknown; Anthropic?: unknown } | undefined;
+	return (m?.default ?? m?.Anthropic) as AnthropicCtor | undefined;
+}
+
+// Scripts that read `ctx.anthropic` without awaiting `loadAnthropicSdk()` still
+// work on Bun, which can require synchronously.
+function requireSdk(): AnthropicCtor | undefined {
+	const meta = import.meta as { require?: (id: string) => unknown };
+	try {
+		return ctorFrom(meta.require?.("@anthropic-ai/sdk"));
+	} catch (err) {
+		sdkError = err;
+		return undefined;
+	}
+}
+
 export interface CreateAiContextOptions {
 	requestId?: string;
 	user?: unknown;
@@ -11,9 +49,7 @@ export interface CreateAiContextOptions {
 	// Inject a client (for tests or programmatic callers wanting per-context isolation).
 	anthropic?: AnthropicLike;
 	// Inject a constructor (for tests). Defaults to the real `@anthropic-ai/sdk`.
-	anthropicCtor?: new (opts: {
-		apiKey: string;
-	}) => AnthropicLike;
+	anthropicCtor?: AnthropicCtor;
 	apiKey?: string;
 }
 
@@ -40,31 +76,9 @@ function buildAnthropic(opts: CreateAiContextOptions): AnthropicLike {
 	const apiKey = opts.apiKey ?? readApiKey();
 	if (!apiKey) throw new MissingAnthropicKey();
 
-	if (opts.anthropicCtor) {
-		return new opts.anthropicCtor({ apiKey });
-	}
-
-	let SdkCtor: new (opts: { apiKey: string }) => AnthropicLike;
-	try {
-		// Dynamic require so the dep stays optional. `Bun.resolveSync` throws if absent.
-		const mod = (
-			globalThis as unknown as { require?: (id: string) => unknown }
-		).require?.("@anthropic-ai/sdk") as
-			| { default?: unknown; Anthropic?: unknown }
-			| undefined;
-		const Ctor = (mod?.default ?? mod?.Anthropic) as
-			| (new (opts: {
-					apiKey: string;
-			  }) => AnthropicLike)
-			| undefined;
-		if (!Ctor) throw new AnthropicSdkNotInstalled();
-		SdkCtor = Ctor;
-	} catch (err) {
-		if (err instanceof AnthropicSdkNotInstalled) throw err;
-		throw new AnthropicSdkNotInstalled(err);
-	}
-
-	return new SdkCtor({ apiKey });
+	const Ctor = opts.anthropicCtor ?? sdkCtor ?? requireSdk();
+	if (!Ctor) throw new AnthropicSdkNotInstalled(sdkError);
+	return new Ctor({ apiKey });
 }
 
 function readApiKey(): string | undefined {

@@ -111,8 +111,6 @@ Findings from the 1.0.1 readiness audit.
 
 ### Open design questions (not decided here)
 
-- **Data-driven head.** `head()` takes no arguments and `meta` is static, so a title or canonical URL that comes from loader data can only be rendered inside the component and hoisted by React. Proposal: pass `{ data, params, url }` to `head`, and/or let `meta` be a function of loader data. ([#125](https://github.com/bihaviour/sordo/issues/125))
-- **Page status and headers.** A rendered page is always `200` with a fixed `Content-Type`. Proposal: a loader may return `{ data, status?, headers? }`. ([#125](https://github.com/bihaviour/sordo/issues/125))
 - **Error page.** There is no `_500.tsx` or `onError` hook, and a `<Suspense>` error on a non-hydrated page leaves the fallback in place. ([#115](https://github.com/bihaviour/sordo/issues/115))
 
 ### Spec drift
@@ -123,3 +121,14 @@ Behavior step 2 says there are no loaders in Phase 0. Loaders shipped with [28-w
 
 - In production, a page whose loader throws returns `500` `text/plain` and produces exactly one log line carrying the request id.
 - The production server bundle for either target contains no `*.development.js` React build.
+
+## Amendment 2026-12-07 — page head, status and headers ([#125](https://github.com/bihaviour/sordo/issues/125))
+
+- `head` is called with `{ data, params, url }`; `meta` is either an object or a function of the same argument. `data` is the loader result before `serialize`.
+- A loader sets the page's status and headers by returning `pageData(data, { status?, headers? })`. A wrapper, not a bare `{ data, status }` shape, so existing loader results keep their meaning.
+- On client navigation the title is `meta.title`, else the `<title>` rendered by `head`. A non-2xx page makes the client load the document.
+
+### Acceptance criteria added
+
+- A page whose loader returns `pageData(x, { status: 410 })` answers `410` with the rendered page, and the component receives `x` as `data`.
+- A function-form `meta` produces the title from loader data, in the document and in the navigation payload.

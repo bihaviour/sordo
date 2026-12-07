@@ -2,7 +2,13 @@ import { rm } from "node:fs/promises";
 import { bunAdapter } from "../adapters/bun.ts";
 import { edgeAdapter } from "../adapters/edge.ts";
 import type { Adapter } from "../adapters/types.ts";
-import { scanAgents, scanJobs, scanTools } from "../ai/scan.ts";
+import { runSubprocessBatch } from "../agents-md/subprocess-runner.ts";
+import {
+	type ScannedModule,
+	scanAgents,
+	scanJobs,
+	scanTools,
+} from "../ai/scan.ts";
 import { resolvePublicEnv } from "../config/env.ts";
 import type { JobSummary, Plugin } from "../plugin/index.ts";
 import { scanRoutes } from "../router/filesystem.ts";
@@ -126,15 +132,19 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 	const jobMods = await scanJobs(appDir);
 	const hasUserMiddleware = await Bun.file(`${appDir}/middleware.ts`).exists();
 
-	if (plugins.length > 0) {
-		const summary: JobSummary[] = jobMods.map((j) => ({
-			name: j.name,
-			filePath: j.filePath,
-		}));
-		for (const p of plugins) {
-			if (!p.hooks?.onJobsCollect) continue;
+	const jobPlugins = plugins.filter((p) => p.hooks?.onJobsCollect);
+	if (target === "edge" && jobMods.length > 0 && jobPlugins.length === 0) {
+		console.warn(
+			`[sordo] ${jobMods.length} job(s) in app/jobs will not run by themselves on edge: no plugin schedules them. ` +
+				"Add each schedule as a cron trigger on your platform (the Worker's `scheduled` handler runs the matching job), " +
+				"or use a deploy plugin that does, such as @sordo/deploy-cloudflare.",
+		);
+	}
+	if (jobPlugins.length > 0) {
+		const summary = await summarizeJobs(jobMods);
+		for (const p of jobPlugins) {
 			try {
-				await p.hooks.onJobsCollect(summary);
+				await p.hooks?.onJobsCollect?.(summary);
 			} catch (err) {
 				throw wrapHookError(p.name, "onJobsCollect", err);
 			}
@@ -483,6 +493,26 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 		manifest.css = cssOut.href;
 	}
 	return { manifest, clientBytes, hydratedPages };
+}
+
+// Job modules are loaded in a subprocess, so their side effects stay out of the
+// build; one that fails to load is reported without a schedule.
+async function summarizeJobs(mods: ScannedModule[]): Promise<JobSummary[]> {
+	const results = await runSubprocessBatch(
+		`${resolveFrameworkRoot()}/agents-md/subprocess-entry.ts`,
+		mods.map((m) => ({ kind: "job" as const, file: m.filePath })),
+	);
+	return mods.map((m, i) => {
+		const data = results[i]?.data as
+			| { schedule?: string; tz?: string }
+			| undefined;
+		return {
+			name: m.name,
+			filePath: m.filePath,
+			schedule: data?.schedule,
+			tz: data?.tz,
+		};
+	});
 }
 
 function publicRel(asset: BuiltAsset): string {

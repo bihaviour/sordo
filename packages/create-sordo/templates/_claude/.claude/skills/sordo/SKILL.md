@@ -52,9 +52,8 @@ the user's stated domain (e.g. "a CRM for veterinary clinics").
 
 Per-pattern recipes:
 
-- **auth-rbac** — sessions are a signed cookie over the mock user list. Because
-  pages can't read cookies or redirect (see Conventions), the gate lives in
-  `app/middleware.ts`: it checks the session + role and redirects unauthenticated
+- **auth-rbac** — sessions are a signed cookie over the mock user list. The gate
+  lives in `app/middleware.ts`: it checks the session + role and redirects unauthenticated
   `/admin` hits to `/login`. The login page is a native `<form method="post"
   action="/api/login">` (no `form` component) posting to `routes/api/login.ts`,
   which sets the cookie and redirects; `routes/api/logout.ts` clears it. Make the
@@ -100,11 +99,13 @@ from this skill — that is deferred to a future spec.
   handlers under `app/routes/api/*.ts` (named `GET`/`POST`/… returning a
   `Response`, e.g. via `ctx.json()`). Dynamic segments use `[id]`. A `.ts` route
   **must** be under `app/routes/api/` — anywhere else is a build error.
-- **Pages get only `ctx.params`** — they can't read cookies, set headers, or
-  redirect. Push that work to an API route or to `app/middleware.ts` (the single
-  global `Middleware (req, ctx, next)`, the only place to gate a page). Mutation
-  forms use a native `<form method="post" action="/api/…">` posting to a `.ts`
-  handler.
+- **Pages receive `ctx.params` as props, plus `data` from an optional
+  `loader(req, ctx)` export.** The loader can read cookies, return a redirect
+  `Response`, or return `pageData(data, { status, headers })` from
+  `@sordo/core/render`. `meta` and `head` may be functions of
+  `{ data, params, url }`. Gate whole sections in `app/middleware.ts` (the single
+  global `Middleware (req, ctx, next)`). Mutation forms use a native
+  `<form method="post" action="/api/…">` posting to a `.ts` handler.
 - Islands (interactive client components) live under `app/islands/` and are
   wrapped at the use site in `<Island name="…">…</Island>` from `@sordo/core/render`.
   `chart` and `form` are islands (they pull `recharts` / `react-hook-form`).

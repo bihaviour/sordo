@@ -143,11 +143,9 @@ const INLINE_ASSET_DATA = withAliases(await INLINE_ASSETS(${JSON.stringify(inlin
 
 	const aiImports =
 		agents.length || tools.length || jobs.length
-			? `import { registerAgent, registerTool, registerJob, hasAny as __hasAnyAi } from ${fwImport("ai/index.ts")}
-import { createAiContextMiddleware } from ${fwImport("ai/middleware.ts")}
-import { registerAgentTriggers } from ${fwImport("ai/triggers.ts")}
-import { createAiContext as __createAiContext } from ${fwImport("ai/context.ts")}
-import { validateNamedModules, validateAgentToolReferences, validateJobs } from ${fwImport("ai/validate.ts")}`
+			? `import { registerAiModules, withAiContext, createScheduledHandler } from ${fwImport("ai/setup.ts")}
+import { agentTriggerRoutes } from ${fwImport("ai/triggers.ts")}
+import { createAiContext as __createAiContext, loadAnthropicSdk } from ${fwImport("ai/context.ts")}`
 			: "";
 
 	const aiRegistration =
@@ -162,29 +160,18 @@ ${tools.map((t, i) => `  { expectedName: ${JSON.stringify(t.name)}, filePath: ${
 const __jobMods = [
 ${jobs.map((j, i) => `  { expectedName: ${JSON.stringify(j.name)}, filePath: ${JSON.stringify(j.filePath)}, config: JOB_MOD_${i} }`).join(",\n")}
 ]
-validateNamedModules("agent", __agentMods)
-validateNamedModules("tool", __toolMods)
-validateNamedModules("job", __jobMods)
-validateAgentToolReferences(__agentMods, __toolMods)
-validateJobs(__jobMods)
-for (const t of __toolMods) registerTool(t.config, t.filePath)
-for (const a of __agentMods) registerAgent(a.config, a.filePath)
-for (const j of __jobMods) registerJob(j.config, j.filePath)
+await loadAnthropicSdk()
+registerAiModules({ agents: __agentMods, tools: __toolMods, jobs: __jobMods })
 `
 			: "";
 
 	const aiMiddlewareInject =
 		agents.length || tools.length
-			? `const __aiMiddleware = __hasAnyAi() ? createAiContextMiddleware() : undefined
-const __composedMiddleware = __aiMiddleware
-  ? (userMiddleware
-      ? async (req, ctx, next) => __aiMiddleware(req, ctx, () => userMiddleware(req, ctx, next))
-      : __aiMiddleware)
-  : userMiddleware`
+			? `const __composedMiddleware = withAiContext(userMiddleware)`
 			: `const __composedMiddleware = userMiddleware`;
 
-	const triggerWire = agents.length
-		? `registerAgentTriggers(router.routes, ROUTE_TABLE)`
+	const triggerOption = agents.length
+		? "\n  triggers: agentTriggerRoutes(__agentMods.map((a) => a.config), ROUTE_TABLE),"
 		: "";
 
 	const wantsCron = jobs.length > 0 && target === "bun";
@@ -203,7 +190,6 @@ try {
   console.error("[sordo] " + err.message)
   process.exit(1)
 }
-${triggerWire}
 ${cronWire}
 ${staticMapSetup}
 const server = startServer({
@@ -215,13 +201,12 @@ export { server }
 `.trim();
 
 	const bootForEdge = `
-${triggerWire}
 export default {
   fetch: createEdgeFetch({
     routes: router.routes,
     fallback: router.fallback,${inline ? "\n    matchAsset: (req: Request) => matchInlineAsset(INLINE_ASSET_DATA, req)," : ""}
     requiredEnv: ${requiredEnvNames},
-  }),
+  }),${jobs.length ? "\n  scheduled: createScheduledHandler(__jobMods.map((j) => j.config))," : ""}
 }
 `.trim();
 
@@ -262,7 +247,7 @@ const router = await createCompiledRouter({
   renderer,
   middleware: __composedMiddleware,
   entries: ROUTE_TABLE,
-  modules: MODULES,
+  modules: MODULES,${triggerOption}
 })
 
 ${boot}

@@ -85,3 +85,16 @@ describe("generatePageEntry", () => {
 		expect(plain).toContain('import { bootPage } from "/fw/client/page.ts"');
 	});
 });
+
+describe("pageData in a hydrated page", () => {
+	test("its import is stripped with the loader", () => {
+		const out = stripServerExports(
+			`import { pageData } from "@sordo/core/render"
+export const loader = () => pageData(1, { status: 404 })
+export default () => <p>hi</p>
+`,
+			"/p.tsx",
+		);
+		expect(out).not.toContain("@sordo/core/render");
+	});
+});
