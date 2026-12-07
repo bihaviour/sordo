@@ -107,21 +107,15 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
+      # Everything except what test-integration and test-adapters own, so a
+      # new test file runs in CI without being added to a list here.
       - name: Run unit tests
         working-directory: packages/sordo
         run: |
           bun test \
-            tests/filesystem.test.ts \
-            tests/middleware.test.ts \
-            tests/render.test.tsx \
-            tests/router.test.ts \
-            tests/server.test.ts \
-            tests/agents-md \
-            tests/ai \
-            tests/cli \
-            tests/config \
-            tests/plugin \
-            tests/router
+            --path-ignore-patterns='tests/integration/**' \
+            --path-ignore-patterns='tests/dev/**' \
+            --path-ignore-patterns='tests/adapters/*/**'
       - name: Run create-sordo tests
         working-directory: packages/create-sordo
         run: bun test
@@ -152,10 +146,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # TODO: re-enable workerd, deno, vercel-edge, netlify-edge once the
-        # adapter smoke harness reliably boots their runtimes on CI (currently
-        # times out waiting for the spawned server on 127.0.0.1).
-        adapter: [bun]
+        adapter: [bun, workerd, deno]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -165,10 +156,10 @@ jobs:
         with:
           name: build-output
       - name: Install runtime (workerd)
-        if: matrix.adapter == 'workerd' || matrix.adapter == 'vercel-edge'
+        if: matrix.adapter == 'workerd'
         run: bun run scripts/install-runtime-workerd.ts
       - name: Install runtime (deno)
-        if: matrix.adapter == 'deno' || matrix.adapter == 'netlify-edge'
+        if: matrix.adapter == 'deno'
         run: bun run scripts/install-runtime-deno.ts
       - name: Smoke
         working-directory: packages/sordo

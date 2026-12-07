@@ -4,8 +4,9 @@
 
 import { appendFile, chmod, mkdir } from "node:fs/promises";
 
-const VERSION = "v2.1.4";
-const SHA256 = "REPLACE_WITH_PINNED_SHA256_ON_FIRST_RUN";
+const VERSION = "v2.9.8";
+const SHA256 =
+	"e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609";
 const url = `https://github.com/denoland/deno/releases/download/${VERSION}/deno-x86_64-unknown-linux-gnu.zip`;
 
 const installDir = `${process.env.RUNNER_TOOL_CACHE ?? `${process.env.HOME}/.cache`}/deno/${VERSION}`;
@@ -22,7 +23,7 @@ const buf = new Uint8Array(await res.arrayBuffer());
 const hasher = new Bun.CryptoHasher("sha256");
 hasher.update(buf);
 const digest = hasher.digest("hex");
-if (SHA256 !== "REPLACE_WITH_PINNED_SHA256_ON_FIRST_RUN" && digest !== SHA256) {
+if (digest !== SHA256) {
 	console.error(`SHA256 mismatch: got ${digest}, expected ${SHA256}`);
 	process.exit(1);
 }

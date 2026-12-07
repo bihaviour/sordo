@@ -1,5 +1,9 @@
 import { expect } from "bun:test";
 
+// The oldest date the edge bundle boots on: React 19's server build creates a
+// MessageChannel at module scope, which workerd only exposes from this date.
+export const EDGE_COMPATIBILITY_DATE = "2025-08-15";
+
 export async function runSmokeSuite(base: string): Promise<void> {
 	const get = (p: string): Promise<Response> =>
 		fetch(`${base}${p}`, { redirect: "manual" });
@@ -50,24 +54,37 @@ export async function runSmokeSuite(base: string): Promise<void> {
 	expect(cookie.headers.get("set-cookie") ?? "").toContain("visited=1");
 }
 
-export async function which(bin: string): Promise<string | null> {
-	const proc = Bun.spawn(["which", bin], { stdout: "pipe", stderr: "pipe" });
-	const out = (await new Response(proc.stdout).text()).trim();
-	await proc.exited;
-	return out.length > 0 ? out : null;
-}
-
+/**
+ * Polls `url` until the server answers. On timeout, or if `proc` exits first,
+ * the runtime's stderr is put in the error: a Worker that dies at startup
+ * otherwise shows up only as a timeout.
+ */
 export async function waitForListen(
 	url: string,
-	timeoutMs = 15_000,
+	proc: Bun.Subprocess<"ignore", "pipe", "pipe">,
+	timeoutMs = 30_000,
 ): Promise<void> {
 	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
+	let exited = false;
+	void proc.exited.then(() => {
+		exited = true;
+	});
+	while (Date.now() < deadline && !exited) {
 		try {
 			const res = await fetch(url, { redirect: "manual" });
 			if (res.status < 500) return;
 		} catch {}
 		await Bun.sleep(150);
 	}
-	throw new Error(`Timed out waiting for ${url}`);
+	if (!exited) proc.kill();
+	const [stdout, stderr] = await Promise.all([
+		new Response(proc.stdout).text(),
+		new Response(proc.stderr).text(),
+	]);
+	const why = exited
+		? `runtime exited with code ${proc.exitCode}`
+		: `timed out after ${timeoutMs}ms`;
+	throw new Error(
+		`${url} never answered: ${why}\n--- stderr ---\n${stderr}\n--- stdout ---\n${stdout}`,
+	);
 }
