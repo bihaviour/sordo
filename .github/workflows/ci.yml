@@ -164,6 +164,11 @@ jobs:
         with:
           bun-version: ${{ matrix.bun }}
       - run: bun run test:e2e
+      # `Bun.cron` changed its time zone default in 1.4; the unit job only
+      # runs the .bun-version release.
+      - name: Cron jobs on the newest Bun
+        if: matrix.bun == 'latest' && !cancelled()
+        run: bun test packages/sordo/tests/ai/cron.test.ts
 
   # One HTTP expectation table run against `sordo start` and worker.js on
   # workerd (#105). Rows marked with a known issue run as test.failing.
