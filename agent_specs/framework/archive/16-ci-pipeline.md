@@ -4,7 +4,7 @@ title: CI Pipeline
 status: completed
 phase: 1
 file: .github/workflows/ci.yml
-last_reviewed: 2026-05-24
+last_reviewed: 2026-12-07
 ---
 
 # Spec 16 — CI Pipeline
@@ -197,3 +197,21 @@ This is the **only** check listed in branch protection. Adding a new job means a
 - **Adapter test depth.** The 6-route smoke is the minimum. Whether we additionally re-run `test-integration` per adapter (expensive: 5× the integration walltime) or rely on the smoke + per-adapter contract tests is unresolved. Recommendation: smoke + contract until an integration-only regression slips, then revisit.
 - **`main` vs `next` channel.** Next.js gates on `canary`; we could mirror with a `next` branch and require PRs against `main`. Defer until the project has a release cadence to plan around.
 - **Bun version pinning.** `.bun-version` is the source of truth. Open question whether to also matrix against `bun@latest` on `push` to catch upstream regressions early. Recommendation: yes, as a `continue-on-error: true` job that warns but does not block.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. The pipeline described above is right; the workflow deviates from it.
+
+### Deviations
+
+- **The adapter matrix is `[bun]` only.** `workerd`, `deno`, `vercel-edge` and `netlify-edge` are disabled behind a TODO, against principle 2 and the "does not get skipped on PRs" gating rule. The likely cause of the timeout that led to disabling them: the smoke config pins `compatibilityDate = "2024-10-01"`, under which React 19's server build fails at startup, and the harness discards the runtime's stderr. ([#103](https://github.com/bihaviour/sordo/issues/103))
+- **Smoke tests pass when the runtime is missing.** They return early from a passing test body. ([#103](https://github.com/bihaviour/sordo/issues/103))
+- **Not every test file is in a job.** ([#104](https://github.com/bihaviour/sordo/issues/104))
+- **`vercel-edge` and `netlify-edge` legs do not test those platforms**; they are workerd and `deno serve`. ([#103](https://github.com/bihaviour/sordo/issues/103))
+
+### Decisions (normative from this amendment)
+
+- **`test-package` job.** Runs the package e2e from [14-testing](./phase-1/14-testing.md) on the pinned Bun and on the `engines` floor. ([#102](https://github.com/bihaviour/sordo/issues/102))
+- **Coverage guard.** CI runs the whole suite, or fails when a test file is matched by no job. ([#104](https://github.com/bihaviour/sordo/issues/104))
+- **Bun version matrix.** The open question above is resolved: the `engines` floor and the pinned version are required legs, and `bun@latest` is an advisory leg. #100 reproduces on Bun 1.3.14 and not on 1.4.4, so one version is not enough.
+- **Release hygiene.** The version step refreshes `bun.lock` after `changeset version`, so a clean checkout stays clean after `bun install`. ([#135](https://github.com/bihaviour/sordo/issues/135))

@@ -4,7 +4,7 @@ title: Middleware
 status: draft
 phase: 1
 file: app/middleware.ts (user) · composer in middleware/index.ts
-last_reviewed: 2026-05-24
+last_reviewed: 2026-12-07
 ---
 
 # Spec 07 — Middleware
@@ -111,3 +111,23 @@ Users compose multiple middlewares themselves inside one default export using th
 - Exporting `default = 42` causes boot to fail with an error naming the file.
 - `ctx.cookies.set("sid", id)` results in a `Set-Cookie: sid=...` header on the response without any explicit serialization call by the user.
 - A request to a non-existent path passes through the user middleware before reaching the 404 fallback.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit.
+
+### Decisions (normative from this amendment)
+
+- **The response finalizer is header-additive.** It may add `Set-Cookie`, `X-Request-Id` and (in dev) `Server-Timing`. It must not change the body, the status or any header the handler produced or the runtime would have inferred — in particular `new Response("text")` keeps `text/plain;charset=utf-8`. As of 1.0.1 the finalizer re-wraps the body and string responses go out as `application/octet-stream`. ([#108](https://github.com/bihaviour/sordo/issues/108))
+- **One `Set-Cookie` per mutation.** As of 1.0.1 the `bun` target emits each cookie twice: once from Bun's own flush of `req.cookies` and once from the finalizer. ([#110](https://github.com/bihaviour/sordo/issues/110))
+- **Every response passes through middleware and the finalizer**, including the 405 path and, on edge, static-asset responses. ([#114](https://github.com/bihaviour/sordo/issues/114))
+- **Thrown errors.** An error thrown by middleware or a handler is caught by the framework, logged once and turned into a 500 on both targets; on edge it must not escape `fetch`. ([#116](https://github.com/bihaviour/sordo/issues/116), [#115](https://github.com/bihaviour/sordo/issues/115))
+
+### Spec drift
+
+`SordoContext` above predates `bindings`, `waitUntil`, `requestId` and `notFound()`, and the examples import from `sordo/middleware` (now `@sordo/core/middleware`).
+
+### Acceptance criteria added
+
+- A handler returning `new Response("ok")` is delivered with `content-type: text/plain;charset=utf-8`.
+- `ctx.cookies.set("sid", id)` results in exactly one `Set-Cookie` header for `sid`.

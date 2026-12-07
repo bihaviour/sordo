@@ -4,7 +4,7 @@ title: Agents & Tools (AI-Native Layer)
 status: draft
 phase: 3
 file: app/agents/*.ts, app/tools/*.ts
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 10 — Agents & Tools (AI-Native Layer)
@@ -156,3 +156,21 @@ Agent and tool `name` fields must match their filename basename (kebab-case, see
 - An agent with one tool can be invoked from an API route and streams a response.
 - Tool input validation failures return a `400` with the Zod issue list.
 - Removing `ANTHROPIC_API_KEY` and invoking an agent throws `MissingAnthropicKey` with remediation text.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit.
+
+### Deviations
+
+- **Edge jobs.** The `onJobsCollect` hook exists, but no deploy plugin implements it: `@sordo/deploy-cloudflare` emits no cron triggers and the Worker exports no `scheduled` handler, so jobs silently never run on edge. ([#123](https://github.com/bihaviour/sordo/issues/123))
+- **Edge agents.** The API key is read from the process environment rather than through the adapter-aware lookup, so a key bound on the Worker is not found; the SDK is loaded through `require`, which is unavailable on workerd. ([#123](https://github.com/bihaviour/sordo/issues/123))
+- **Dev.** Triggers are wired only into the production entry, so `POST <trigger>` returns 404 under `sordo dev`. ([#124](https://github.com/bihaviour/sordo/issues/124))
+- **Missing key in production** resets the connection instead of returning an HTTP error. ([#124](https://github.com/bihaviour/sordo/issues/124))
+
+### Decisions (normative from this amendment)
+
+- Triggers are registered in dev exactly as in production.
+- The API key is resolved through `ctx.env`; the SDK is loaded with dynamic `import()`.
+- A missing key or SDK answers `500` with a clear message and is logged; it never drops the connection.
+- An edge build warns when the app defines jobs and no installed plugin handles `onJobsCollect`.

@@ -4,7 +4,7 @@ title: Server Render
 status: completed
 phase: 0
 file: server/render.tsx
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 03 — Server Render
@@ -98,3 +98,28 @@ In production (`dev: false`) the same failure returns a minimal `500 Internal Se
 - Rendering a static page returns valid HTML with `Content-Type` set and a leading `<!DOCTYPE html>` — emitted exactly once. The renderer must not produce `<!DOCTYPE html><!DOCTYPE html>` (React 19 already prepends the doctype when the root is `<html>`).
 - Rendering a page containing one `Counter` island emits exactly one `data-island="Counter"` marker plus a serialized props blob.
 - In `dev` mode, the HTML includes the HMR client snippet, and React emits no hydration-mismatch warnings for the default fixtures.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit.
+
+### Decisions (normative from this amendment)
+
+- **Errors are logged in production.** "Returns a minimal 500 with no stack content" describes the response, not the log. A loader throw, a render throw and a streaming (`onError`) error are each written once to stderr with the request id. As of 1.0.1 all three are silent outside dev. ([#115](https://github.com/bihaviour/sordo/issues/115))
+- **The production server bundle contains React's production build** on every target, so error messages and server stack frames never reach the HTML. As of 1.0.1 the `bun` bundle ships the development build and a `<Suspense>` error leaks a stack frame. ([#107](https://github.com/bihaviour/sordo/issues/107))
+- **The 500 body is `text/plain; charset=utf-8`.** ([#108](https://github.com/bihaviour/sordo/issues/108))
+
+### Open design questions (not decided here)
+
+- **Data-driven head.** `head()` takes no arguments and `meta` is static, so a title or canonical URL that comes from loader data can only be rendered inside the component and hoisted by React. Proposal: pass `{ data, params, url }` to `head`, and/or let `meta` be a function of loader data. ([#125](https://github.com/bihaviour/sordo/issues/125))
+- **Page status and headers.** A rendered page is always `200` with a fixed `Content-Type`. Proposal: a loader may return `{ data, status?, headers? }`. ([#125](https://github.com/bihaviour/sordo/issues/125))
+- **Error page.** There is no `_500.tsx` or `onError` hook, and a `<Suspense>` error on a non-hydrated page leaves the fallback in place. ([#115](https://github.com/bihaviour/sordo/issues/115))
+
+### Spec drift
+
+Behavior step 2 says there are no loaders in Phase 0. Loaders shipped with [28-whole-tree-hydration](../28-whole-tree-hydration.md); a loader may return a `Response`.
+
+### Acceptance criteria added
+
+- In production, a page whose loader throws returns `500` `text/plain` and produces exactly one log line carrying the request id.
+- The production server bundle for either target contains no `*.development.js` React build.

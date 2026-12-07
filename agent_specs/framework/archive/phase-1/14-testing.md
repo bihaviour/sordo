@@ -4,7 +4,7 @@ title: Testing (Fixture-Driven)
 status: draft
 phase: 1
 file: tests/fixtures/
-last_reviewed: 2026-05-23
+last_reviewed: 2026-12-07
 ---
 
 # Spec 14 — Testing (Fixture-Driven)
@@ -70,3 +70,19 @@ Never reach for `vi.fn`, `jest.fn`, `sinon`, or `proxyquire`. Test doubles for t
 
 - A new framework PR without a fixture is rejected in review.
 - `bun test` runs to completion in the CI matrix on every PR.
+
+## Amendment 2026-12-07 — readiness audit ([#101](https://github.com/bihaviour/sordo/issues/101))
+
+Findings from the 1.0.1 readiness audit. The suite was green (529 passing) while 18 defects were found by a downstream app in one day, because every test runs inside the monorepo against `src/`.
+
+### Decisions (normative from this amendment)
+
+- **Package e2e.** One test packs the publishable packages, scaffolds into a temporary Bun workspace with `linker = "isolated"`, installs the tarballs, and runs typecheck, `sordo build`, `sordo start` (requesting a page, an API route, a client chunk and a public file) and `sordo dev`. It runs on the minimum supported Bun and on the pinned version. ([#102](https://github.com/bihaviour/sordo/issues/102))
+- **HTTP conformance suite.** One table of request/response expectations runs against the built `bun` server and against `worker.js` on workerd: HEAD, wrong method, OPTIONS, canonical-path redirects, percent-encoding, catch-all params, content types, thrown loader / component / handler, 404 for page and API paths, cookies emitted once, public files, chunk caching. ([#105](https://github.com/bihaviour/sordo/issues/105))
+- **A fix for an environment-dependent bug is verified in that environment.** A unit test of a helper is not sufficient evidence for a bug reported from an installed package or a real runtime. (#95 was closed that way and returned as #100.)
+- **A skipped test reports as skipped.** A test whose runtime is unavailable uses `test.skipIf`; it never returns early from a passing body. ([#103](https://github.com/bihaviour/sordo/issues/103))
+
+### Deviations
+
+- "`bun test` runs to completion in the CI matrix on every PR" does not hold: CI lists paths per job, and `tests/build`, `tests/client`, `tests/ui`, `tests/middleware/`, the edge unit tests and `publish-manifest.test.ts` are in no job. ([#104](https://github.com/bihaviour/sordo/issues/104))
+- Scaffolder tests all use `--no-install` and assert the file tree; none builds or boots the result. ([#102](https://github.com/bihaviour/sordo/issues/102))
