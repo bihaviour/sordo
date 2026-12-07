@@ -13,7 +13,7 @@ const FIXTURE = join(
 );
 
 let outDir = "";
-let proc: ReturnType<typeof Bun.spawn> | null = null;
+let proc: Bun.Subprocess<"ignore", "pipe", "pipe"> | null = null;
 let base = "";
 
 const port = 30000 + Math.floor(Math.random() * 1000);
@@ -29,12 +29,13 @@ beforeAll(async () => {
 	});
 
 	proc = Bun.spawn(["bun", result.serverEntry], {
+		stdin: "ignore",
 		stdout: "pipe",
 		stderr: "pipe",
 	});
 	base = `http://127.0.0.1:${port}`;
-	await waitForListen(`${base}/`);
-});
+	await waitForListen(`${base}/`, proc);
+}, 60_000);
 
 afterAll(async () => {
 	proc?.kill();

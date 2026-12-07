@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { join } from "node:path";
 import { build } from "../../../src/build/index.ts";
-import { runSmokeSuite, waitForListen, which } from "../smoke-harness.ts";
+import {
+	EDGE_COMPATIBILITY_DATE,
+	runSmokeSuite,
+	waitForListen,
+} from "../smoke-harness.ts";
 
 const FIXTURE = join(
 	import.meta.dir,
@@ -12,15 +16,15 @@ const FIXTURE = join(
 	"app",
 );
 
+const available = Bun.which("workerd") !== null;
+
 let outDir = "";
-let proc: ReturnType<typeof Bun.spawn> | null = null;
+let proc: Bun.Subprocess<"ignore", "pipe", "pipe"> | null = null;
 let base = "";
-let available = false;
 
 const port = 30000 + Math.floor(Math.random() * 1000);
 
 beforeAll(async () => {
-	available = (await which("workerd")) !== null;
 	if (!available) return;
 
 	outDir = (await Bun.$`mktemp -d -t sordo-workerd-smoke.XXXXXX`.text()).trim();
@@ -41,30 +45,27 @@ const config :Workerd.Config = (
 );
 const worker :Workerd.Worker = (
   modules = [(name = "worker.js", esModule = embed "worker.js")],
-  compatibilityDate = "2024-10-01"
+  compatibilityDate = "${EDGE_COMPATIBILITY_DATE}"
 );
 `,
 	);
 
 	proc = Bun.spawn(["workerd", "serve", capnp], {
 		cwd: outDir,
+		stdin: "ignore",
 		stdout: "pipe",
 		stderr: "pipe",
 	});
 	base = `http://127.0.0.1:${port}`;
-	await waitForListen(`${base}/`);
-});
+	await waitForListen(`${base}/`, proc);
+}, 60_000);
 
 afterAll(async () => {
 	proc?.kill();
 	if (outDir) await Bun.$`rm -rf ${outDir}`.quiet();
 });
 
-test.if(true)("workerd adapter smoke", async () => {
-	if (!available) {
-		console.log("skip: workerd not on PATH");
-		return;
-	}
+test.skipIf(!available)("workerd adapter smoke", async () => {
 	expect(proc).not.toBeNull();
 	await runSmokeSuite(base);
 });

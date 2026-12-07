@@ -5,8 +5,9 @@
 
 import { appendFile, chmod, mkdir } from "node:fs/promises";
 
-const VERSION = "v1.20250408.0";
-const SHA256 = "REPLACE_WITH_PINNED_SHA256_ON_FIRST_RUN";
+const VERSION = "v1.20261203.1";
+const SHA256 =
+	"ffcf1de00fae1c36e4284f9d9ab08679f2755d62dfdc18d5ca4de59a80944730";
 const url = `https://github.com/cloudflare/workerd/releases/download/${VERSION}/workerd-linux-64.gz`;
 
 const installDir = `${process.env.RUNNER_TOOL_CACHE ?? `${process.env.HOME}/.cache`}/workerd/${VERSION}`;
@@ -23,7 +24,7 @@ const buf = new Uint8Array(await res.arrayBuffer());
 const hasher = new Bun.CryptoHasher("sha256");
 hasher.update(buf);
 const digest = hasher.digest("hex");
-if (SHA256 !== "REPLACE_WITH_PINNED_SHA256_ON_FIRST_RUN" && digest !== SHA256) {
+if (digest !== SHA256) {
 	console.error(`SHA256 mismatch: got ${digest}, expected ${SHA256}`);
 	process.exit(1);
 }
