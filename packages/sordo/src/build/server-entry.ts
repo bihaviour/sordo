@@ -187,23 +187,13 @@ const __composedMiddleware = __aiMiddleware
 		? `registerAgentTriggers(router.routes, ROUTE_TABLE)`
 		: "";
 
-	const cronWire =
-		jobs.length && target === "bun"
-			? `
-if (typeof (Bun).cron === "function") {
-  for (const j of __jobMods) {
-    try {
-      (Bun).cron(j.config.schedule, () => {
-        const __ctx = __createAiContext({ requestId: crypto.randomUUID() })
-        return j.config.handler(__ctx)
-      })
-    } catch (err) {
-      console.error("[sordo] failed to register cron job " + j.config.name + ":", err)
-    }
-  }
-}
-`
-			: "";
+	const wantsCron = jobs.length > 0 && target === "bun";
+	const cronImport = wantsCron
+		? `import { registerCronJobs } from ${fwImport("ai/cron.ts")}`
+		: "";
+	const cronWire = wantsCron
+		? "registerCronJobs(__jobMods, () => __createAiContext({ requestId: crypto.randomUUID() }))"
+		: "";
 
 	const bootForBun = `
 try {
@@ -243,6 +233,7 @@ ${toolImports}
 ${jobImports}
 ${middlewareImport}
 ${aiImports}
+${cronImport}
 import { ROUTES } from ${JSON.stringify(routesMacroPath)} with { type: "macro" }
 import { MANIFEST } from ${JSON.stringify(manifestMacroPath)} with { type: "macro" }
 import { AGENTS_HASH } from ${JSON.stringify(agentsHashMacroPath)} with { type: "macro" }

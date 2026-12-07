@@ -62,6 +62,15 @@ export function validateAgentToolReferences(
 	}
 }
 
+function isTimeZone(tz: string): boolean {
+	try {
+		new Intl.DateTimeFormat("en-US", { timeZone: tz });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 export function validateJobs(jobs: NamedModule<JobConfig>[]): void {
 	const problems: string[] = [];
 	for (const j of jobs) {
@@ -73,6 +82,10 @@ export function validateJobs(jobs: NamedModule<JobConfig>[]): void {
 		if (!j.config.tz || typeof j.config.tz !== "string") {
 			problems.push(
 				`${j.filePath}: job "${j.config.name}" missing required "tz" (explicit timezone required — no implicit process TZ).`,
+			);
+		} else if (!isTimeZone(j.config.tz)) {
+			problems.push(
+				`${j.filePath}: job "${j.config.name}" has unknown "tz" "${j.config.tz}" (use an IANA name such as "Asia/Makassar" or "UTC").`,
 			);
 		}
 	}
