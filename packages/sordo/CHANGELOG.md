@@ -1,5 +1,72 @@
 # sordo
 
+## 1.1.0
+
+### Minor Changes
+
+- 591d16c: Page API and AI features (#101).
+
+  Pages (#125):
+
+  - `head` receives `{ data, params, url }`, and `meta` may be a function of the same.
+  - A loader can return `pageData(data, { status, headers })` to set the page's status and headers.
+  - Client navigation takes the title from loader-driven `meta` or `head`.
+
+  Agents, tools and jobs:
+
+  - Agent triggers work under `sordo dev` (#124).
+  - **Behaviour change:** `app/middleware.ts` and plugin middleware now run on agent trigger routes. Middleware that requires auth or a CSRF token on every `POST` now applies to them.
+  - A missing API key or SDK answers `500` with the reason instead of resetting the connection (#124). `agent.run()` rejects in that case.
+  - The Anthropic SDK is loaded with `import()`, so it loads in built servers and on edge, and edge reads `ANTHROPIC_API_KEY` from the Worker env (#123).
+  - The edge Worker exports a `scheduled` handler for jobs, `@sordo/deploy-cloudflare` emits their cron triggers, and an edge build with jobs but no plugin to schedule them warns (#123).
+
+### Patch Changes
+
+- b945913: Readiness fixes for the production `bun` target (#101):
+
+  - `app/public/` files are served by `sordo start`, `--compile` binaries and `sordo dev` at the site root, with `/_sordo/assets/<name>` kept as an alias; the inline edge Worker serves them at the root too (#106). **A public file at the same path as a route now fails the build on every target.**
+  - React's production build is bundled whatever the building shell's `NODE_ENV` is, including in `--compile` binaries (#107).
+  - String and Blob responses keep their content type, and the built-in 404 and 405 are `text/plain` (#108).
+  - `[...name]` routes receive `params.name`, with `params["*"]` as an alias (#109).
+  - Each `ctx.cookies` change emits one `Set-Cookie` header (#110). `ctx.cookies` is now separate from Bun's `req.cookies`.
+
+- acd33f2: CLI and scaffolder fixes from the 1.0.1 readiness audit.
+
+  - Every command takes `--help` without running, and unknown flags exit 2. Scripts that passed a flag the CLI used to ignore now fail. (#126)
+  - `sordo dev` and `sordo start` print one line and exit when the port is taken. (#133)
+  - `sordo doctor` works in a monorepo app, and names the apps when run at the workspace root. (#130)
+  - The agent manifest only replaces markers that are alone on their line. (#128)
+  - `sordo view` accepts the same sources as `sordo add --view`.
+  - `@sordo/create` rejects unknown flags and values (#131), no longer offers deploy plugins that do not exist (#127), writes a well-formed README (#129), and fixes the monorepo root bin and container build (#132). New apps use TypeScript 7 and tailwind-merge 3.
+  - Docs match the current CLI and package names. (#134)
+
+- e8fb055: Cron jobs on the `bun` target now fire in their declared `tz`. It was ignored, so schedules ran in UTC on Bun 1.3.x and in the server's zone on Bun 1.4. If you wrote a `schedule` in UTC to compensate, set that job's `tz` to `"UTC"`.
+
+  - An unknown `tz` now fails at boot.
+  - On Bun older than 1.3.12, which has no in-process `Bun.cron`, the server logs which jobs will not run instead of skipping them silently.
+
+- 8a923a0: Readiness fixes for a deployed site (#101):
+
+  - HEAD answers like GET, with no body, on both targets (#112).
+  - Loader, render and handler errors are logged once to stderr with the request id; the client gets a plain-text 500 (#115). A `_404` page that throws stays a 500.
+  - Nothing escapes the edge Worker's `fetch`; a malformed percent-escape in the path answers 400 (#116).
+  - `env.public` is inlined into the server and client bundles, and readable from `ctx.env` on edge; `env.required` is checked when the built server boots (bun) or on the Worker's first request (edge) (#119).
+  - Production mode comes from the build, not the runtime `NODE_ENV`: no `Server-Timing` in production on Workers with `nodejs_compat`, and a bundle started without `NODE_ENV` no longer serves Bun's development error page (#111). `createRouter` takes a `dev` option, defaulting to the renderer's.
+
+- 29af70d: Edge target fixes (#101):
+
+  - Inline binary assets are decoded once per isolate, not on every request (#117).
+  - Inline assets are looked up by decoded pathname, so a name with `@`, `+` and the like is found however the client encodes it (#118).
+  - CSS entry: a root-absolute `url("/…")` is left as written instead of failing the build, and an inlined font that carries a `#fragment` is extracted (#120).
+  - External assets: the asset manifest moved from `worker-assets/manifest.json` (and `worker-assets/_sordo/manifest.json`), where it was publicly served, to `<outDir>/worker-assets-manifest.json` (#121). Upgrade `@sordo/deploy-cloudflare` together with `@sordo/core`: an older plugin generates a config without the assets directory.
+  - The Cloudflare plugin warns when `compatibility_date` is older than `2025-08-15`, below which the Worker fails at startup (#122).
+
+- d6f7458: Routing behaves the same on the `bun` and `edge` targets:
+
+  - A `GET` or `HEAD` with a trailing or duplicate slash answers `308` to the canonical path, query string preserved; other methods answer `404`. (#113)
+  - A known path with the wrong method answers `405` with an `Allow` header, through middleware, so middleware can answer a CORS preflight. A route no longer hands a missing method to a less specific route on `bun`. (#114)
+  - A `[...name]` route also answers its bare prefix on `bun`, as it already did on `edge`.
+
 ## 1.0.2
 
 ### Patch Changes

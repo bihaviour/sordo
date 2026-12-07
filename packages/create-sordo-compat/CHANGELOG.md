@@ -1,5 +1,13 @@
 # create-sordo
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [591d16c]
+- Updated dependencies [acd33f2]
+  - @sordo/create@1.1.0
+
 ## 1.0.2
 
 ### Patch Changes
