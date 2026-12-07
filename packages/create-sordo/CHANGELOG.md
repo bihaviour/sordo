@@ -1,5 +1,35 @@
 # create-sordo
 
+## 1.1.0
+
+### Patch Changes
+
+- 591d16c: Page API and AI features (#101).
+
+  Pages (#125):
+
+  - `head` receives `{ data, params, url }`, and `meta` may be a function of the same.
+  - A loader can return `pageData(data, { status, headers })` to set the page's status and headers.
+  - Client navigation takes the title from loader-driven `meta` or `head`.
+
+  Agents, tools and jobs:
+
+  - Agent triggers work under `sordo dev` (#124).
+  - **Behaviour change:** `app/middleware.ts` and plugin middleware now run on agent trigger routes. Middleware that requires auth or a CSRF token on every `POST` now applies to them.
+  - A missing API key or SDK answers `500` with the reason instead of resetting the connection (#124). `agent.run()` rejects in that case.
+  - The Anthropic SDK is loaded with `import()`, so it loads in built servers and on edge, and edge reads `ANTHROPIC_API_KEY` from the Worker env (#123).
+  - The edge Worker exports a `scheduled` handler for jobs, `@sordo/deploy-cloudflare` emits their cron triggers, and an edge build with jobs but no plugin to schedule them warns (#123).
+
+- acd33f2: CLI and scaffolder fixes from the 1.0.1 readiness audit.
+
+  - Every command takes `--help` without running, and unknown flags exit 2. Scripts that passed a flag the CLI used to ignore now fail. (#126)
+  - `sordo dev` and `sordo start` print one line and exit when the port is taken. (#133)
+  - `sordo doctor` works in a monorepo app, and names the apps when run at the workspace root. (#130)
+  - The agent manifest only replaces markers that are alone on their line. (#128)
+  - `sordo view` accepts the same sources as `sordo add --view`.
+  - `@sordo/create` rejects unknown flags and values (#131), no longer offers deploy plugins that do not exist (#127), writes a well-formed README (#129), and fixes the monorepo root bin and container build (#132). New apps use TypeScript 7 and tailwind-merge 3.
+  - Docs match the current CLI and package names. (#134)
+
 ## 1.0.2
 
 ## 1.0.1

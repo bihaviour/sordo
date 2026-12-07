@@ -1,6 +1,6 @@
 {
 	"name": "create-sordo",
-	"version": "1.0.2",
+	"version": "1.1.0",
 	"description": "Deprecated alias of @sordo/create.",
 	"repository": {
 		"type": "git",
@@ -23,7 +23,7 @@
 		"lint": "biome check ."
 	},
 	"dependencies": {
-		"@sordo/create": "^1.0.2"
+		"@sordo/create": "^1.1.0"
 	},
 	"engines": {
 		"bun": ">=1.3.0"
