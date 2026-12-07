@@ -1,4 +1,4 @@
-import { bunGlobal, findRuntimeEnv } from "../internal/runtime.ts";
+import { bunGlobal } from "../internal/runtime.ts";
 import type { SordoContext } from "./index.ts";
 
 // Collect Set-Cookie header values from a mutated Bun.CookieMap.
@@ -23,20 +23,15 @@ export function now(): number {
 	return performance.now();
 }
 
-// A runtime with no ambient env (edge) can't say it's dev, so it fails closed
-// and gets no dev-only headers.
-function isProduction(): boolean {
-	const env = findRuntimeEnv();
-	return env === undefined || env.NODE_ENV === "production";
-}
-
 // The response finalizer: flushes Set-Cookie headers, echoes the request id as
 // X-Request-Id, and (in dev only) emits Server-Timing. Handler-set X-Request-Id
-// and Server-Timing headers are never overwritten.
+// and Server-Timing headers are never overwritten. `dev` comes from the router,
+// never from NODE_ENV: on Workers with nodejs_compat `process.env` exists but
+// NODE_ENV does not, which used to read as dev (#111).
 export function finalizeResponse(
 	res: Response,
 	ctx: SordoContext,
-	opts: { startMs: number },
+	opts: { startMs: number; dev?: boolean },
 ): Response {
 	const cookieValues = collectSetCookieHeaders(ctx.cookies);
 	const headers = new Headers(res.headers);
@@ -47,7 +42,7 @@ export function finalizeResponse(
 		headers.set("X-Request-Id", ctx.requestId);
 	}
 
-	if (!isProduction() && !headers.has("Server-Timing")) {
+	if (opts.dev === true && !headers.has("Server-Timing")) {
 		const ms = now() - opts.startMs;
 		headers.set("Server-Timing", `total;dur=${ms.toFixed(1)}`);
 	}

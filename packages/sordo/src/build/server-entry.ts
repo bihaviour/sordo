@@ -10,7 +10,6 @@ export interface ServerEntryInput {
 	hasUserMiddleware: boolean;
 	frameworkRoot: string; // absolute path to the framework src/ root
 	routesMacroPath: string; // absolute path to routes.macro.ts
-	envMacroPath: string; // absolute path to env.macro.ts
 	manifestMacroPath: string; // absolute path to manifest.macro.ts
 	agentsHashMacroPath: string; // absolute path to agents-hash.macro.ts
 	agentsMacroPath?: string; // absolute path to agents.macro.ts
@@ -21,6 +20,11 @@ export interface ServerEntryInput {
 	inlineAssets?: { macroPath: string; listPath: string };
 	target: "bun" | "edge";
 	port?: number;
+	// `env.public` values resolved by the build; inlined as a literal.
+	publicEnv?: Record<string, string>;
+	// `env.required` names, checked at boot (bun) or on the first request
+	// (edge), never at build.
+	requiredEnv?: string[];
 	/** Emit Bun.embeddedFiles static-map wiring (bun + --compile only). */
 	compile?: boolean;
 }
@@ -37,7 +41,6 @@ export function generateServerEntry(input: ServerEntryInput): string {
 		hasUserMiddleware,
 		frameworkRoot,
 		routesMacroPath,
-		envMacroPath,
 		manifestMacroPath,
 		agentsHashMacroPath,
 		manifestPath,
@@ -45,6 +48,8 @@ export function generateServerEntry(input: ServerEntryInput): string {
 		port,
 	} = input;
 
+	const publicEnvValues = JSON.stringify(input.publicEnv ?? {});
+	const requiredEnvNames = JSON.stringify(input.requiredEnv ?? []);
 	const agents = input.agents ?? [];
 	const tools = input.tools ?? [];
 	const jobs = input.jobs ?? [];
@@ -188,6 +193,13 @@ if (typeof (Bun).cron === "function") {
 			: "";
 
 	const bootForBun = `
+try {
+  validateRequiredEnv(${requiredEnvNames})
+} catch (err) {
+  if (!(err instanceof MissingEnv)) throw err
+  console.error("[sordo] " + err.message)
+  process.exit(1)
+}
 ${triggerWire}
 ${cronWire}
 ${staticMapSetup}
@@ -201,13 +213,12 @@ export { server }
 
 	const bootForEdge = `
 ${triggerWire}
-const __compiled = compilePatterns(router.routes)
 export default {
-  async fetch(req: Request, env: Record<string, unknown>, execCtx: { waitUntil(p: Promise<unknown>): void }) {${inline ? "\n    const asset = matchInlineAsset(INLINE_ASSET_DATA, req)\n    if (asset) return asset" : ""}
-    const hit = await dispatch(router.routes, req, { env, execCtx }, __compiled)
-    if (hit) return hit
-    return router.fallback(Object.assign(req, { env, execCtx }))
-  }
+  fetch: createEdgeFetch({
+    routes: router.routes,
+    fallback: router.fallback,${inline ? "\n    matchAsset: (req: Request) => matchInlineAsset(INLINE_ASSET_DATA, req)," : ""}
+    requiredEnv: ${requiredEnvNames},
+  }),
 }
 `.trim();
 
@@ -220,21 +231,19 @@ ${jobImports}
 ${middlewareImport}
 ${aiImports}
 import { ROUTES } from ${JSON.stringify(routesMacroPath)} with { type: "macro" }
-import { PUBLIC_ENV } from ${JSON.stringify(envMacroPath)} with { type: "macro" }
 import { MANIFEST } from ${JSON.stringify(manifestMacroPath)} with { type: "macro" }
 import { AGENTS_HASH } from ${JSON.stringify(agentsHashMacroPath)} with { type: "macro" }
 import { createCompiledRouter } from ${fwImport("router/index.ts")}
 import { createRenderer } from ${fwImport("render/index.tsx")}
-import { startServer } from ${fwImport("server/index.ts")}
-import { compilePatterns, dispatch } from ${fwImport("router/match.ts")}
+import { setPublicEnv${target === "bun" ? ", validateRequiredEnv, MissingEnv" : ""} } from ${fwImport("config/env.ts")}
+${target === "edge" ? `import { createEdgeFetch } from ${fwImport("server/edge-fetch.ts")}` : `import { startServer } from ${fwImport("server/index.ts")}`}
 ${embeddedImport}
 ${inlineImports}
 
 const ROUTE_TABLE = await ROUTES(${appDirLiteral})
-const PUBLIC_ENV_VALUES = PUBLIC_ENV()
+setPublicEnv(${publicEnvValues})
 const MANIFEST_DATA = await MANIFEST(${manifestPathLiteral})
 const AGENTS_MD_HASH = await AGENTS_HASH(${appDirLiteral})
-void PUBLIC_ENV_VALUES
 void AGENTS_MD_HASH
 void ${appDirLiteral}
 const MODULES = {

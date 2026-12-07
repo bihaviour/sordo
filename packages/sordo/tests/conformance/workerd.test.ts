@@ -48,7 +48,9 @@ const worker :Workerd.Worker = (
 `,
 	);
 
-	proc = Bun.spawn(["workerd", "serve", capnp], {
+	// --verbose: console output and uncaught exceptions reach stderr, as they
+	// reach Workers Logs in production; the error rows look for them.
+	proc = Bun.spawn(["workerd", "serve", "--verbose", capnp], {
 		cwd: outDir,
 		stdin: "ignore",
 		stdout: "pipe",

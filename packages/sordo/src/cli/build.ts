@@ -68,6 +68,7 @@ export async function runBuild(
 			hydrate: config.render.hydrate,
 			css: config.css,
 			edgeAssets: config.adapter.edge.assets,
+			env: { public: config.env.public, required: config.env.required },
 		});
 	} catch (err) {
 		failure = err as Error;

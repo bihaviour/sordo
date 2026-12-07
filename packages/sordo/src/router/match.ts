@@ -27,7 +27,7 @@ export function makeMatcher(
 			const p = parts[i];
 			if (p === undefined) return null;
 			if (s.startsWith(":")) {
-				params[s.slice(1)] = decodeURIComponent(p);
+				params[s.slice(1)] = safeDecode(p);
 				continue;
 			}
 			if (s !== p) return null;
@@ -35,6 +35,16 @@ export function makeMatcher(
 		if (i !== parts.length) return null;
 		return params;
 	};
+}
+
+// A malformed escape keeps its raw form here; the route wrapper answers the
+// request with 400 before any handler sees it.
+function safeDecode(segment: string): string {
+	try {
+		return decodeURIComponent(segment);
+	} catch {
+		return segment;
+	}
 }
 
 export function compilePatterns(routes: BunRoutes): Compiled[] {

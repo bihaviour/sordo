@@ -14,6 +14,7 @@ import { Shell } from "./shell.tsx";
 export { Island, type IslandProps } from "./island.tsx";
 
 import { HMR_CLIENT_SCRIPT } from "../internal/hmr-client.ts";
+import { internalErrorResponse, logRequestError } from "../server/errors.ts";
 
 export interface ClientManifest {
 	// URL of the synthetic island-registration entry; null when project has zero islands.
@@ -55,6 +56,8 @@ export interface RenderOptions {
 }
 
 export interface Renderer {
+	// Whether this renderer was created for development; the router inherits it.
+	readonly dev?: boolean;
 	renderPage(
 		entry: RouteEntry,
 		req: Request,
@@ -71,7 +74,18 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 	const { manifest, dev = false, modules } = options;
 
 	return {
+		dev,
 		async renderPage(entry, req, ctx) {
+			// React reports a shell error to onError and also rejects with it;
+			// each error is logged once (#115).
+			const logged = new WeakSet<object>();
+			const logOnce = (err: unknown) => {
+				if (typeof err === "object" && err !== null) {
+					if (logged.has(err)) return;
+					logged.add(err);
+				}
+				logRequestError(req, err, ctx.requestId);
+			};
 			try {
 				const mod = (modules?.[entry.filePath] ??
 					(await import(entry.filePath))) as PageModule;
@@ -176,9 +190,7 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 				);
 
 				const reactStream = await renderToReadableStream(tree, {
-					onError(error) {
-						if (dev) console.error("[sordo] render error:", error);
-					},
+					onError: logOnce,
 				});
 
 				const combined = composeStream(reactStream, dev);
@@ -190,8 +202,9 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 				if (pageScript) headers.Vary = NAV_HEADER;
 				return new Response(combined, { headers });
 			} catch (err) {
+				logOnce(err);
 				if (dev) return renderDevErrorPage(err);
-				return new Response("Internal Server Error", { status: 500 });
+				return internalErrorResponse();
 			}
 		},
 	};
