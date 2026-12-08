@@ -6,6 +6,8 @@ export interface HotState {
 	generation: number;
 	/** Per-process id; lets the HMR client tell a restart from a hot reload. */
 	serverId: string;
+	/** Holds the process open while a broken app entry leaves no server. */
+	keepAlive?: ReturnType<typeof setInterval>;
 }
 
 const KEY = Symbol.for("sordo.dev.hot");

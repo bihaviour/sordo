@@ -1,5 +1,12 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+	existsSync,
+	readFileSync,
+	realpathSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import pkg from "../../package.json" with { type: "json" };
 import { generateAgentsMd } from "../agents-md/generate.ts";
 import { writeManifestToFile } from "../agents-md/write.ts";
@@ -10,7 +17,7 @@ import { hotState } from "../dev/hot.ts";
 import { watchAppTree } from "../dev/tree.ts";
 import { createDevServer } from "../dev/watcher.ts";
 import { assertPluginCompat, type Plugin } from "../plugin/index.ts";
-import { portInUseMessage, startServer } from "../server/index.ts";
+import { portInUseMessage } from "../server/index.ts";
 import type { CliContext } from "./index.ts";
 import { EXIT, installSigintHandler, log } from "./log.ts";
 
@@ -25,6 +32,9 @@ export interface DevArgs {
 }
 
 export const REEXEC_FLAG = "SORDO_DEV_HOT";
+// Path of a file the child creates once the app has started. A file, because it
+// has to outlive both `--watch` restarts and respawns by the parent.
+const BOOTED_FILE_ENV = "SORDO_DEV_BOOTED_FILE";
 
 // Resolves to `null` once the dev server is up: the server owns the process
 // from then on. The caller must not exit, and must not block on a promise that
@@ -70,8 +80,6 @@ interface ResolvedDev {
 	port: number;
 	host: string;
 	appDir: string;
-	unix: string | undefined;
-	reusePort: boolean | undefined;
 	requiredEnv: string[];
 	secrets: string[];
 }
@@ -90,8 +98,6 @@ async function resolveDev(
 		port: args.port ?? envPort ?? config.server.port,
 		host: args.host ?? envHost ?? config.server.hostname,
 		appDir: args.appDir ?? config.appDir,
-		unix: config.server.unix,
-		reusePort: config.server.reusePort,
 		requiredEnv: config.env.required,
 		secrets: config.secrets,
 	};
@@ -119,10 +125,15 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 	// upward search, this also anchors resolution to the hoisted workspace-root
 	// copy in a Bun-workspace monorepo, where `react`/`sordo` live at the root.
 	const flags = preserveSymlinksFlag(ctx.cwd);
+	const bootedFile = join(tmpdir(), `sordo-dev-${crypto.randomUUID()}`);
 	const spawn = () =>
 		Bun.spawn(["bun", ...flags, mode, entry, ...passthrough], {
 			stdio: ["inherit", "inherit", "inherit"],
-			env: { ...process.env, [REEXEC_FLAG]: "1" },
+			env: {
+				...process.env,
+				[REEXEC_FLAG]: "1",
+				[BOOTED_FILE_ENV]: bootedFile,
+			},
 		});
 	let proc = spawn();
 	let restartPending = false;
@@ -161,6 +172,7 @@ async function reexecUnderBun(args: DevArgs, ctx: CliContext): Promise<number> {
 		}
 	} finally {
 		tree.close();
+		rmSync(bootedFile, { force: true });
 		process.off("SIGINT", onInt);
 		process.off("SIGTERM", onTerm);
 		process.off("SIGHUP", onHup);
@@ -346,71 +358,60 @@ async function bootstrap(
 	if (!reloaded) installSigintHandler();
 
 	const entry = findUserEntry(resolved.appDir);
-	if (entry) {
-		const mod = (await import(entry)) as { default?: unknown };
-		const start = mod.default as
-			| ((opts: {
-					devServer: typeof devServer;
-					port: number;
-					host: string;
-					appDir: string;
-			  }) => void | Promise<void>)
-			| undefined;
-		if (typeof start === "function") {
-			try {
-				await start({
-					devServer,
-					port: resolved.port,
-					host: resolved.host,
-					appDir: resolved.appDir,
-				});
-			} catch (err) {
-				return failOnBusyPort(err, resolved.port);
-			}
-			if (reloaded) {
-				log.dim("  ↻ reloaded");
-				devServer.notifyChange(resolved.appDir);
-			} else {
-				printReady(resolved);
-			}
-			return null;
-		}
-		log.warn(`${entry} has no default export; starting a stub dev server.`);
-	} else {
-		log.warn(
-			`no app entry found at ${resolved.appDir}/server.ts — starting a stub dev server.`,
-		);
+	if (!entry) {
+		return failBoot(`no app entry found: create ${resolved.appDir}/server.ts`);
 	}
-
+	let mod: { default?: unknown };
 	try {
-		startServer({
-			port: resolved.port,
-			hostname: resolved.host,
-			unix: resolved.unix,
-			reusePort: resolved.reusePort,
-			dev: true,
+		mod = (await import(entry)) as { default?: unknown };
+	} catch (err) {
+		return failBoot(`${entry} failed to load\n${Bun.inspect(err)}`);
+	}
+	const start = mod.default as
+		| ((opts: {
+				devServer: typeof devServer;
+				port: number;
+				host: string;
+				appDir: string;
+		  }) => void | Promise<void>)
+		| undefined;
+	if (typeof start !== "function") {
+		return failBoot(`${entry} has no default export function`);
+	}
+	try {
+		await start({
 			devServer,
-			routes: {
-				"/": (() =>
-					new Response("sordo dev: no app entry. Create app/server.ts.", {
-						status: 200,
-					})) as never,
-			},
-			fallback: () => new Response("not found", { status: 404 }),
+			port: resolved.port,
+			host: resolved.host,
+			appDir: resolved.appDir,
 		});
 	} catch (err) {
-		return failOnBusyPort(err, resolved.port);
+		const busy = portInUseMessage(err, resolved.port);
+		if (!busy) return failBoot(`${entry} failed to start\n${Bun.inspect(err)}`);
+		log.error(busy);
+		return EXIT.ERROR;
 	}
-	if (!reloaded) printReady(resolved);
+	const bootedFile = process.env[BOOTED_FILE_ENV];
+	if (bootedFile) writeFileSync(bootedFile, "");
+	if (reloaded) {
+		log.dim("  ↻ reloaded");
+		devServer.notifyChange(resolved.appDir);
+	} else {
+		printReady(resolved);
+	}
 	return null;
 }
 
-// Without an explicit exit, `bun --hot` stays alive after the failed boot.
-function failOnBusyPort(err: unknown, port: number): number {
-	const message = portInUseMessage(err, port);
-	if (!message) throw err;
+// Before the app has ever started, a bad entry is a failed command. After that
+// it is usually a half-finished edit, so the session waits for the next one.
+function failBoot(message: string): number | null {
 	log.error(message);
-	return EXIT.ERROR;
+	const bootedFile = process.env[BOOTED_FILE_ENV];
+	// An explicit exit: `bun --hot` would otherwise stay alive with no server.
+	if (!bootedFile || !existsSync(bootedFile)) return EXIT.ERROR;
+	// A restarted child has no server holding the process open.
+	hotState().keepAlive ??= setInterval(() => {}, 60_000);
+	return null;
 }
 
 function printReady(resolved: ResolvedDev): void {
