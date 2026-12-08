@@ -8,6 +8,7 @@ import {
 	type NavPayload,
 } from "./bootstrap.ts";
 import { renderDevErrorPage } from "./dev-error.tsx";
+import { IslandChunks } from "./island.tsx";
 import {
 	defaultHead,
 	type MetaInput,
@@ -17,7 +18,11 @@ import {
 import { isPageData, type PageInit } from "./page-data.ts";
 import { Shell } from "./shell.tsx";
 
-export { Island, type IslandProps } from "./island.tsx";
+export {
+	Island,
+	type IslandHydrate,
+	type IslandProps,
+} from "./island.tsx";
 export type { MetaInput } from "./meta.tsx";
 export { type PageData, type PageInit, pageData } from "./page-data.ts";
 
@@ -25,9 +30,10 @@ import { HMR_CLIENT_SCRIPT } from "../internal/hmr-client.ts";
 import { internalErrorResponse, logRequestError } from "../server/errors.ts";
 
 export interface ClientManifest {
-	// URL of the synthetic island-registration entry; null when project has zero islands.
+	// One script linked on every page, for callers that drive the renderer with
+	// their own all-islands bundle. `build()` leaves it null.
 	entry?: string | null;
-	// Island name → bundled chunk URL. Populated by the build module.
+	// Island name → entry chunk URL, linked by the pages that render the island.
 	islands?: Record<string, string>;
 	// Legacy lookup (page-route bunPattern → script URL). Kept for callers that
 	// still drive the renderer without going through `build()`.
@@ -204,7 +210,7 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 					);
 				}
 
-				// A hydrated page's bundle replaces the island entry: the whole tree
+				// A hydrated page's bundle replaces the island entries: the whole tree
 				// hydrates, so per-island roots would be redundant.
 				const clientScriptUrl =
 					pageScript ??
@@ -221,7 +227,11 @@ export function createRenderer(options: RenderOptions = {}): Renderer {
 						clientScriptUrl={clientScriptUrl}
 						bootstrap={bootstrap ? encodeBootstrap(bootstrap) : undefined}
 					>
-						{React.createElement(Page as React.FC, props)}
+						<IslandChunks.Provider
+							value={clientScriptUrl ? null : (manifest?.islands ?? null)}
+						>
+							{React.createElement(Page as React.FC, props)}
+						</IslandChunks.Provider>
 					</Shell>
 				);
 

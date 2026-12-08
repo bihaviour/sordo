@@ -28,14 +28,17 @@ test("setupDevClient bundles islands without a server entry or bundle", async ()
 		css: null,
 	});
 
-	expect(dev.manifest.entry).toMatch(/^\/_sordo\/client\/client-entry-/);
-	expect(Object.keys(dev.manifest.islands)).toContain("counter");
+	expect(dev.manifest.islands.counter).toMatch(
+		/^\/_sordo\/client\/island-0-counter-/,
+	);
 	expect(existsSync(join(outDir, "server"))).toBeFalse();
 	expect(existsSync(join(APP_DIR, "sordo-gen", "server-entry.ts"))).toBeFalse();
 
 	const route = Object.values(dev.routes)[0] as unknown as (
 		req: Request,
 	) => Promise<Response>;
-	const res = await route(new Request(`http://x${dev.manifest.entry ?? ""}`));
+	const res = await route(
+		new Request(`http://x${dev.manifest.islands.counter}`),
+	);
 	expect(res.status).toBe(200);
 });

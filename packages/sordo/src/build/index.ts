@@ -15,13 +15,13 @@ import { scanRoutes } from "../router/filesystem.ts";
 import { publicUrls } from "../server/public-files.ts";
 import type { RouteEntry } from "../types.ts";
 import { type BuiltAsset, copyAssets } from "./assets.ts";
-import { generateClientEntry } from "./client-entry.ts";
 import { buildCss, type CssOption } from "./css.ts";
 import {
 	collectClientChunks,
 	type EmbeddedEntry,
 	generateEmbeddedManifest,
 } from "./embedded.ts";
+import { generateIslandEntry, islandEntryId } from "./island-entry.ts";
 import {
 	generatePageEntry,
 	type HydrateDefault,
@@ -35,7 +35,9 @@ import { generateServerEntry } from "./server-entry.ts";
 export type { BuiltAsset };
 
 export interface ClientManifest {
+	// Always null: there is no all-islands bundle, `islands` holds one entry each.
 	entry: string | null;
+	// Island name → that island's entry chunk URL.
 	islands: Record<string, string>;
 	// Whole-tree hydrated routes: bunPattern → page entry chunk URL.
 	pages: Record<string, string>;
@@ -412,11 +414,15 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 	const hydratedPages = await scanHydratedPages(opts.entries, opts.hydrate);
 	let clientBytes: Record<string, number> = {};
 
-	const clientEntryPath = `${genDir}/client-entry.ts`;
-	await Bun.write(
-		clientEntryPath,
-		generateClientEntry(islands, { frameworkRoot }),
-	);
+	const islandEntryPaths = new Map<string, string>();
+	const islandById = new Map<string, IslandEntry>();
+	for (const [index, island] of islands.entries()) {
+		const id = islandEntryId(island, index);
+		const path = `${genDir}/${id}.ts`;
+		await Bun.write(path, generateIslandEntry(island, { frameworkRoot }));
+		islandEntryPaths.set(path, id);
+		islandById.set(id, island);
+	}
 	const pageEntryPaths = new Map<string, HydratedPage>();
 	for (const page of hydratedPages) {
 		const path = `${genDir}/${page.id}.ts`;
@@ -424,10 +430,7 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 		pageEntryPaths.set(path, page);
 	}
 
-	const entrypoints = [
-		...(islands.length > 0 ? [clientEntryPath] : []),
-		...pageEntryPaths.keys(),
-	];
+	const entrypoints = [...islandEntryPaths.keys(), ...pageEntryPaths.keys()];
 
 	// Zero-island, zero-hydrated-page project: write nothing to client/.
 	if (entrypoints.length > 0) {
@@ -471,7 +474,7 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 		populateClientManifest(
 			manifest,
 			clientResult.outputs,
-			islands,
+			islandById,
 			hydratedPages,
 			clientOutDir,
 		);
@@ -561,7 +564,7 @@ function wrapHookError(name: string, hook: string, err: unknown): Error {
 function populateClientManifest(
 	manifest: ClientManifest,
 	outputs: Array<{ path: string; kind: string }>,
-	islands: IslandEntry[],
+	islandById: Map<string, IslandEntry>,
 	pages: HydratedPage[],
 	clientOutDir: string,
 ): void {
@@ -570,40 +573,14 @@ function populateClientManifest(
 		if (out.kind !== "entry-point") continue;
 		const stem = outputStem(out.path);
 		const page = pageById.get(stem);
+		const island = islandById.get(stem);
 		if (page) {
 			manifest.pages[page.entry.bunPattern] = toPublicUrl(
 				out.path,
 				clientOutDir,
 			);
-		} else if (stem === "client-entry") {
-			manifest.entry = toPublicUrl(out.path, clientOutDir);
-		}
-	}
-
-	// Map island source paths to chunk URLs by inspecting output filenames.
-	// `splitting: true` emits chunks named after the source's basename plus hash.
-	// We match by basename.
-	const remainingIslands = new Map<string, IslandEntry>();
-	for (const i of islands) {
-		const base = i.relPath.replace(/\.[tj]sx?$/, "");
-		remainingIslands.set(base.split("/").pop() ?? base, i);
-	}
-
-	for (const out of outputs) {
-		if (out.kind === "entry-point") continue;
-		const island = remainingIslands.get(outputStem(out.path));
-		if (island) {
+		} else if (island) {
 			manifest.islands[island.name] = toPublicUrl(out.path, clientOutDir);
-		}
-	}
-
-	// For any islands we couldn't disambiguate via filename, fall back to the
-	// entry chunk so hydration still has *something* to load. (Splitting may
-	// inline a small island directly into the entry, in which case there's no
-	// separate chunk to surface.)
-	for (const i of islands) {
-		if (!manifest.islands[i.name] && manifest.entry) {
-			manifest.islands[i.name] = manifest.entry;
 		}
 	}
 }

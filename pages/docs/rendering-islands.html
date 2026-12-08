@@ -38,7 +38,8 @@
 </section>
 <section>
 <h2>Islands</h2>
-<p>Client islands are discovered from <code>app/islands/</code> during the build. Sordo generates a client entry, bundles the island graph for the browser, and writes a manifest that maps islands to emitted chunks.</p>
+<p>Client islands are discovered from <code>app/islands/</code> during the build. Sordo generates one client entry per island, bundles them with React in a shared chunk, and writes a manifest that maps each island to its entry.</p>
+<p>Wrap each use site in <code>&lt;Island name="…"&gt;</code>. A page links only the entries of the islands it renders, so a page with none ships zero JS. <code>hydrate="idle"</code> waits for the browser to be idle and <code>hydrate="visible"</code> waits until the island scrolls into view; the default hydrates on load. Deferring changes when an island hydrates, not when its code downloads.</p>
 <p>Projects with zero islands are still valid. In that case Sordo keeps the client manifest empty and skips the browser bundle output.</p>
 </section>
 <section>
