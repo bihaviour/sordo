@@ -32,7 +32,8 @@
 				"cn",
 				"lucide-react",
 				"radix-ui",
-				"@anthropic-ai/sdk"
+				"@anthropic-ai/sdk",
+				"preact"
 			]
 		},
 		"packages/create-sordo": {

@@ -1,4 +1,5 @@
 import { copyAssets } from "../build/assets.ts";
+import type { ClientRuntime } from "../build/client-runtime.ts";
 import type { CssOption } from "../build/css.ts";
 import { buildClient, type ClientManifest } from "../build/index.ts";
 import type { HydrateDefault } from "../build/page-entry.ts";
@@ -14,6 +15,8 @@ export interface SetupDevClientOptions {
 	hydrate?: HydrateDefault;
 	/** Stylesheet entry. Defaults to `css` from config; `null` disables it. */
 	css?: CssOption | null;
+	/** Island hydration runtime. Defaults to `render.islandRuntime` from config. */
+	islandRuntime?: ClientRuntime;
 }
 
 export interface DevClient {
@@ -38,10 +41,14 @@ export async function setupDevClient(
 
 	const manifest: ClientManifest = { entry: null, islands: {}, pages: {} };
 	const configured =
-		options.hydrate === undefined || options.css === undefined
+		options.hydrate === undefined ||
+		options.css === undefined ||
+		options.islandRuntime === undefined
 			? await configuredDefaults()
 			: undefined;
 	const hydrate = options.hydrate ?? configured?.hydrate ?? "off";
+	const islandRuntime =
+		options.islandRuntime ?? configured?.islandRuntime ?? "react";
 	const css =
 		options.css === undefined ? configured?.css : (options.css ?? undefined);
 
@@ -52,6 +59,7 @@ export async function setupDevClient(
 			mode: "development",
 			hydrate,
 			css,
+			islandRuntime,
 		});
 		manifest.entry = result.clientManifest.entry;
 		if (result.clientManifest.css) manifest.css = result.clientManifest.css;
@@ -107,10 +115,15 @@ function replaceRecord(
 async function configuredDefaults(): Promise<{
 	hydrate: HydrateDefault;
 	css?: CssOption;
+	islandRuntime?: ClientRuntime;
 }> {
 	try {
 		const { config } = await loadConfig(process.cwd());
-		return { hydrate: config.render.hydrate, css: config.css };
+		return {
+			hydrate: config.render.hydrate,
+			css: config.css,
+			islandRuntime: config.render.islandRuntime,
+		};
 	} catch {
 		return { hydrate: "off" };
 	}

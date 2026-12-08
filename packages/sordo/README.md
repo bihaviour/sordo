@@ -57,6 +57,9 @@ island use site in `<Island name="MyIsland">…</Island>` (from
 hydrates them. A page downloads only the islands it renders (React is a shared
 chunk), and a page with none ships no JavaScript. `hydrate="idle"` or
 `hydrate="visible"` on `<Island>` defers hydration; the default is on load.
+For JS budgets below React's ~60 KB gz client runtime, `render.islandRuntime:
+"preact"` (with `bun add preact`) hydrates islands with `preact/compat`
+instead: about 8 KB gz for one small island. SSR stays React.
 
 ## Agent manifest
 
