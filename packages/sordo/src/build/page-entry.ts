@@ -71,7 +71,7 @@ export async function scanHydratedPages(
 	return out;
 }
 
-function slug(pattern: string): string {
+export function slug(pattern: string): string {
 	const s = pattern
 		.replace(/[^A-Za-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "")

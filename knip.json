@@ -21,6 +21,7 @@
 				"src/build/macros/*.ts",
 				"src/server/inline-assets.ts",
 				"src/server/edge-fetch.ts",
+				"src/client/islands.ts",
 				"src/config/env.ts",
 				"scripts/*.ts",
 				"tests/adapters/smoke-harness.ts"

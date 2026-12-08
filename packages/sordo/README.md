@@ -54,7 +54,9 @@ Drop files into `app/routes/` for pages and API handlers, and into
 `app/islands/` for components you want hydrated on the client. Wrap each
 island use site in `<Island name="MyIsland">…</Island>` (from
 `@sordo/core/render`) so the SSR markers are emitted and the client runtime
-hydrates them.
+hydrates them. A page downloads only the islands it renders (React is a shared
+chunk), and a page with none ships no JavaScript. `hydrate="idle"` or
+`hydrate="visible"` on `<Island>` defers hydration; the default is on load.
 
 ## Agent manifest
 

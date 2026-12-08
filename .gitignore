@@ -4,3 +4,4 @@ bun.lockb
 package-lock.json
 *.log
 sordo-gen/
+.pack/

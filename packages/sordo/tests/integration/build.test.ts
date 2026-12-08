@@ -51,7 +51,7 @@ test("zero-island project produces empty client manifest and no client files", a
 	expect(found).toHaveLength(0);
 });
 
-test("one-island project emits an entry chunk and registers the island", async () => {
+test("one-island project emits one entry chunk for the island", async () => {
 	const outDir = await makeOut();
 	created.push(outDir);
 
@@ -62,8 +62,7 @@ test("one-island project emits an entry chunk and registers the island", async (
 		mode: "production",
 	});
 
-	expect(res.clientManifest.entry).toBeString();
-	expect(res.clientManifest.entry?.startsWith("/_sordo/client/")).toBeTrue();
+	expect(res.clientManifest.entry).toBeNull();
 	expect(res.clientManifest.islands.counter).toBeString();
 	expect(
 		res.clientManifest.islands.counter?.startsWith("/_sordo/client/"),
@@ -220,7 +219,7 @@ test.skipIf(process.platform === "win32")(
 			).text();
 			expect(await robotsRes.text()).toBe(original);
 
-			const chunkUrl = res.clientManifest.entry;
+			const chunkUrl = res.clientManifest.islands.counter;
 			expect(chunkUrl).toBeString();
 			const chunkRes = await fetch(`${baseUrl}${chunkUrl}`);
 			expect(chunkRes.status).toBe(200);

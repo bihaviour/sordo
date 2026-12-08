@@ -19,7 +19,7 @@ export interface SetupDevClientOptions {
 export interface DevClient {
 	manifest: ClientManifest;
 	routes: BunRoutes;
-	/** Re-runs the island bundle and mutates `manifest` in place. */
+	/** Re-runs the island bundles and mutates `manifest` in place. */
 	rebuild(): Promise<void>;
 }
 
@@ -27,7 +27,7 @@ const PUBLIC_PREFIX = "/_sordo/client/";
 
 // Bundles islands in development (no minify) and serves the chunks under
 // `/_sordo/client/*`, plus app/public at the site root. The returned `manifest` is what `createRenderer`
-// needs to emit a `<script>` tag that hydrates the islands in the browser —
+// needs to emit the `<script>` tags that hydrate islands in the browser —
 // without it, dev pages SSR fine but never wake up client-side.
 export async function setupDevClient(
 	options: SetupDevClientOptions,

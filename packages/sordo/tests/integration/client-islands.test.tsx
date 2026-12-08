@@ -4,7 +4,9 @@ import * as React from "react";
 import * as realReactDomClient from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "../../src/build/index.ts";
+import { createRenderer } from "../../src/render/index.tsx";
 import { Island } from "../../src/render/island.tsx";
+import type { RouteEntry, SordoContext } from "../../src/types.ts";
 
 const FIXTURES = join(import.meta.dir, "..", "fixtures");
 // Snapshot before any test mocks it: mock.module patches namespaces in place.
@@ -226,14 +228,13 @@ test("multi-island build emits a single shared React runtime chunk", async () =>
 		mode: "production",
 	});
 
-	expect(res.clientManifest.entry).toBeString();
-	expect(res.clientManifest.islands.alpha).toBeString();
-	expect(res.clientManifest.islands.beta).toBeString();
+	const { alpha, beta } = res.clientManifest.islands;
+	expect(alpha).toBeString();
+	expect(beta).toBeString();
+	expect(alpha).not.toBe(beta);
 
 	// Acceptance: "A page with multiple islands shares a single React runtime
-	// chunk." Bun.build with a single synthetic entrypoint puts everything in
-	// one chunk, so the shared-runtime property is satisfied by-construction:
-	// React must appear exactly once across all emitted chunks.
+	// chunk": React must appear exactly once across all emitted chunks.
 	const glob = new Bun.Glob("**/*.js");
 	const chunks: string[] = [];
 	for await (const f of glob.scan({ cwd: `${outDir}/client`, onlyFiles: true }))
@@ -248,25 +249,119 @@ test("multi-island build emits a single shared React runtime chunk", async () =>
 			runtimeChunks++;
 	}
 	expect(runtimeChunks).toBe(1);
-
-	// Both islands must be addressable from the manifest.
-	expect(res.clientManifest.islands.alpha).toBeString();
-	expect(res.clientManifest.islands.beta).toBeString();
 });
 
-// --- Generated synthetic entry shape ---
+// --- Generated entry shape ---
 
-test("generated client-entry imports sordo/client and registers each island", async () => {
+test("each island gets its own generated entry", async () => {
 	const outDir = await makeOut();
-	const appDir = join(FIXTURES, "build-app/app");
+	const appDir = join(FIXTURES, "multi-island-app/app");
 
 	await build({ appDir, outDir, target: "bun", mode: "production" });
 
-	const generated = await Bun.file(
-		`${appDir}/sordo-gen/client-entry.ts`,
-	).text();
-	expect(generated).toContain("createClient");
-	expect(generated).toContain("/client/index.ts");
-	expect(generated).toContain(`client.register("counter"`);
-	expect(generated).toContain("client.hydrateAll()");
+	const alpha = await Bun.file(`${appDir}/sordo-gen/island-0-alpha.ts`).text();
+	expect(alpha).toContain("/client/islands.ts");
+	expect(alpha).toContain(`bootIsland("alpha"`);
+	expect(alpha).not.toContain("beta");
+});
+
+// --- Per-page script linking ---
+
+test("a page links only the chunks of the islands it renders", async () => {
+	const manifest = {
+		islands: {
+			alpha: "/_sordo/client/alpha.js",
+			beta: "/_sordo/client/beta.js",
+		},
+	};
+	const render = async (Page: React.FC) => {
+		const renderer = createRenderer({ manifest, modules: { page: Page } });
+		const req = new Request("http://x/");
+		const res = await renderer.renderPage(
+			{ filePath: "page", bunPattern: "/", kind: "page" } as RouteEntry,
+			req,
+			{ params: {}, url: new URL(req.url) } as SordoContext,
+		);
+		return res.text();
+	};
+	const modules = (html: string) =>
+		[...html.matchAll(/<script type="module"[^>]* src="([^"]+)"/g)].map(
+			(m) => m[1],
+		);
+
+	const none = await render({ default: () => <p>static</p> } as never);
+	expect(none).not.toContain("<script");
+
+	const Late = React.lazy(async () => {
+		await Bun.sleep(5);
+		return { default: () => <Island name="beta" hydrate="visible" /> };
+	});
+	const html = await render({
+		default: () => (
+			<>
+				<Island name="alpha" />
+				<Island name="alpha" hydrate="load" />
+				<React.Suspense fallback="…">
+					<Late />
+				</React.Suspense>
+			</>
+		),
+	} as never);
+	expect(modules(html).sort()).toEqual([
+		"/_sordo/client/alpha.js",
+		"/_sordo/client/beta.js",
+	]);
+	expect(html).toContain('data-island="beta" data-hydrate="visible"');
+	expect(html).not.toContain('data-hydrate="load"');
+});
+
+// --- Deferred hydration ---
+
+test('hydrate="idle" and "visible" wait for their trigger', async () => {
+	const hydrateRoot = mock(() => ({ unmount() {}, render() {} }));
+	mock.module("react-dom/client", () => ({ hydrateRoot }));
+	const g = globalThis as Record<string, unknown>;
+	const original = {
+		requestIdleCallback: g.requestIdleCallback,
+		IntersectionObserver: g.IntersectionObserver,
+	};
+	let idle = () => {};
+	let intersect = (_: { isIntersecting: boolean }[]) => {};
+	const disconnect = mock(() => {});
+	g.requestIdleCallback = (cb: () => void) => {
+		idle = cb;
+	};
+	g.IntersectionObserver = class {
+		constructor(cb: typeof intersect) {
+			intersect = cb;
+		}
+		observe() {}
+		disconnect = disconnect;
+	};
+
+	try {
+		const marker = (when: string) =>
+			({
+				getAttribute: (k: string) => (k === "data-hydrate" ? when : "c"),
+				nextElementSibling: null,
+			}) as unknown as HTMLElement;
+		const { hydrateMarker } = await import(
+			`../../src/client/islands.ts?t=${Date.now()}`
+		);
+		const Component = () => null;
+
+		hydrateMarker(marker("idle"), "c", Component);
+		expect(hydrateRoot).toHaveBeenCalledTimes(0);
+		idle();
+		expect(hydrateRoot).toHaveBeenCalledTimes(1);
+
+		hydrateMarker(marker("visible"), "c", Component);
+		intersect([{ isIntersecting: false }]);
+		expect(hydrateRoot).toHaveBeenCalledTimes(1);
+		intersect([{ isIntersecting: true }]);
+		expect(hydrateRoot).toHaveBeenCalledTimes(2);
+		expect(disconnect).toHaveBeenCalled();
+	} finally {
+		Object.assign(g, original);
+	}
 });

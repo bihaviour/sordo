@@ -31,6 +31,9 @@ parts of a page that need browser-side interactivity (`useState`,
     );
   }
   ```
+- **Loading:** a page downloads only the islands it renders. Add
+  `hydrate="idle"` or `hydrate="visible"` to `<Island>` to hydrate later
+  than page load.
 - **Naming:** the island's auto-registered name is the file path
   relative to `app/islands/` with slashes replaced by dashes and the
   extension stripped (e.g. `app/islands/forms/Signup.tsx` →
