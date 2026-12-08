@@ -84,6 +84,7 @@ export async function startDevApp(
 	prefix: string,
 	files: Record<string, string>,
 	ready: (app: DevApp) => Promise<boolean>,
+	flags: string[] = [],
 ): Promise<DevApp> {
 	const root = mkdtempSync(join(tmpdir(), prefix));
 	// Mirror an installed app: `node_modules/sordo` resolves to this package,
@@ -117,6 +118,7 @@ export async function startDevApp(
 			"127.0.0.1",
 			"--port",
 			String(port),
+			...flags,
 		],
 		{
 			cwd: root,

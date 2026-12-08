@@ -8,7 +8,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { DEADLINE_MS, startDevApp } from "../helpers/dev-app.ts";
+import {
+	DEADLINE_MS,
+	type DevApp,
+	SERVER_TS,
+	startDevApp,
+} from "../helpers/dev-app.ts";
 
 const PKG_DIR = resolve(import.meta.dir, "../..");
 const root = mkdtempSync(join(tmpdir(), "sordo-entry-"));
@@ -51,44 +56,91 @@ async function dev(): Promise<{ code: number; out: string }> {
 	return { code, out: out + err };
 }
 
-test(
-	"sordo dev exits 1 and names the file when the app entry is missing",
-	async () => {
+const entry = join(root, "app", "server.ts");
+const BROKEN = "export const x = 1;\n";
+
+test.each([
+	["is missing", null, "no app entry found"],
+	["has no default export", BROKEN, "has no default export"],
+	[
+		"throws on import",
+		'import "not-installed";\nexport default () => {};\n',
+		"failed to load",
+	],
+	[
+		"throws in start()",
+		'export default () => {\n\tthrow new Error("boom");\n};\n',
+		"failed to start",
+	],
+])(
+	"sordo dev exits 1 when the app entry %s",
+	async (_name, source, message) => {
+		rmSync(entry, { force: true });
+		if (source !== null) writeFileSync(entry, source);
 		const { code, out } = await dev();
 		expect(code).toBe(1);
-		expect(out).toContain("app/server.ts");
+		expect(out).toContain(message);
 		expect(out).not.toContain("dev ready");
 	},
 	DEADLINE_MS,
 );
 
-test(
-	"sordo dev exits 1 when the app entry has no default export",
-	async () => {
-		writeFileSync(join(root, "app", "server.ts"), "export const x = 1;\n");
-		const { code, out } = await dev();
-		expect(code).toBe(1);
-		expect(out).toContain("has no default export");
-		expect(out).not.toContain("dev ready");
-	},
-	DEADLINE_MS,
-);
+const serves = async (app: DevApp) => (await app.get("/")).body.includes("ok");
+
+const failures = (app: DevApp) =>
+	app.output().split("has no default export").length - 1;
+
+async function withRunningApp(
+	flags: string[],
+	scenario: (app: DevApp) => Promise<void>,
+): Promise<void> {
+	const app = await startDevApp(
+		"sordo-entry-live-",
+		{ "app/routes/index.tsx": "export default () => <h1>ok</h1>;\n" },
+		serves,
+		flags,
+	);
+	try {
+		await scenario(app);
+	} finally {
+		await app.stop();
+	}
+}
 
 test(
 	"a hot reload that breaks the entry keeps the running server",
-	async () => {
-		const app = await startDevApp(
-			"sordo-entry-hot-",
-			{ "app/routes/index.tsx": "export default () => <h1>ok</h1>;\n" },
-			async (a) => (await a.get("/")).status === 200,
-		);
-		try {
-			app.write("app/server.ts", "export const x = 1;\n");
-			await app.until(() => app.output().includes("has no default export"));
-			expect((await app.get("/")).body).toContain("ok");
-		} finally {
-			await app.stop();
-		}
-	},
+	() =>
+		withRunningApp([], async (app) => {
+			app.write("app/server.ts", BROKEN);
+			await app.until(() => failures(app) > 0);
+			expect(await serves(app)).toBe(true);
+		}),
+	DEADLINE_MS * 2,
+);
+
+test(
+	"a restart for an added file waits for a broken entry to be fixed",
+	() =>
+		withRunningApp([], async (app) => {
+			app.write("app/server.ts", BROKEN);
+			await app.until(() => failures(app) > 0);
+			const before = failures(app);
+			app.write("app/routes/extra.tsx", "export default () => <p>x</p>;\n");
+			await app.until(() => failures(app) > before);
+			app.write("app/server.ts", SERVER_TS);
+			await app.until(() => serves(app));
+		}),
+	DEADLINE_MS * 2,
+);
+
+test(
+	"--cold waits for a broken entry to be fixed",
+	() =>
+		withRunningApp(["--cold"], async (app) => {
+			app.write("app/server.ts", BROKEN);
+			await app.until(() => failures(app) > 0);
+			app.write("app/server.ts", SERVER_TS);
+			await app.until(() => serves(app));
+		}),
 	DEADLINE_MS * 2,
 );
