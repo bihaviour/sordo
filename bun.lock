@@ -15,14 +15,14 @@
     },
     "packages/create-sordo": {
       "name": "@sordo/create",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "bin": {
         "create-sordo": "bin/create-sordo.ts",
       },
     },
     "packages/create-sordo-compat": {
       "name": "create-sordo",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "bin": {
         "create-sordo": "bin/create-sordo.ts",
       },
@@ -32,7 +32,7 @@
     },
     "packages/deploy-cloudflare": {
       "name": "@sordo/deploy-cloudflare",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "devDependencies": {
         "@sordo/core": "workspace:*",
       },
@@ -42,7 +42,7 @@
     },
     "packages/sordo": {
       "name": "@sordo/core",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "bin": {
         "sordo": "bin/sordo.ts",
       },
@@ -73,7 +73,7 @@
     },
     "packages/sordo-compat": {
       "name": "sordo",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "bin": {
         "sordo": "bin/sordo.ts",
       },
