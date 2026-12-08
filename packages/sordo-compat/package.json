@@ -1,6 +1,6 @@
 {
 	"name": "sordo",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"description": "Deprecated alias of @sordo/core. Re-exports the framework and its `sordo` CLI.",
 	"repository": {
 		"type": "git",
@@ -38,7 +38,7 @@
 		"lint": "biome check ."
 	},
 	"dependencies": {
-		"@sordo/core": "^1.2.0"
+		"@sordo/core": "^1.2.1"
 	},
 	"peerDependencies": {
 		"react": "^19.0.0",
