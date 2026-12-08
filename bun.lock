@@ -15,14 +15,14 @@
     },
     "packages/create-sordo": {
       "name": "@sordo/create",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "bin": {
         "create-sordo": "bin/create-sordo.ts",
       },
     },
     "packages/create-sordo-compat": {
       "name": "create-sordo",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "bin": {
         "create-sordo": "bin/create-sordo.ts",
       },
@@ -32,7 +32,7 @@
     },
     "packages/deploy-cloudflare": {
       "name": "@sordo/deploy-cloudflare",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "devDependencies": {
         "@sordo/core": "workspace:*",
       },
@@ -42,7 +42,7 @@
     },
     "packages/sordo": {
       "name": "@sordo/core",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "bin": {
         "sordo": "bin/sordo.ts",
       },
@@ -64,17 +64,19 @@
       "peerDependencies": {
         "@anthropic-ai/sdk": ">=0.30.0 <2",
         "bun-plugin-tailwind": ">=0.1.0",
+        "preact": "^11.0.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
       "optionalPeers": [
         "@anthropic-ai/sdk",
         "bun-plugin-tailwind",
+        "preact",
       ],
     },
     "packages/sordo-compat": {
       "name": "sordo",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "bin": {
         "sordo": "bin/sordo.ts",
       },
