@@ -324,10 +324,12 @@ test('hydrate="idle" and "visible" wait for their trigger', async () => {
 	const original = {
 		requestIdleCallback: g.requestIdleCallback,
 		IntersectionObserver: g.IntersectionObserver,
+		document: g.document,
 	};
 	let idle = () => {};
 	let intersect = (_: { isIntersecting: boolean }[]) => {};
 	const disconnect = mock(() => {});
+	const observed: unknown[] = [];
 	g.requestIdleCallback = (cb: () => void) => {
 		idle = cb;
 	};
@@ -335,15 +337,33 @@ test('hydrate="idle" and "visible" wait for their trigger', async () => {
 		constructor(cb: typeof intersect) {
 			intersect = cb;
 		}
-		observe() {}
+		observe(target: unknown) {
+			observed.push(target);
+		}
 		disconnect = disconnect;
 	};
 
 	try {
-		const marker = (when: string) =>
+		const el = (
+			boxed: boolean,
+			children: unknown[] = [],
+			parentElement: unknown = null,
+		) => ({
+			getClientRects: () => (boxed ? [{}] : []),
+			children,
+			parentElement,
+		});
+		const child = el(true);
+		const parent = el(true);
+		const marker = (
+			when: string,
+			children: unknown[] = [child],
+			parentElement: unknown = parent,
+		) =>
 			({
 				getAttribute: (k: string) => (k === "data-hydrate" ? when : "c"),
 				nextElementSibling: null,
+				...el(false, children, parentElement),
 			}) as unknown as HTMLElement;
 		const { hydrateMarker } = await import(
 			`../../src/client/islands.ts?t=${Date.now()}`
@@ -355,12 +375,30 @@ test('hydrate="idle" and "visible" wait for their trigger', async () => {
 		idle();
 		expect(hydrateRoot).toHaveBeenCalledTimes(1);
 
+		// The marker is `display: contents` (no box): observe what it renders.
 		hydrateMarker(marker("visible"), "c", Component);
+		expect(observed).toEqual([child]);
 		intersect([{ isIntersecting: false }]);
 		expect(hydrateRoot).toHaveBeenCalledTimes(1);
 		intersect([{ isIntersecting: true }]);
 		expect(hydrateRoot).toHaveBeenCalledTimes(2);
 		expect(disconnect).toHaveBeenCalled();
+
+		const observe = (m: HTMLElement) => {
+			observed.length = 0;
+			hydrateMarker(m, "c", Component);
+			return [...observed];
+		};
+		expect(observe(marker("visible", []))).toEqual([parent]);
+		// A nested island's marker is boxless too: look through it.
+		const nested = el(false, [child, el(false)]);
+		expect(observe(marker("visible", [nested]))).toEqual([child]);
+		// A boxless parent is skipped for the nearest boxed ancestor.
+		const contentsParent = el(false, [], parent);
+		expect(observe(marker("visible", [], contentsParent))).toEqual([parent]);
+		const body = el(true);
+		g.document = { body };
+		expect(observe(marker("visible", [], null))).toEqual([body]);
 	} finally {
 		Object.assign(g, original);
 	}
