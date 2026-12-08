@@ -2,7 +2,7 @@ import { z } from "zod";
 import { loadAnthropicSdk } from "./context.ts";
 import { ToolInputInvalid } from "./errors.ts";
 import { getTool } from "./registry.ts";
-import { streamText } from "./stream.ts";
+import { DEFAULT_MAX_TOKENS, streamText } from "./stream.ts";
 import type { AgentConfig, AgentRunResult, AiContext } from "./types.ts";
 
 const MAX_TOOL_ROUNDS = 8;
@@ -43,7 +43,7 @@ export async function runAgent(
 						system: config.systemPrompt,
 						tools: toolDefs.length > 0 ? toolDefs : undefined,
 						messages,
-						maxTokens: config.maxTokens ?? 1024,
+						maxTokens: config.maxTokens ?? DEFAULT_MAX_TOKENS,
 					});
 
 					const accumulated = await consumeStream(events, controller, encoder);
@@ -86,98 +86,80 @@ export async function runAgent(
 	return { stream };
 }
 
-interface Accumulated {
-	toolUses: Array<{ id: string; name: string; input: unknown }>;
-	assistantContent: unknown[];
+interface ContentBlock {
+	type: string;
+	id?: string;
+	name?: string;
+	input?: unknown;
+	text?: string;
+	thinking?: string;
+	signature?: string;
 }
 
+interface ToolUse extends ContentBlock {
+	id: string;
+	name: string;
+}
+
+interface Accumulated {
+	toolUses: ToolUse[];
+	assistantContent: ContentBlock[];
+}
+
+// The assistant turn is replayed with the tool results, so every block goes back
+// as the model sent it: the API rejects an altered `thinking` block, and models
+// that think by default send one before each tool call.
 async function consumeStream(
 	events: AsyncIterable<unknown>,
 	controller: ReadableStreamDefaultController<Uint8Array>,
 	encoder: TextEncoder,
 ): Promise<Accumulated> {
-	const toolUses: Array<{ id: string; name: string; input: unknown }> = [];
-	const assistantContent: unknown[] = [];
-	let currentToolJson = "";
-	let currentToolIndex = -1;
+	const blocks: ContentBlock[] = [];
+	let toolJson = "";
 
 	for await (const ev of events as AsyncIterable<Record<string, unknown>>) {
-		const type = ev.type as string | undefined;
+		const block = blocks[blocks.length - 1];
 
-		if (type === "content_block_start") {
-			const block = ev.content_block as {
-				type: string;
-				id?: string;
-				name?: string;
-				text?: string;
-			};
-			if (block.type === "tool_use") {
-				currentToolIndex = toolUses.length;
-				toolUses.push({
-					id: block.id ?? "",
-					name: block.name ?? "",
-					input: {},
-				});
-				currentToolJson = "";
-				assistantContent.push({
-					type: "tool_use",
-					id: block.id,
-					name: block.name,
-					input: {},
-				});
-			} else if (block.type === "text") {
-				assistantContent.push({ type: "text", text: block.text ?? "" });
-			}
-			continue;
-		}
-
-		if (type === "content_block_delta") {
+		if (ev.type === "content_block_start") {
+			blocks.push({ ...(ev.content_block as ContentBlock) });
+			toolJson = "";
+		} else if (ev.type === "content_block_delta") {
 			const delta = ev.delta as {
 				type: string;
 				text?: string;
+				thinking?: string;
+				signature?: string;
 				partial_json?: string;
 			};
 			if (delta.type === "text_delta" && delta.text) {
 				controller.enqueue(encoder.encode(delta.text));
-				const last = assistantContent[assistantContent.length - 1] as {
-					type: string;
-					text?: string;
-				};
-				if (last && last.type === "text")
-					last.text = (last.text ?? "") + delta.text;
-			} else if (
-				delta.type === "input_json_delta" &&
-				typeof delta.partial_json === "string"
-			) {
-				currentToolJson += delta.partial_json;
+				if (block?.type === "text")
+					block.text = (block.text ?? "") + delta.text;
+			} else if (delta.type === "thinking_delta" && block) {
+				block.thinking = (block.thinking ?? "") + (delta.thinking ?? "");
+			} else if (delta.type === "signature_delta" && block) {
+				block.signature = delta.signature;
+			} else if (delta.type === "input_json_delta") {
+				toolJson += delta.partial_json ?? "";
 			}
-			continue;
-		}
-
-		if (type === "content_block_stop") {
-			if (currentToolIndex >= 0 && currentToolJson) {
-				const tu = toolUses[currentToolIndex];
-				if (tu) {
-					try {
-						const parsed = JSON.parse(currentToolJson) as unknown;
-						tu.input = parsed;
-						const ac = assistantContent.find(
-							(c) => (c as { id?: string }).id === tu.id,
-						) as { input?: unknown } | undefined;
-						if (ac) ac.input = parsed;
-					} catch {
-						tu.input = currentToolJson;
-					}
+		} else if (ev.type === "content_block_stop") {
+			if (block?.type === "tool_use" && toolJson) {
+				try {
+					block.input = JSON.parse(toolJson) as unknown;
+				} catch {
+					// Left as the raw string so the tool's schema rejects it.
+					block.input = toolJson;
 				}
-				currentToolIndex = -1;
-				currentToolJson = "";
 			}
+			toolJson = "";
 		}
-
-		// message_delta / message_stop / message_start: nothing to emit
 	}
 
-	return { toolUses, assistantContent };
+	return {
+		toolUses: blocks.filter((b): b is ToolUse => b.type === "tool_use"),
+		// The API rejects an empty text block.
+		assistantContent: blocks.filter((b) => b.type !== "text" || b.text),
+	};
 }
 
 function zodToJsonSchemaLite(schema: unknown): unknown {

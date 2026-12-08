@@ -1,5 +1,9 @@
 import type { AiContext } from "./types.ts";
 
+// A ceiling, not a spend. Thinking counts against it, so a low one can leave
+// no room for the answer.
+export const DEFAULT_MAX_TOKENS = 16_000;
+
 export interface StreamTextOptions {
 	ctx: AiContext;
 	model: string;
@@ -63,7 +67,7 @@ function buildParams(opts: StreamTextOptions): Record<string, unknown> {
 
 	return {
 		model: opts.model,
-		max_tokens: opts.maxTokens ?? 1024,
+		max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
 		system: cachedSystem,
 		tools: cachedTools,
 		messages: opts.messages,

@@ -61,7 +61,7 @@
         "react-dom": "^19.0.0",
       },
       "peerDependencies": {
-        "@anthropic-ai/sdk": "^0.30.0",
+        "@anthropic-ai/sdk": ">=0.30.0 <2",
         "bun-plugin-tailwind": ">=0.1.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",

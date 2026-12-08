@@ -1,121 +1,33 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import {
+	boot,
+	editJson,
+	get,
+	packPackages,
+	run,
+	type Server,
+} from "./harness.ts";
 
 // Exercises the framework the way a user gets it: packed tarballs, scaffolded
 // by the packed @sordo/create, installed into a workspace that uses Bun's
 // isolated linker. Slow and needs the npm registry for third-party deps, so it
 // lives outside every package's default `bun test`.
 
-const REPO = resolve(import.meta.dir, "..");
 const PACKAGES = ["sordo", "create-sordo", "deploy-cloudflare"] as const;
 const APP = "app";
-const BOOT_DEADLINE_MS = 60_000;
-const REQUEST_TIMEOUT_MS = 10_000;
-const KILL_GRACE_MS = 5_000;
 
 const root = mkdtempSync(join(tmpdir(), "sordo-e2e-install-"));
-const packs = join(root, "packs");
 const tool = join(root, "tool");
 const workspace = join(root, APP);
 const appDir = join(workspace, "apps", APP);
 const sordoBin = join(appDir, "node_modules", ".bin", "sordo");
-
-async function run(cmd: string[], cwd: string): Promise<string> {
-	const proc = Bun.spawn(cmd, {
-		cwd,
-		stdout: "pipe",
-		stderr: "pipe",
-		env: { ...process.env, NO_COLOR: "1" },
-	});
-	const [out, err, code] = await Promise.all([
-		new Response(proc.stdout).text(),
-		new Response(proc.stderr).text(),
-		proc.exited,
-	]);
-	if (code !== 0) {
-		throw new Error(`${cmd.join(" ")} exited ${code} in ${cwd}\n${out}${err}`);
-	}
-	return out;
-}
-
-function tarball(prefix: string): string {
-	const name = readdirSync(packs).find(
-		(f) => f.startsWith(prefix) && f.endsWith(".tgz"),
-	);
-	if (!name) throw new Error(`no ${prefix}*.tgz in ${packs}`);
-	return join(packs, name);
-}
-
-async function editJson(
-	path: string,
-	edit: (json: Record<string, unknown>) => void,
-): Promise<void> {
-	const json = await Bun.file(path).json();
-	edit(json);
-	await Bun.write(path, `${JSON.stringify(json, null, 2)}\n`);
-}
-
-function freePort(): number {
-	const s = Bun.serve({ port: 0, fetch: () => new Response() });
-	const { port } = s;
-	s.stop(true);
-	if (port === undefined) throw new Error("no free port");
-	return port;
-}
-
-function get(url: string): Promise<Response> {
-	return fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-}
-
-interface Server {
-	base: string;
-	log: () => Promise<string>;
-}
-
-async function boot(command: "start" | "dev"): Promise<Server> {
-	const port = freePort();
-	const base = `http://127.0.0.1:${port}`;
-	// A file, not a pipe: nobody drains a pipe while the server runs, and
-	// `sordo dev`'s re-exec'd child would hold it open past the parent's exit.
-	const logFile = Bun.file(join(root, `${command}-${port}.log`));
-	const proc = Bun.spawn(["bun", sordoBin, command, "--port", String(port)], {
-		cwd: appDir,
-		stdin: "ignore",
-		stdout: logFile,
-		stderr: logFile,
-		env: { ...process.env, NO_COLOR: "1" },
-	});
-	const log = async () => {
-		proc.kill("SIGTERM");
-		const exited = await Promise.race([
-			proc.exited.then(() => true),
-			Bun.sleep(KILL_GRACE_MS).then(() => false),
-		]);
-		if (!exited) {
-			proc.kill("SIGKILL");
-			await proc.exited;
-		}
-		return logFile.text();
-	};
-	const deadline = Date.now() + BOOT_DEADLINE_MS;
-	while (Date.now() < deadline && proc.exitCode === null) {
-		const res = await get(`${base}/`).catch(() => undefined);
-		if (res?.ok) return { base, log };
-		await Bun.sleep(250);
-	}
-	throw new Error(`sordo ${command} did not serve ${base}/\n${await log()}`);
-}
+let tarball: (prefix: string) => string;
 
 beforeAll(async () => {
-	mkdirSync(packs);
-	for (const pkg of PACKAGES) {
-		await run(
-			["bun", "pm", "pack", "--destination", packs, "--quiet"],
-			join(REPO, "packages", pkg),
-		);
-	}
+	tarball = await packPackages(join(root, "packs"), PACKAGES);
 	const core = tarball("sordo-core-");
 	const create = tarball("sordo-create-");
 	const deployCloudflare = tarball("sordo-deploy-cloudflare-");
@@ -207,7 +119,7 @@ describe("sordo start", () => {
 	let server: Server;
 
 	beforeAll(async () => {
-		server = await boot("start");
+		server = await boot(root, appDir, "start");
 	});
 
 	afterAll(async () => {
@@ -242,10 +154,9 @@ describe("sordo start", () => {
 	});
 });
 
-// #100: `sordo dev` fails intermittently under isolated installs, so neither a
-// pass nor a fail is stable enough to assert. Run it with `bun test --todo`.
-test.todo("sordo dev serves / (#100)", async () => {
-	const server = await boot("dev");
+// #100: `sordo dev` used to fail to start under isolated installs.
+test("sordo dev serves / (#100)", async () => {
+	const server = await boot(root, appDir, "dev");
 	try {
 		const res = await get(`${server.base}/`);
 		expect(res.status).toBe(200);
