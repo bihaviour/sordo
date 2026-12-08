@@ -27,7 +27,9 @@ export interface IslandProps {
 	// hydration-mismatch warning and discards the SSR tree.
 	children?: React.ReactNode;
 	// When to hydrate: on page load (default), when the browser is idle, or when
-	// the island scrolls into view.
+	// the island scrolls into view. "visible" watches the island's rendered
+	// elements; an island that renders only text watches its nearest boxed
+	// ancestor instead, so it hydrates once that ancestor is on screen.
 	hydrate?: IslandHydrate;
 }
 

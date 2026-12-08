@@ -58,10 +58,35 @@ export function hydrateMarker(
 			observer.disconnect();
 			run();
 		});
-		observer.observe(marker);
+		for (const target of visibilityTargets(marker)) observer.observe(target);
 		return;
 	}
 	run();
+}
+
+// The marker is `display: contents`, so it has no box and IntersectionObserver
+// never reports it as intersecting. Watch the boxed elements it renders
+// (looking through nested boxless ones, such as another island's marker); an
+// island that renders none falls back to its nearest boxed ancestor. Targets
+// are taken once: if the subtree is replaced before it scrolls into view, the
+// island does not hydrate.
+function visibilityTargets(marker: HTMLElement): Element[] {
+	const targets = boxedDescendants(marker);
+	if (targets.length > 0) return targets;
+	for (let el = marker.parentElement; el; el = el.parentElement) {
+		if (hasBox(el)) return [el];
+	}
+	return [document.body];
+}
+
+function boxedDescendants(el: Element): Element[] {
+	return Array.from(el.children).flatMap((child) =>
+		hasBox(child) ? [child] : boxedDescendants(child),
+	);
+}
+
+function hasBox(el: Element): boolean {
+	return el.getClientRects().length > 0;
 }
 
 function readProps(marker: HTMLElement, name: string): Record<string, unknown> {
