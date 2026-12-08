@@ -138,12 +138,16 @@ export const SordoConfigSchema = z.object({
 		.default({ path: "CLAUDE.md" }),
 	// Whole-tree page hydration default. "off" keeps SSR-first / island-only
 	// behavior; "pages" hydrates every route unless it exports `hydrate = false`.
+	// `islandRuntime: "preact"` hydrates islands with preact/compat (an optional
+	// peer) instead of React, for JS budgets below React's client size. SSR
+	// stays React; whole-tree hydrated pages are rejected under it.
 	render: z
 		.object({
 			hydrate: z.enum(["off", "pages"]).default("off"),
+			islandRuntime: z.enum(["react", "preact"]).default("react"),
 		})
 		.strict()
-		.default({ hydrate: "off" }),
+		.default({ hydrate: "off", islandRuntime: "react" }),
 	// Optional, no default: absent must behave exactly as today (conventions only).
 	ui: UiConfigSchema.optional(),
 	// Relative paths resolve against the project root (where the config lives).

@@ -40,6 +40,9 @@
 <h2>Islands</h2>
 <p>Client islands are discovered from <code>app/islands/</code> during the build. Sordo generates one client entry per island, bundles them with React in a shared chunk, and writes a manifest that maps each island to its entry.</p>
 <p>Wrap each use site in <code>&lt;Island name="…"&gt;</code>. A page links only the entries of the islands it renders, so a page with none ships zero JS. <code>hydrate="idle"</code> waits for the browser to be idle and <code>hydrate="visible"</code> waits until the island scrolls into view; the default hydrates on load. Deferring changes when an island hydrates, not when its code downloads.</p>
+<h3>Preact island runtime</h3>
+<p>React's client runtime is about 60 KB gzipped, so a page with even one React island cannot fit a smaller JS budget. Set <code>render: { islandRuntime: "preact" }</code> in <code>sordo.config.ts</code> and run <code>bun add preact</code> to hydrate islands with <code>preact/compat</code> instead; islands keep importing <code>react</code>, and the client bundle maps those imports to Preact. Servers still render with React. A page with one small counter island then ships about 8 KB gzipped instead of about 60 KB.</p>
+<p>The build fails when a route hydrates the whole page (<code>export const hydrate = true</code> or <code>render.hydrate: "pages"</code>), when an island imports a React 19 API Preact does not provide (<code>useActionState</code>, <code>useOptimistic</code>, <code>cache</code>, <code>Activity</code>), or when it imports a <code>react</code>/<code>react-dom</code> subpath other than the client, JSX runtimes and root packages.</p>
 <p>Projects with zero islands are still valid. In that case Sordo keeps the client manifest empty and skips the browser bundle output.</p>
 </section>
 <section>

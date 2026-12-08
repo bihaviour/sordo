@@ -45,13 +45,17 @@
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0",
 		"@anthropic-ai/sdk": ">=0.30.0 <2",
-		"bun-plugin-tailwind": ">=0.1.0"
+		"bun-plugin-tailwind": ">=0.1.0",
+		"preact": "^11.0.0"
 	},
 	"peerDependenciesMeta": {
 		"@anthropic-ai/sdk": {
 			"optional": true
 		},
 		"bun-plugin-tailwind": {
+			"optional": true
+		},
+		"preact": {
 			"optional": true
 		}
 	},
@@ -65,6 +69,7 @@
 		"class-variance-authority": "^0.7.0",
 		"cn": "^0.5.0",
 		"lucide-react": "^1.59.0",
+		"preact": "^11.3.0",
 		"radix-ui": "^1.8.1",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"

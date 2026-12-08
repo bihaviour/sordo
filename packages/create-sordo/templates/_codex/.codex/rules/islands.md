@@ -34,6 +34,11 @@ parts of a page that need browser-side interactivity (`useState`,
 - **Loading:** a page downloads only the islands it renders. Add
   `hydrate="idle"` or `hydrate="visible"` to `<Island>` to hydrate later
   than page load.
+- **Preact runtime (opt-in):** `render: { islandRuntime: "preact" }` in
+  `sordo.config.ts` plus `bun add preact` hydrates islands with
+  `preact/compat` (~8 KB gz instead of React's ~60 KB). Islands still
+  import `react`. Not for `hydrate = true` pages, `useActionState`,
+  `useOptimistic`, `cache` or `Activity`; the build fails on those.
 - **Naming:** the island's auto-registered name is the file path
   relative to `app/islands/` with slashes replaced by dashes and the
   extension stripped (e.g. `app/islands/forms/Signup.tsx` →

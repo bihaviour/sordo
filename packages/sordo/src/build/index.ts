@@ -15,6 +15,11 @@ import { scanRoutes } from "../router/filesystem.ts";
 import { publicUrls } from "../server/public-files.ts";
 import type { RouteEntry } from "../types.ts";
 import { type BuiltAsset, copyAssets } from "./assets.ts";
+import {
+	type ClientRuntime,
+	explainPreactFailure,
+	preactAliasPlugin,
+} from "./client-runtime.ts";
 import { buildCss, type CssOption } from "./css.ts";
 import {
 	collectClientChunks,
@@ -32,7 +37,7 @@ import {
 import { type IslandEntry, scanIslands } from "./scan-islands.ts";
 import { generateServerEntry } from "./server-entry.ts";
 
-export type { BuiltAsset };
+export type { BuiltAsset, ClientRuntime };
 
 export interface ClientManifest {
 	// Always null: there is no all-islands bundle, `islands` holds one entry each.
@@ -82,6 +87,8 @@ export interface BuildOptions {
 	hydrate?: HydrateDefault;
 	// Stylesheet entry (`config.css`). Relative paths resolve against cwd.
 	css?: CssOption;
+	// `render.islandRuntime`: "preact" bundles islands against preact/compat.
+	islandRuntime?: ClientRuntime;
 	// `adapter.edge.assets`: with "external" the edge build writes client
 	// outputs + public/ to <outDir>/worker-assets instead of inlining them.
 	edgeAssets?: "inline" | "external";
@@ -165,6 +172,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 		hydrate: options.hydrate ?? "off",
 		mode,
 		css: options.css,
+		islandRuntime: options.islandRuntime ?? "react",
 		publicEnv,
 	});
 
@@ -358,6 +366,7 @@ export interface ClientBuildOptions {
 	mode?: "development" | "production";
 	hydrate?: HydrateDefault;
 	css?: CssOption;
+	islandRuntime?: ClientRuntime;
 }
 
 export interface ClientBuildResult {
@@ -387,6 +396,7 @@ export async function buildClient(
 		hydrate: options.hydrate ?? "off",
 		mode: options.mode ?? "production",
 		css: options.css,
+		islandRuntime: options.islandRuntime ?? "react",
 	});
 	return { clientManifest: manifest, clientBytes };
 }
@@ -401,6 +411,7 @@ interface BundleClientOptions {
 	hydrate: HydrateDefault;
 	mode: "development" | "production";
 	css: CssOption | undefined;
+	islandRuntime: ClientRuntime;
 	publicEnv?: Record<string, string>;
 }
 
@@ -412,6 +423,14 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 	const { appDir, genDir, clientOutDir, frameworkRoot, islands, mode } = opts;
 	const manifest: ClientManifest = { entry: null, islands: {}, pages: {} };
 	const hydratedPages = await scanHydratedPages(opts.entries, opts.hydrate);
+	const preact = opts.islandRuntime === "preact";
+	// Hydrated pages run the React page runtime and client router, which the
+	// Preact alias would silently swap underneath them.
+	if (preact && hydratedPages.length > 0) {
+		throw new Error(
+			`sordo build: render.islandRuntime "preact" hydrates islands only, but these routes hydrate the whole page:\n${hydratedPages.map((p) => `  ${p.entry.filePath}`).join("\n")}\nRemove \`export const hydrate = true\` (or render.hydrate: "pages"), or set render.islandRuntime to "react".`,
+		);
+	}
 	let clientBytes: Record<string, number> = {};
 
 	const islandEntryPaths = new Map<string, string>();
@@ -461,6 +480,7 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 			throw: false,
 			plugins: [
 				stripServerExportsPlugin(hydratedPages.map((p) => p.entry.filePath)),
+				...(preact ? [preactAliasPlugin(appDir)] : []),
 			],
 		});
 
@@ -468,7 +488,9 @@ async function bundleClient(opts: BundleClientOptions): Promise<{
 			const msgs = clientResult.logs
 				.map((l) => l.message ?? String(l))
 				.join("\n");
-			throw new Error(`sordo build: client bundle failed\n${msgs}`);
+			throw new Error(
+				`sordo build: client bundle failed\n${preact ? explainPreactFailure(msgs) : msgs}`,
+			);
 		}
 
 		populateClientManifest(

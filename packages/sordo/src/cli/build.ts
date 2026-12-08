@@ -66,6 +66,7 @@ export async function runBuild(
 			compile,
 			plugins,
 			hydrate: config.render.hydrate,
+			islandRuntime: config.render.islandRuntime,
 			css: config.css,
 			edgeAssets: config.adapter.edge.assets,
 			env: { public: config.env.public, required: config.env.required },
