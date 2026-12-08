@@ -1,5 +1,12 @@
 # sordo
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [7d4847e]
+  - @sordo/core@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes
