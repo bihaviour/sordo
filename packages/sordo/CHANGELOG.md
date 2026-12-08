@@ -1,5 +1,12 @@
 # sordo
 
+## 1.2.1
+
+### Patch Changes
+
+- 1873ef2: `sordo dev` now exits non-zero when `app/server.ts` is missing, has no default export, or throws while starting, instead of serving a stub that answered `/` with 200 or hanging. Once the app has started, a broken entry is logged and the session waits for the fix.
+- e583ca1: `<Island hydrate="visible">` now hydrates: the runtime observes the island's rendered children instead of its `display: contents` marker, which has no box and never reported as intersecting (#160).
+
 ## 1.2.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # sordo
 
+## 1.2.1
+
+### Patch Changes
+
+- Updated dependencies [1873ef2]
+- Updated dependencies [e583ca1]
+  - @sordo/core@1.2.1
+
 ## 1.2.0
 
 ### Patch Changes
