@@ -1,5 +1,25 @@
 # sordo
 
+## 1.2.0
+
+### Minor Changes
+
+- 9a8c632: Islands are bundled one entry each, with React in a shared chunk, and a page
+  links only the islands it renders: a page with none ships no JavaScript.
+  `<Island>` takes `hydrate="idle" | "visible"` to defer hydration.
+
+  `build()` now reports `clientManifest.entry` as `null`; use
+  `clientManifest.islands`. A hand-written `data-island` marker without
+  `<Island>` is no longer hydrated.
+
+- 1db847e: `render.islandRuntime: "preact"` hydrates islands with `preact/compat` instead
+  of React, for JS budgets below React's client size. Islands keep importing
+  `react`; only the client bundle is aliased, and SSR stays React. A page with
+  one small island ships about 8 KB gz instead of about 60 KB. `preact` is an
+  optional peer dependency. The build fails on whole-tree hydrated pages and on
+  React 19 APIs `preact/compat` lacks (`useActionState`, `useOptimistic`,
+  `cache`, `Activity`).
+
 ## 1.1.1
 
 ### Patch Changes
