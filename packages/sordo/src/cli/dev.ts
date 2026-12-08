@@ -10,7 +10,7 @@ import { hotState } from "../dev/hot.ts";
 import { watchAppTree } from "../dev/tree.ts";
 import { createDevServer } from "../dev/watcher.ts";
 import { assertPluginCompat, type Plugin } from "../plugin/index.ts";
-import { portInUseMessage, startServer } from "../server/index.ts";
+import { portInUseMessage } from "../server/index.ts";
 import type { CliContext } from "./index.ts";
 import { EXIT, installSigintHandler, log } from "./log.ts";
 
@@ -70,8 +70,6 @@ interface ResolvedDev {
 	port: number;
 	host: string;
 	appDir: string;
-	unix: string | undefined;
-	reusePort: boolean | undefined;
 	requiredEnv: string[];
 	secrets: string[];
 }
@@ -90,8 +88,6 @@ async function resolveDev(
 		port: args.port ?? envPort ?? config.server.port,
 		host: args.host ?? envHost ?? config.server.hostname,
 		appDir: args.appDir ?? config.appDir,
-		unix: config.server.unix,
-		reusePort: config.server.reusePort,
 		requiredEnv: config.env.required,
 		secrets: config.secrets,
 	};
@@ -346,63 +342,48 @@ async function bootstrap(
 	if (!reloaded) installSigintHandler();
 
 	const entry = findUserEntry(resolved.appDir);
-	if (entry) {
-		const mod = (await import(entry)) as { default?: unknown };
-		const start = mod.default as
-			| ((opts: {
-					devServer: typeof devServer;
-					port: number;
-					host: string;
-					appDir: string;
-			  }) => void | Promise<void>)
-			| undefined;
-		if (typeof start === "function") {
-			try {
-				await start({
-					devServer,
-					port: resolved.port,
-					host: resolved.host,
-					appDir: resolved.appDir,
-				});
-			} catch (err) {
-				return failOnBusyPort(err, resolved.port);
-			}
-			if (reloaded) {
-				log.dim("  ↻ reloaded");
-				devServer.notifyChange(resolved.appDir);
-			} else {
-				printReady(resolved);
-			}
-			return null;
-		}
-		log.warn(`${entry} has no default export; starting a stub dev server.`);
-	} else {
-		log.warn(
-			`no app entry found at ${resolved.appDir}/server.ts — starting a stub dev server.`,
+	if (!entry) {
+		return failOnBadEntry(
+			`no app entry found: create ${resolved.appDir}/server.ts`,
+			reloaded,
 		);
 	}
-
+	const mod = (await import(entry)) as { default?: unknown };
+	const start = mod.default as
+		| ((opts: {
+				devServer: typeof devServer;
+				port: number;
+				host: string;
+				appDir: string;
+		  }) => void | Promise<void>)
+		| undefined;
+	if (typeof start !== "function") {
+		return failOnBadEntry(`${entry} has no default export function`, reloaded);
+	}
 	try {
-		startServer({
-			port: resolved.port,
-			hostname: resolved.host,
-			unix: resolved.unix,
-			reusePort: resolved.reusePort,
-			dev: true,
+		await start({
 			devServer,
-			routes: {
-				"/": (() =>
-					new Response("sordo dev: no app entry. Create app/server.ts.", {
-						status: 200,
-					})) as never,
-			},
-			fallback: () => new Response("not found", { status: 404 }),
+			port: resolved.port,
+			host: resolved.host,
+			appDir: resolved.appDir,
 		});
 	} catch (err) {
 		return failOnBusyPort(err, resolved.port);
 	}
-	if (!reloaded) printReady(resolved);
+	if (reloaded) {
+		log.dim("  ↻ reloaded");
+		devServer.notifyChange(resolved.appDir);
+	} else {
+		printReady(resolved);
+	}
 	return null;
+}
+
+// A half-saved edit must not take down a running dev server: on hot reload the
+// previous handlers keep serving until the entry is valid again.
+function failOnBadEntry(message: string, reloaded: boolean): number | null {
+	log.error(message);
+	return reloaded ? null : EXIT.ERROR;
 }
 
 // Without an explicit exit, `bun --hot` stays alive after the failed boot.
